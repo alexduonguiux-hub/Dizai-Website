@@ -15,8 +15,8 @@
   if (!loader || !root.classList.contains("is-loading")) return;
 
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var GROW_MS = reduce ? 300 : 3050;  // seed … oval closed … name risen (style.css timings)
-  var NAME_AT = 2350, NAME_MS = 700;  // the name rises as the oval closes
+  var GROW_MS = reduce ? 300 : 3150;  // seed … oval closed … name risen (style.css timings)
+  var NAME_AT = 2450, NAME_MS = 700;  // the name rises as the oval closes
   var HOLD_MS = reduce ? 0 : 700;     // the finished logo, before the hand-off
 
   var mark = loader.querySelector(".sprout");
