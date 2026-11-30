@@ -366,6 +366,7 @@ body::after {
    - the plant gives one small sway as the last leaf opens;
    - the oval is drawn from the seed up both sides and closes at the top. */
 .sprout path, .sprout g { transform-box: fill-box; }
+.loader:not(.is-growing) .sprout { visibility: hidden; } /* the paper stays empty until the seed pops */
 .sp-plant { transform-origin: 50% 100%; }
 .sp-seed  { transform-origin: 50% 50%; opacity: 0; }
 .sp-stem  { transform-origin: 50% 100%; transform: translateY(100%); }
@@ -377,23 +378,29 @@ body::after {
   fill: none;
   stroke: #fff;
   stroke-width: 22;
-  stroke-linecap: round;
+  /* butt ends: a round cap would show a dot of the oval at the top (where
+     the hidden dash sits) before the drawing starts */
+  stroke-linecap: butt;
   stroke-dasharray: 1 1;
   stroke-dashoffset: 1;
+  visibility: hidden; /* nothing of the oval before the growth */
 }
+.is-growing .sp-draw { visibility: visible; }
 
-.is-growing .sp-seed    { animation: sp-seed 700ms cubic-bezier(0.25, 1, 0.5, 1) 100ms both; }
-.is-growing .sp-stem    { animation: sp-stem 1000ms cubic-bezier(0.22, 0.9, 0.3, 1) 520ms both; }
-.is-growing .sp-leaf-r1 { animation: sp-leaf-r 760ms cubic-bezier(0.3, 1.35, 0.55, 1) 1080ms both; }
-.is-growing .sp-leaf-l  { animation: sp-leaf-l 760ms cubic-bezier(0.3, 1.35, 0.55, 1) 1260ms both; }
-.is-growing .sp-leaf-r2 { animation: sp-leaf-r 760ms cubic-bezier(0.3, 1.35, 0.55, 1) 1440ms both; }
-.is-growing .sp-plant   { animation: sp-sway 1100ms ease-in-out 1500ms both; }
-.is-growing .sp-draw    { animation: sp-draw 950ms cubic-bezier(0.55, 0, 0.25, 1) 1850ms both; }
+/* the seed pops first; only once it has settled does the shoot come */
+.is-growing .sp-seed    { animation: sp-seed 420ms linear 0ms both; }
+.is-growing .sp-stem    { animation: sp-stem 1000ms cubic-bezier(0.22, 0.9, 0.3, 1) 620ms both; }
+.is-growing .sp-leaf-r1 { animation: sp-leaf-r 760ms cubic-bezier(0.3, 1.35, 0.55, 1) 1180ms both; }
+.is-growing .sp-leaf-l  { animation: sp-leaf-l 760ms cubic-bezier(0.3, 1.35, 0.55, 1) 1360ms both; }
+.is-growing .sp-leaf-r2 { animation: sp-leaf-r 760ms cubic-bezier(0.3, 1.35, 0.55, 1) 1540ms both; }
+.is-growing .sp-plant   { animation: sp-sway 1100ms ease-in-out 1600ms both; }
+.is-growing .sp-draw    { animation: sp-draw 950ms cubic-bezier(0.55, 0, 0.25, 1) 1950ms both; }
 
-@keyframes sp-seed {
-  0%   { opacity: 0; transform: scale(0.2); }
-  35%  { opacity: 1; }
-  60%  { transform: scale(1.12); }
+@keyframes sp-seed { /* a pop: out to a third past its size, back, a little rebound */
+  0%   { opacity: 0; transform: scale(0);    animation-timing-function: cubic-bezier(0.2, 0.9, 0.4, 1); }
+  10%  { opacity: 1; }
+  45%  { transform: scale(1.35); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
+  72%  { transform: scale(0.92); animation-timing-function: cubic-bezier(0.5, 0, 0.5, 1); }
   100% { opacity: 1; transform: none; }
 }
 @keyframes sp-stem {
@@ -430,7 +437,7 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   .is-loading .loader { transition: none; }
   .sprout path, .sprout g { animation: none !important; transform: none; opacity: 1; }
-  .sp-draw { stroke-dashoffset: 0; animation: none !important; }
+  .sp-draw { stroke-dashoffset: 0; animation: none !important; visibility: visible; }
 }
 
 /* ---------- Cursor ----------

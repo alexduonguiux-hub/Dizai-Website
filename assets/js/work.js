@@ -261,8 +261,11 @@
   }
   var FLIP_EASE = gsap.parseEase("dz.flip") || gsap.parseEase("power3.inOut");
   var markTurned = false; // (only undone here when it was turned here: a carried-over flip runs on its own)
-  // v 0 → 0.5: the glide out of the seal; 0.5 → 1: the turn
-  var GLIDE_END = 0.5;
+  /* v 0 → 1: the glide out of the seal to the Work place (with the
+     timeline, so it plays back going home). Arrived, it turns over with
+     the very turn the mark makes between the other pages (DzRoll.spin:
+     its own time, 1.5 s, not the scroll's); going back, the turn is undone. */
+  var spun = false;
   function travelMark(v) {
     if (!markFrom) return showMark(v);
     var on = v > 0;
@@ -270,20 +273,22 @@
       m.classList.toggle("is-on", on);
       m.style.visibility = on ? "" : "hidden";
     });
-    if (!on || v >= 1 || reduce) {
-      if (markTurned || reduce) marks.forEach(function (m) { gsap.set(m, { clearProps: "transform" }); });
-      markTurned = false;
+    if (v >= 1) {
+      if (!spun) {
+        spun = true;
+        marks.forEach(function (m) { gsap.set(m, { clearProps: "transform" }); });
+        // (only on the move itself: not when the page opens on Work, or
+        // is laid out again there)
+        if (busy && !reduce && Roll.spin) Roll.spin(marks);
+      }
       return;
     }
-    var g = MOVE(Math.min(1, v / GLIDE_END)), f = FLIP_EASE(Math.max(0, (v - GLIDE_END) / (1 - GLIDE_END)));
-    var S = markFrom.s + (1 - markFrom.s) * g;
-    // scaled about the centre (for the turn): put the top left where it goes
-    var x = markFrom.dx * (1 - g) + (S - 1) * markFrom.w / 2;
-    var y = markFrom.dy * (1 - g) + (S - 1) * markFrom.h / 2;
+    if (spun) { spun = false; gsap.killTweensOf(marks); }
+    if (!on || reduce) { marks.forEach(function (m) { gsap.set(m, { clearProps: "transform" }); }); return; }
+    var g = MOVE(v), S = markFrom.s + (1 - markFrom.s) * g;
     marks.forEach(function (m) {
-      gsap.set(m, { x: x, y: y, scale: S, rotationY: 360 * f, transformPerspective: 700, transformOrigin: "50% 50%" });
+      gsap.set(m, { x: markFrom.dx * (1 - g), y: markFrom.dy * (1 - g), scale: S, rotationY: 0, transformOrigin: "0 0" });
     });
-    markTurned = true;
   }
   function showMark(v) {
     var on = v > 0, turning = on && v < 1 && !reduce;
@@ -734,9 +739,9 @@
     // Work: WORK rolls in where it stays (desktop on the foot, mobile under
     // the mark), the mark slides in
     drive(function (v) { gsap.set(title, { y: G.titleY2() * unit, color: DARK }); showTitle(v); }, 0, 1, 0.4, 0.45);
-    // the mark: out of the seal and over to its place, then a turn (to
-    // the end: the turn takes its time); no seal (phones): it slides in turning
-    if (markFrom) drive(travelMark, 0, 1, 0.08, PHASE_T - 0.08);
+    // the mark: out of the seal and over to its place, then the turn;
+    // no seal (phones): it slides in turning
+    if (markFrom) drive(travelMark, 0, 1, 0.08, 0.62);
     else drive(showMark, 0, 1, 0.4, 0.7);
     showHint(0);
     tl.set({}, {}, PHASE_T);
