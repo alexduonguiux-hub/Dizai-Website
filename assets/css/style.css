@@ -356,11 +356,20 @@ body::after {
 .is-loading .loader-name.is-in { visibility: visible; }
 
 /* the growth: every part starts hidden and plays once the loader has the
-   class is-growing (loader.js adds it as soon as the fonts can be measured) */
-.sprout path { transform-box: fill-box; }
-.sp-seed  { transform-origin: 50% 50%; transform: scale(0); }
-.sp-stem  { transform-origin: 50% 100%; transform: scaleY(0); }
-.sp-leaf  { transform: scale(0); }
+   class is-growing (loader.js adds it as soon as the fonts can be measured)
+   - the seed swells up out of nothing, with a soft settle;
+   - the shoot pushes up out of it: the stem rises from inside the seed
+     (masked off below the seed's top, so its round tip comes first) and
+     fills out as it goes;
+   - the leaves unfurl from where they meet the stem, one after another,
+     turning in from the stem and opening a touch past their size;
+   - the plant gives one small sway as the last leaf opens;
+   - the oval is drawn from the seed up both sides and closes at the top. */
+.sprout path, .sprout g { transform-box: fill-box; }
+.sp-plant { transform-origin: 50% 100%; }
+.sp-seed  { transform-origin: 50% 50%; opacity: 0; }
+.sp-stem  { transform-origin: 50% 100%; transform: translateY(100%); }
+.sp-leaf  { opacity: 0; transform: scale(0); }
 .sp-leaf-l  { transform-origin: 100% 100%; } /* each leaf opens from where it meets the stem */
 .sp-leaf-r1,
 .sp-leaf-r2 { transform-origin: 0% 100%; }
@@ -373,29 +382,39 @@ body::after {
   stroke-dashoffset: 1;
 }
 
-.is-growing .sp-seed { animation: sp-seed 520ms cubic-bezier(0.3, 1.5, 0.5, 1) 100ms both; }
-.is-growing .sp-stem { animation: sp-stem 900ms cubic-bezier(0.35, 0, 0.15, 1) 480ms both; }
-.is-growing .sp-leaf-r1 { animation: sp-leaf-r 700ms cubic-bezier(0.3, 1.25, 0.5, 1) 980ms both; }
-.is-growing .sp-leaf-l  { animation: sp-leaf-l 700ms cubic-bezier(0.3, 1.25, 0.5, 1) 1120ms both; }
-.is-growing .sp-leaf-r2 { animation: sp-leaf-r 700ms cubic-bezier(0.3, 1.25, 0.5, 1) 1260ms both; }
-.is-growing .sp-draw { animation: sp-draw 950ms cubic-bezier(0.55, 0, 0.25, 1) 1650ms both; }
+.is-growing .sp-seed    { animation: sp-seed 700ms cubic-bezier(0.25, 1, 0.5, 1) 100ms both; }
+.is-growing .sp-stem    { animation: sp-stem 1000ms cubic-bezier(0.22, 0.9, 0.3, 1) 520ms both; }
+.is-growing .sp-leaf-r1 { animation: sp-leaf-r 760ms cubic-bezier(0.3, 1.35, 0.55, 1) 1080ms both; }
+.is-growing .sp-leaf-l  { animation: sp-leaf-l 760ms cubic-bezier(0.3, 1.35, 0.55, 1) 1260ms both; }
+.is-growing .sp-leaf-r2 { animation: sp-leaf-r 760ms cubic-bezier(0.3, 1.35, 0.55, 1) 1440ms both; }
+.is-growing .sp-plant   { animation: sp-sway 1100ms ease-in-out 1500ms both; }
+.is-growing .sp-draw    { animation: sp-draw 950ms cubic-bezier(0.55, 0, 0.25, 1) 1850ms both; }
 
 @keyframes sp-seed {
-  from { transform: translateY(-40%) scale(0); }
-  to   { transform: none; }
+  0%   { opacity: 0; transform: scale(0.2); }
+  35%  { opacity: 1; }
+  60%  { transform: scale(1.12); }
+  100% { opacity: 1; transform: none; }
 }
 @keyframes sp-stem {
-  0%   { transform: scaleY(0) scaleX(0.4); }
-  60%  { transform: scaleY(1.04) scaleX(0.92); }
+  0%   { transform: translateY(100%) scaleX(0.55); }
+  70%  { transform: translateY(-2%) scaleX(0.95); }
   100% { transform: none; }
 }
 @keyframes sp-leaf-l {
-  from { transform: rotate(35deg) scale(0); }
-  to   { transform: none; }
+  0%   { opacity: 0; transform: rotate(-55deg) scale(0.15); }
+  25%  { opacity: 1; }
+  100% { opacity: 1; transform: none; }
 }
 @keyframes sp-leaf-r {
-  from { transform: rotate(-35deg) scale(0); }
-  to   { transform: none; }
+  0%   { opacity: 0; transform: rotate(55deg) scale(0.15); }
+  25%  { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes sp-sway {
+  0%, 100% { transform: none; }
+  35% { transform: rotate(-2.2deg); }
+  70% { transform: rotate(1.2deg); }
 }
 @keyframes sp-draw {
   from { stroke-dashoffset: 1; }
@@ -410,7 +429,7 @@ body::after {
 
 @media (prefers-reduced-motion: reduce) {
   .is-loading .loader { transition: none; }
-  .sprout path { animation: none !important; transform: none; }
+  .sprout path, .sprout g { animation: none !important; transform: none; opacity: 1; }
   .sp-draw { stroke-dashoffset: 0; animation: none !important; }
 }
 
@@ -851,7 +870,7 @@ body::after {
 /* ---------- About (Figma "Improved" 172:10843, 1512 × 2490) ----------
    Units of the 1432 content width. MAKE IDEAS / INTO IMPACTFUL /
    EXPERIENCES (172, 18 apart), the photo of Saigon (448 × 598) 40 under
-   it, the paragraph (450) 40 under that; then WHAT WE COOK and the three
+   it, the paragraph (450) 40 under that; then the three
    services, CONTACT US →, a second paragraph, and the foot (LINKEDIN,
    FACEBOOK, © 2024). The contact block top left, the mark top centre and
    the menu stay at the top. */
@@ -919,7 +938,7 @@ body::after {
    leave (line height − 1.4) / 2 + 0.35 em above the caps and under the
    baseline. */
 .ab { --dt-sm: var(--text-sm); --dt-p: calc(var(--text-sm) * 16 / 18); }
-.ab-label, .ab-num, .ab-cta, .ab-foot {
+.ab-num, .ab-cta, .ab-foot {
   font-family: "Dinh Tuong", "AnNam Golden", Georgia, serif;
   font-variation-settings: normal;
   font-style: normal;
@@ -928,7 +947,7 @@ body::after {
   line-height: 1.1;
   text-transform: uppercase;
 }
-.ab-label, .ab-num, .ab-cta, .ab-foot > * { display: block; margin: -0.2em 0; }
+.ab-num, .ab-cta, .ab-foot > * { display: block; margin: -0.2em 0; }
 .ab-text p, .ab-desc {
   margin: -0.25em 0;
   font-family: "Dinh Tuong", "AnNam Golden", Georgia, serif;
@@ -947,20 +966,20 @@ body::after {
   margin-top: calc(var(--u) * 40);
 }
 
-/* WHAT WE COOK (cap top 1830 down the page), the services 20 under it,
-   rows 120 tall and 20 apart: USER INTERFACE from the left with 01 after
+/* The services (first cap top 1863 down the page; the WHAT WE COOK line
+   over them in Figma is left out), rows 120 tall and 20 apart: USER INTERFACE from the left with 01 after
    it, USER EXPERIENCE and DESIGN SYSTEM to the right with 02 / 03 before
    them, CONTACT US → on the last row's foot at the left; the paragraph 40
    under the rows, in the photo's column (from 491) */
 .ab-cook {
   align-self: stretch;
   position: relative;
-  margin-top: calc(var(--u) * 485);
+  margin-top: calc(var(--u) * 518);
   text-align: left;
 }
 .ab-svcs {
   list-style: none;
-  margin: calc(var(--u) * 20) 0 0;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -1028,8 +1047,8 @@ body::after {
   .ab-photo-box { margin-top: calc(var(--u) * 40); }
   .ab-photo { width: calc(var(--u) * 358); height: calc(var(--u) * 478); }
   .ab-text { width: 100%; margin-top: calc(var(--u) * 40); }
-  .ab-cook { margin-top: calc(var(--u) * 215); }
-  .ab-svcs { margin-top: calc(var(--u) * 12); gap: calc(var(--u) * 7); }
+  .ab-cook { margin-top: calc(var(--u) * 240); }
+  .ab-svcs { gap: calc(var(--u) * 7); }
   .ab-svc { display: block; }
   .ab-svc-name { display: flex; flex-direction: column; gap: calc(var(--u) * 7); font-size: calc(var(--u) * 70); }
   .ab-svc--1 .ab-svc-name { align-items: flex-start; }
