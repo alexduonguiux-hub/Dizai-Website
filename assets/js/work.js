@@ -226,7 +226,25 @@
   /* ---------- rolling letters ---------- */
 
   var outs = homeText.map(function (el) { return Roll.text(el, "out"); });
-  var sealOut = seal ? Roll.box(seal, "out") : { set: function () {} };
+  /* Home → Work: the seal's lettering goes out of focus and fades while
+     the mark comes out of it: the mark glides from the middle of the seal
+     to its Work place, and only there turns over once. */
+  function sealShown() { return seal && seal.getClientRects().length > 0; }
+  function sealFade(v) {
+    if (!seal) return;
+    seal.style.opacity = v > 0 ? String(1 - v) : "";
+    seal.style.filter = v > 0 && v < 1 ? "blur(" + (8 * v).toFixed(2) + "px)" : "";
+    seal.style.visibility = v >= 1 ? "hidden" : "";
+  }
+  var markFrom = null; // where the mark sits inside the seal, against its own Work place
+  function measureMark() {
+    if (!sealShown()) { markFrom = null; return; }
+    var keep = marks.map(function (m) { return m.style.transform; });
+    marks.forEach(function (m) { m.style.transform = "none"; });
+    var r = marks[0].getBoundingClientRect(), f = Roll.sealMarkRect(seal);
+    marks.forEach(function (m, i) { m.style.transform = keep[i]; });
+    markFrom = r.height ? { dx: f.x - r.left, dy: f.y - r.top, s: f.h / r.height, w: r.width, h: r.height } : null;
+  }
   var contactOut = Roll.text(contact, "out"); // mobile Work has no contact block
   var titleIn = Roll.text(title, "in");
   var markIns = marks.map(function (m) { return Roll.box(m, "in"); });
@@ -243,6 +261,30 @@
   }
   var FLIP_EASE = gsap.parseEase("dz.flip") || gsap.parseEase("power3.inOut");
   var markTurned = false; // (only undone here when it was turned here: a carried-over flip runs on its own)
+  // v 0 → 0.5: the glide out of the seal; 0.5 → 1: the turn
+  var GLIDE_END = 0.5;
+  function travelMark(v) {
+    if (!markFrom) return showMark(v);
+    var on = v > 0;
+    marks.forEach(function (m) {
+      m.classList.toggle("is-on", on);
+      m.style.visibility = on ? "" : "hidden";
+    });
+    if (!on || v >= 1 || reduce) {
+      if (markTurned || reduce) marks.forEach(function (m) { gsap.set(m, { clearProps: "transform" }); });
+      markTurned = false;
+      return;
+    }
+    var g = MOVE(Math.min(1, v / GLIDE_END)), f = FLIP_EASE(Math.max(0, (v - GLIDE_END) / (1 - GLIDE_END)));
+    var S = markFrom.s + (1 - markFrom.s) * g;
+    // scaled about the centre (for the turn): put the top left where it goes
+    var x = markFrom.dx * (1 - g) + (S - 1) * markFrom.w / 2;
+    var y = markFrom.dy * (1 - g) + (S - 1) * markFrom.h / 2;
+    marks.forEach(function (m) {
+      gsap.set(m, { x: x, y: y, scale: S, rotationY: 360 * f, transformPerspective: 700, transformOrigin: "50% 50%" });
+    });
+    markTurned = true;
+  }
   function showMark(v) {
     var on = v > 0, turning = on && v < 1 && !reduce;
     marks.forEach(function (m) {
@@ -503,13 +545,16 @@
     prev: function () { goPage(ABOUT); }, // About opens at its top
     nextLabel: function () { return phase === 1 ? "Contact" : "About"; },
     prevLabel: "About",
-    // (only what makes way: the mark and the contact block stay where
-    // they are, as they do on the next page)
-    push: function () { return phase === 1 ? [list, caption] : [q(".type")]; },
+    // (only what makes way: the mark, the seal and the contact block stay
+    // where they are; the next page's mark comes out of the seal)
+    push: function () {
+      return phase === 1 ? [list, caption]
+                         : [".line-design", ".line-studio", ".line-est", ".line-year"].map(q).filter(Boolean);
+    },
     settle: function () { lastKey = ""; capKey = ""; }, // pictures and names placed again next frame
     pieces: function () {
       return phase === 1 ? { texts: [title, capList], boxes: cards }
-                         : { texts: homeText, boxes: seal ? [seal] : [] };
+                         : { texts: homeText, boxes: [] };
     },
     ignore: function (e) {
       if (e.type === "keydown") return false;
@@ -680,7 +725,8 @@
 
     // the letters only Home has roll away, one line after another
     outs.forEach(function (r, i) { drive(r.set, 0, 1, i < 4 ? i * 0.05 : 0.04 + (i - 4) * 0.04, i < 4 ? 0.36 : 0.28); });
-    drive(sealOut.set, 0, 1, 0.1, 0.32);
+    measureMark();
+    drive(sealFade, 0, 1, 0.08, 0.34);
     // desktop: the contact block slides up to its Work place (251 units);
     // mobile: it rolls away with the rest of Home
     if (G.contactY) drive(function (v) { gsap.set(contact, { y: MOVE(v) * contactLift }); }, 0, 1, 0.08, 0.55);
@@ -688,7 +734,10 @@
     // Work: WORK rolls in where it stays (desktop on the foot, mobile under
     // the mark), the mark slides in
     drive(function (v) { gsap.set(title, { y: G.titleY2() * unit, color: DARK }); showTitle(v); }, 0, 1, 0.4, 0.45);
-    drive(showMark, 0, 1, 0.4, 0.7); // (to the end: the turn takes its time)
+    // the mark: out of the seal and over to its place, then a turn (to
+    // the end: the turn takes its time); no seal (phones): it slides in turning
+    if (markFrom) drive(travelMark, 0, 1, 0.08, PHASE_T - 0.08);
+    else drive(showMark, 0, 1, 0.4, 0.7);
     showHint(0);
     tl.set({}, {}, PHASE_T);
 
@@ -698,7 +747,7 @@
     var rT = 0;
     function onResize() {
       clearTimeout(rT);
-      rT = setTimeout(function () { measure(); settle(); }, 60);
+      rT = setTimeout(function () { measure(); measureMark(); settle(); }, 60);
     }
     window.addEventListener("resize", onResize);
     // the fonts arriving can shift Home's lines: measure again then
@@ -714,7 +763,7 @@
       root.classList.remove("has-scrub");
       outs.forEach(function (r) { r.set(0); });
       contactOut.set(0);
-      sealOut.set(0); titleIn.revert(); marks.forEach(function (m) { m.style.visibility = ""; gsap.set(m, { clearProps: "transform" }); }); showHint(0);
+      sealFade(0); titleIn.revert(); marks.forEach(function (m) { m.style.visibility = ""; gsap.set(m, { clearProps: "transform" }); }); showHint(0);
       [contact, title, mark].concat(cards).forEach(function (el) {
         el.style.transform = el.style.opacity = el.style.color = "";
       });

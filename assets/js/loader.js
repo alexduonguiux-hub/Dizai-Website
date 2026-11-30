@@ -46,7 +46,8 @@
   }
   // the name is measured letter by letter: wait for its font
   var started = false;
-  function start() { if (!started) { started = true; grow(); } }
+  var DELAY_MS = reduce ? 0 : 300; // a breath on the empty paper before the seed appears
+  function start() { if (!started) { started = true; setTimeout(grow, DELAY_MS); } }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(start);
   setTimeout(start, 600); // never hold the seed back for a slow font
 

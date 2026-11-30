@@ -289,10 +289,43 @@
   // one full turn about the upright axis, like a coin given a flick: it
   // picks up speed, spins, slows down against friction and settles with
   // a last small rock
+  /* From Home the mark comes out of the seal: leaving Home for a page with
+     the mark, the place of the mark inside the seal is noted (dz-mark); on
+     the next page the mark first glides from there to its own place, then
+     turns over. */
+  // the mark's oval inside the seal artwork (dizai-studio-seal.svg, 195.432 × 231)
+  var SEAL_IN = { w: 195.432, h: 231, x: 38.06, y: 38.06, ih: 154.79 };
+  function sealMarkRect(seal) {
+    var r = seal.getBoundingClientRect();
+    return { x: r.left + r.width * SEAL_IN.x / SEAL_IN.w, y: r.top + r.height * SEAL_IN.y / SEAL_IN.h, h: r.height * SEAL_IN.ih / SEAL_IN.h };
+  }
+  function takeMarkFrom() {
+    try {
+      var a = JSON.parse(sessionStorage.getItem("dz-mark") || "null");
+      sessionStorage.removeItem("dz-mark");
+      return a && Date.now() - a.t < 8000 ? a : null;
+    } catch (e) { return null; }
+  }
   function flip(els) {
     var gsap = window.gsap;
     els = (els || []).filter(Boolean);
+    var from = takeMarkFrom();
     if (!gsap || !els.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (from) {
+      // glide from the seal's mark to here (scaling from the top left), then turn
+      var r = els[0].getBoundingClientRect();
+      if (r.height) {
+        gsap.fromTo(els, { x: from.x - r.left, y: from.y - r.top, scale: from.h / r.height, transformOrigin: "0 0" },
+                         { x: 0, y: 0, scale: 1, duration: 0.8, ease: "power3.inOut",
+                           onComplete: function () { gsap.set(els, { clearProps: "transform" }); turn(); } });
+        return;
+      }
+    }
+    turn();
+    function turn() { spin(els); }
+  }
+  function spin(els) {
+    var gsap = window.gsap;
     if (window.CustomEase && !gsap.parseEase("dz.flip")) {
       window.CustomEase.create("dz.flip", "M0,0 C0.3,0 0.38,0.62 0.56,0.92 0.66,1.06 0.8,1.012 0.88,0.997 0.94,0.99 0.97,1 1,1");
     }
@@ -388,9 +421,16 @@
     // to a page with the mark in the same place: the mark stays
     if (hasMark(href)) {
       var kept = (boxes || []).filter(function (el) { return el && el.matches && el.matches(MARK) && shown(el); });
+      var seal = (boxes || []).filter(function (el) { return el && el.matches && el.matches(".type-row .seal") && shown(el); })[0];
       if (kept.length) {
         flipNext();
         boxes = boxes.filter(function (el) { return kept.indexOf(el) < 0; });
+      } else if (seal) {
+        // from Home: the seal stays put, and the next page's mark comes out of it
+        var m = sealMarkRect(seal);
+        try { sessionStorage.setItem("dz-mark", JSON.stringify({ x: m.x, y: m.y, h: m.h, t: Date.now() })); } catch (e) {}
+        flipNext();
+        boxes = boxes.filter(function (el) { return el !== seal; });
       }
     }
     if (!gsap || reduce) { location.href = href; return; }
@@ -716,5 +756,5 @@
     return { atStart: atStart, atEnd: atEnd };
   }
 
-  window.DzRoll = { PHONE: PHONE, text: text, box: box, leave: leave, flip: flip, takeFlip: takeFlip, wait: wait, swiping: swiping, gate: gate };
+  window.DzRoll = { PHONE: PHONE, text: text, box: box, leave: leave, flip: flip, spin: spin, sealMarkRect: sealMarkRect, takeFlip: takeFlip, wait: wait, swiping: swiping, gate: gate };
 })();
