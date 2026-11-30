@@ -973,7 +973,7 @@ body::after {
   text-transform: none;
   text-wrap: pretty;
 }
-/* the two paragraphs, centred, 20 apart (Figma 172:10855 / 172:10875) */
+/* the two paragraphs, centred on every screen, 20 apart (Figma 172:10855 / 172:10875) */
 .ab-text {
   width: calc(var(--u) * 450);
   margin-top: calc(var(--u) * 40);
@@ -1066,7 +1066,6 @@ body::after {
   .ab-photo-box { margin-top: calc(var(--u) * 40); }
   .ab-photo { width: calc(var(--u) * 358); height: calc(var(--u) * 478); }
   .ab-text { width: 100%; margin-top: calc(var(--u) * 40); }
-  .ab-text p { text-align: left; }
   .ab-end { margin-top: calc(var(--u) * 40); padding-top: calc(var(--u) * 225); } /* (40 above: nothing of the paragraph peeks in over the last screen) */ /* the services 241 down the last screen, under the mark */
   .ab-svcs { gap: calc(var(--u) * 7); }
   .ab-svc { display: block; }

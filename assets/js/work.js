@@ -231,10 +231,18 @@
      the mark comes out of it: the mark glides from the middle of the seal
      to its Work place, and only there turns over once. */
   function sealShown() { return seal && seal.getClientRects().length > 0; }
+  // (it only undoes what it set itself: coming back to Home the seal is
+  // held blank for its roll-in, and clearing that showed it too early)
+  var sealFaded = false;
   function sealFade(v) {
     if (!seal) return;
-    seal.style.opacity = v > 0 ? String(1 - v) : "";
-    seal.style.filter = v > 0 && v < 1 ? "blur(" + (8 * v).toFixed(2) + "px)" : "";
+    if (!(v > 0)) {
+      if (sealFaded) { seal.style.opacity = ""; seal.style.filter = ""; seal.style.visibility = ""; sealFaded = false; }
+      return;
+    }
+    sealFaded = true;
+    seal.style.opacity = String(1 - v);
+    seal.style.filter = v < 1 ? "blur(" + (8 * v).toFixed(2) + "px)" : "";
     seal.style.visibility = v >= 1 ? "hidden" : "";
   }
   var markFrom = null; // where the mark sits inside the seal, against its own Work place
