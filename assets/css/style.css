@@ -870,7 +870,7 @@ body::after {
 /* ---------- About (Figma "Improved" 172:10843, 1512 × 2490) ----------
    Units of the 1432 content width. MAKE IDEAS / INTO IMPACTFUL /
    EXPERIENCES (172, 18 apart), the photo of Saigon (448 × 598) 40 under
-   it, the paragraph (450) 40 under that; then WHAT WE COOK and the three
+   it, the paragraph (450) 40 under that; then the three
    services, CONTACT US →, a second paragraph, and the foot (LINKEDIN,
    FACEBOOK, © 2024). The contact block top left, the mark top centre and
    the menu stay at the top. */
@@ -938,7 +938,7 @@ body::after {
    leave (line height − 1.4) / 2 + 0.35 em above the caps and under the
    baseline. */
 .ab { --dt-sm: var(--text-sm); --dt-p: calc(var(--text-sm) * 16 / 18); }
-.ab-label, .ab-num, .ab-cta, .ab-foot {
+.ab-num, .ab-cta, .ab-foot {
   font-family: "Dinh Tuong", "AnNam Golden", Georgia, serif;
   font-variation-settings: normal;
   font-style: normal;
@@ -947,7 +947,7 @@ body::after {
   line-height: 1.1;
   text-transform: uppercase;
 }
-.ab-label, .ab-num, .ab-cta, .ab-foot > * { display: block; margin: -0.2em 0; }
+.ab-num, .ab-cta, .ab-foot > * { display: block; margin: -0.2em 0; }
 .ab-text p, .ab-desc {
   margin: -0.25em 0;
   font-family: "Dinh Tuong", "AnNam Golden", Georgia, serif;
@@ -966,20 +966,20 @@ body::after {
   margin-top: calc(var(--u) * 40);
 }
 
-/* WHAT WE COOK (cap top 1830 down the page), the services 20 under it,
-   rows 120 tall and 20 apart: USER INTERFACE from the left with 01 after
+/* The services (first cap top 1863 down the page; the WHAT WE COOK line
+   over them in Figma is left out), rows 120 tall and 20 apart: USER INTERFACE from the left with 01 after
    it, USER EXPERIENCE and DESIGN SYSTEM to the right with 02 / 03 before
    them, CONTACT US → on the last row's foot at the left; the paragraph 40
    under the rows, in the photo's column (from 491) */
 .ab-cook {
   align-self: stretch;
   position: relative;
-  margin-top: calc(var(--u) * 485);
+  margin-top: calc(var(--u) * 518);
   text-align: left;
 }
 .ab-svcs {
   list-style: none;
-  margin: calc(var(--u) * 20) 0 0;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -1047,8 +1047,8 @@ body::after {
   .ab-photo-box { margin-top: calc(var(--u) * 40); }
   .ab-photo { width: calc(var(--u) * 358); height: calc(var(--u) * 478); }
   .ab-text { width: 100%; margin-top: calc(var(--u) * 40); }
-  .ab-cook { margin-top: calc(var(--u) * 215); }
-  .ab-svcs { margin-top: calc(var(--u) * 12); gap: calc(var(--u) * 7); }
+  .ab-cook { margin-top: calc(var(--u) * 240); }
+  .ab-svcs { gap: calc(var(--u) * 7); }
   .ab-svc { display: block; }
   .ab-svc-name { display: flex; flex-direction: column; gap: calc(var(--u) * 7); font-size: calc(var(--u) * 70); }
   .ab-svc--1 .ab-svc-name { align-items: flex-start; }
