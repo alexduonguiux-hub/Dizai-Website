@@ -4,7 +4,7 @@
       letter (assets/js/roll.js, the motion the whole site uses).
    2. Once the growth has played and the page has loaded, the name rolls
       away and the mark shrinks and glides into the middle of Home's seal,
-      turning over once on the way; the seal's lettering then comes out of
+      then turns over once there; the seal's lettering then comes out of
       a blur round it; Home's text rolls in, block after block.
    prefers-reduced-motion gets the finished mark and a short fade. */
 (function () {
@@ -85,7 +85,8 @@
   var SEAL_W = 195.432, SEAL_H = 231, IN_X = 38.06, IN_Y = 38.06, IN_H = 154.79;
 
   var OUT_MS = 520;                              // the name rolling away
-  var MARK_AT = 120, MARK_MS = 1200;             // the mark gliding to the seal, turning over once
+  var MARK_AT = 120, MARK_MS = 1000;             // the mark gliding to the seal
+  var FLIP_MS = 800;                             // landed: it turns over once
   var RING_MS = 800;                             // then the seal's lettering comes out of the blur
   var RING_BLUR = 10;                            // px, at the start of that
   var IN_AT = 420, IN_MS = 700, IN_STAGGER = 80; // Home rolling in
@@ -111,8 +112,8 @@
     root.classList.add("is-emerging");
 
     // the mark's flight: from its loader box to the oval inside the seal
-    // (FLIP), turning over once about its upright axis on the way, like a
-    // coin given a flick; it lands face up, exactly on the seal's own mark
+    // (FLIP); landed, it turns over once about its upright axis, like a
+    // coin given a flick, and comes face up exactly on the seal's own mark
     var from = mark.getBoundingClientRect(), to = null;
     if (coin) {
       var c = coin.getBoundingClientRect();
@@ -123,12 +124,12 @@
     }
     mark.style.transformOrigin = "0 0";
     var half = (from.width / 2).toFixed(2);
-    var landed = MARK_AT + MARK_MS;
+    var landed = MARK_AT + MARK_MS, flipped = landed + FLIP_MS;
 
     var items = [];
     out.forEach(function (r) { items.push({ r: r, start: 0, dur: OUT_MS }); });
     ins.forEach(function (r, i) { items.push({ r: r, start: IN_AT + i * IN_STAGGER, dur: IN_MS }); });
-    var total = Math.max(landed + (coin ? RING_MS : 0), Math.max.apply(null, items.map(function (it) { return it.start + it.dur; })));
+    var total = Math.max(flipped + (coin ? RING_MS : 0), Math.max.apply(null, items.map(function (it) { return it.start + it.dur; })));
 
     var t0 = performance.now();
     (function frame() {
@@ -136,20 +137,20 @@
       var k = easeInOut(clamp01((t - MARK_AT) / MARK_MS));
       var sc = 1 + (to.height / from.height - 1) * k;
       var dx = (to.left - from.left) * k, dy = (to.top - from.top) * k;
-      var turn = (360 * k).toFixed(2);
+      var turn = (360 * easeInOut(clamp01((t - landed) / FLIP_MS))).toFixed(2);
       mark.style.transform = "translate(" + dx.toFixed(2) + "px," + dy.toFixed(2) + "px) scale(" + sc.toFixed(5) + ") " +
         "translateX(" + half + "px) perspective(900px) rotateY(" + turn + "deg) translateX(-" + half + "px)";
       if (coin) {
         // landed: the seal comes in under the mark, its lettering
         // going from blurred to sharp; then the mark hands over
-        var r = easeOut(clamp01((t - landed) / RING_MS));
-        if (t >= landed) {
+        var r = easeOut(clamp01((t - flipped) / RING_MS));
+        if (t >= flipped) {
           coin.style.opacity = r.toFixed(3);
           coin.style.filter = r < 1 ? "blur(" + (RING_BLUR * (1 - r)).toFixed(2) + "px)" : "";
         }
         if (r >= 1) mark.style.visibility = "hidden";
       } else {
-        mark.style.opacity = String(1 - k);
+        mark.style.opacity = String(1 - clamp01((t - landed) / FLIP_MS));
       }
       items.forEach(function (it) { it.r.set(clamp01((t - it.start) / it.dur)); });
 
