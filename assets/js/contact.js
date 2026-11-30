@@ -1,4 +1,4 @@
-/* Contact (Figma 10:1546): everything rolls in when the page opens, the
+/* Contact (Figma "Improved" 194:11996, mobile 194:12023): everything rolls in when the page opens, the
    same letters-rising move as the rest of the site (assets/js/roll.js);
    the "đs" mark rises with them. Going to
    another page of the site, it all rolls away first. */
@@ -12,7 +12,7 @@
   var q = function (s) { return [].slice.call(document.querySelectorAll(s)); };
   // in the order they come in: the middle first, then the frame around it
   // (not the menu: it stays as it is from page to page)
-  var texts = [".cp-kicker", ".cp-email", ".cp-social", ".cp-info", ".cp-copy"]
+  var texts = [".cp-kicker", ".cp-email", ".cp-info", ".cp-foot > *"]
     .reduce(function (all, s) { return all.concat(q(s)); }, [])
     .filter(function (el) { return el.getClientRects().length; });
   var boxes = [".cp-mark"].reduce(function (all, s) { return all.concat(q(s)); }, []);
@@ -56,7 +56,7 @@
   }
   Roll.gate({
     scroller: document.scrollingElement, prev: back, prevLabel: "Work",
-    push: function () { return [].slice.call(document.querySelectorAll(".cp-center, .cp-copy")); },
+    push: function () { return [].slice.call(document.querySelectorAll(".cp-center, .cp-foot")); },
     pieces: function () { return { texts: texts.filter(function (el) { return !el.matches("address.contact"); }) }; }
   });
 })();
