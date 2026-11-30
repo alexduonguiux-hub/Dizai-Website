@@ -277,7 +277,7 @@
     if (v >= 1) {
       if (!spun) {
         spun = true;
-        marks.forEach(function (m) { gsap.set(m, { clearProps: "transform" }); });
+        marks.forEach(function (m) { gsap.set(m, { clearProps: "transform,transformOrigin" }); });
         // (only on the move itself: not when the page opens on Work, or
         // is laid out again there)
         if (busy && !reduce && Roll.spin) Roll.spin(marks);

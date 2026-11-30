@@ -317,7 +317,7 @@
       if (r.height) {
         gsap.fromTo(els, { x: from.x - r.left, y: from.y - r.top, scale: from.h / r.height, transformOrigin: "0 0" },
                          { x: 0, y: 0, scale: 1, duration: 0.8, ease: "power3.inOut",
-                           onComplete: function () { gsap.set(els, { clearProps: "transform" }); turn(); } });
+                           onComplete: function () { gsap.set(els, { clearProps: "transform,transformOrigin" }); turn(); } });
         return;
       }
     }
@@ -330,9 +330,11 @@
       window.CustomEase.create("dz.flip", "M0,0 C0.3,0 0.38,0.62 0.56,0.92 0.66,1.06 0.8,1.012 0.88,0.997 0.94,0.99 0.97,1 1,1");
     }
     var ease = gsap.parseEase("dz.flip") || "power3.inOut";
-    gsap.fromTo(els, { rotationY: 0, transformPerspective: 700 },
+    // (about its own centre: a glide before may have left the origin at
+    // the top left, and the mark would swing off its place as it turns)
+    gsap.fromTo(els, { rotationY: 0, transformPerspective: 700, transformOrigin: "50% 50%" },
                      { rotationY: 360, duration: 1.5, ease: ease, overwrite: "auto",
-                       onComplete: function () { gsap.set(els, { clearProps: "transform" }); } });
+                       onComplete: function () { gsap.set(els, { clearProps: "transform,transformOrigin" }); } });
   }
 
   // pages of the site are opened with this page's version stamp (?v=), so
