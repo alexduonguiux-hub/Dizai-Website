@@ -125,8 +125,8 @@
   // the pieces, in page order: text rolls, pictures rise
   var frame = q(".ab-info").filter(shown);
   var marks = q(".ab-mark");
-  var texts = q(".ab-line, .ab-text p, .ab-cta, " +
-                ".dt-title, .dt-desc, .dt-meta li, .dt-next-kicker, .dt-next-title, .ab-copy").filter(shown); // About + project pages
+  var texts = q(".ab-line, .ab-roll, " +
+                ".dt-title, .dt-desc, .dt-meta li, .dt-next-kicker, .dt-next-title").filter(shown); // About + project pages
   var photos = q(".ab-photo-box, .dt-shot");
   // the content scrolls in its own frame under the menu and mark
   var sc = document.querySelector(".ab-scroll") || document.scrollingElement;
