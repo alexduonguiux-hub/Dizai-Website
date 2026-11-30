@@ -8,25 +8,26 @@
    italic font (dizai-serif v0.935, AnNam Golden: AnNamGolden[slnt,wght]) */
 @font-face {
   font-family: "AnNam Golden";
-  src: url("../fonts/AnNamGolden-VF.woff2?v=0.935k") format("woff2");
+  src: url("../fonts/AnNamGolden-VF.woff2?v=0.935l") format("woff2");
   font-weight: 400 700;
   font-style: normal;
   font-display: block; /* no fallback-font flash on the loader count */
 }
 @font-face {
   font-family: "AnNam Golden";
-  src: url("../fonts/AnNamGolden-Italic-VF.woff2?v=0.935k") format("woff2");
+  src: url("../fonts/AnNamGolden-Italic-VF.woff2?v=0.935l") format("woff2");
   font-weight: 400 700;
   font-style: italic;
   font-display: block; /* no fallback-font flash on the loader count */
 }
 
-/* Dinh Tuong (alexduonguiux-hub/DinhTuong-Typeface v1.005, SIL OFL, see
-   DinhTuong-OFL.txt): the projects' one-line descriptions in Work */
+/* Dinh Tuong (alexduonguiux-hub/DinhTuong-Typeface v1.011, SIL OFL, see
+   DinhTuong-OFL.txt), variable weight 400–800: the projects' one-line
+   descriptions in Work, the loader's ĐÌZAI STUDIO (SemiBold) */
 @font-face {
   font-family: "Dinh Tuong";
-  src: url("../fonts/DinhTuong-Regular.woff2?v=1.010b") format("woff2");
-  font-weight: 400;
+  src: url("../fonts/DinhTuong-VF.woff2?v=1.011") format("woff2");
+  font-weight: 400 800;
   font-style: normal;
   font-display: swap;
 }
@@ -39,7 +40,7 @@
   --pale: #cdcdcd;  /* the other projects' names in the Work list */
 
   --gutter: max(16px, calc(100vw * 40 / 1512));
-  --text-sm: max(14px, calc(100vw * 20 / 1512));
+  --text-sm: max(14px, calc(100vw * 18 / 1512)); /* Dinh Tuong SemiBold 18 (Figma "Improved") */
 }
 
 *,
@@ -62,7 +63,9 @@ body {
   container-type: inline-size;
   background: var(--paper);
   color: var(--ink);
-  font-family: "AnNam Golden", Georgia, serif;
+  /* the small type: Dinh Tuong SemiBold, caps (Figma "Improved"); the
+     big titles are AnNam Golden (below) */
+  font-family: "Dinh Tuong", "AnNam Golden", Georgia, serif;
   font-weight: 600;
   font-size: var(--text-sm);
   line-height: 1;
@@ -90,6 +93,19 @@ a {
 }
 a:hover, a.is-hover { --slnt: -10; } /* is-hover: a twin following a real link (about.js) */
 a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* the big titles: AnNam Golden */
+.display, .cp-big, .ab-title, .ab-svc-name, .dt-title, .dt-next-title, .pull-cue {
+  font-family: "AnNam Golden", Georgia, serif;
+}
+/* the small links (Dinh Tuong has no slant axis): underlined on hover */
+:is(.site-nav, .contact, .social, .cp-social, .ab-foot, .dt-end) a:hover,
+:is(.site-nav, .contact, .social, .cp-social, .ab-foot, .dt-end) a.is-hover,
+.dt-visit:hover {
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-position: from-font;
+}
 
 .visually-hidden {
   position: absolute !important;
@@ -166,7 +182,11 @@ body::after {
   z-index: 1;
 }
 .nav-list { text-align: right; }
-.nav-list a[aria-current="page"] { --slnt: -10; } /* leans over as the page changes */
+.nav-list a[aria-current="page"] { color: var(--grey); } /* the page you are on: grey (Figma "Improved") */
+/* the inverting twins (About, project pages): white in "difference" makes
+   ink, so 94 93 92 makes the grey over the paper; the tint twin adds none */
+.site-nav.is-invert .nav-list a[aria-current="page"] { color: rgb(94 93 92); }
+.site-nav.is-tint .nav-list a[aria-current="page"] { color: rgb(0 0 0); }
 .nav-list a[aria-current="page"]::after,
 .nav-list a:hover::after,
 .nav-list a.is-hover::after {
@@ -259,7 +279,6 @@ body::after {
   right: 0;
   top: calc(100cqi * 231 / 1432 - 0.7em);
   color: var(--grey);
-  font-variation-settings: "slnt" -10; /* {SCROLL DOWN}: SemiBold Italic */
 }
 
 /* ---------- Scrolling on to the next page (DzRoll.gate) ----------
@@ -291,89 +310,108 @@ body::after {
 }
 .pull-cue:not(.is-on) { visibility: hidden; }
 
-/* ---------- Loading screen (Figma Loading 13:257, 1512 × 813) ----------
-   LOADING... top left, contact top right, seal bottom left, count bottom right. */
+/* ---------- Loading screen (Figma "Improved" → LOADING 172:10967) ----------
+   The mark, 170 × 220 in the middle of a 1512 × 813 frame, ĐÌZAI STUDIO
+   (Dinh Tuong SemiBold 18, caps) 16 px under it. The mark grows like a
+   seedling: the seed drops in, the stem shoots up out of it, the leaves
+   unfold, then the oval is drawn round from the seed up both sides, and the
+   name rises letter by letter (loader.js). */
 .loader { display: none; }
 .is-loading { overflow: hidden; }
 .is-loading .loader {
   position: fixed;
   inset: 0;
   z-index: 100;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: var(--gutter);
+  display: grid;
+  place-items: center;
   background: var(--paper);
-  container-type: inline-size;
   transition: opacity 0.6s ease, visibility 0.6s;
 }
 .is-loading.is-loaded .loader { opacity: 0; visibility: hidden; }
 
-/* LOADING... top left, level with the contact block's first line (Figma
-   13:257: both cap tops at y 40) */
-.loader-top {
+.loader-logo {
+  --mark-h: clamp(150px, calc(100vw * 220 / 1512), 260px);
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--mark-h) * 16 / 220);
 }
-.loader-contact { text-align: right; }
+.sprout {
+  display: block;
+  height: var(--mark-h);
+  width: auto;
+  overflow: visible;
+}
+.loader-name {
+  margin: -0.2em 0; /* trimmed to cap top / baseline (Dinh Tuong: 0.2em each side) */
+  color: var(--ink);
+  font-family: "Dinh Tuong", "AnNam Golden", Georgia, serif;
+  font-weight: 600;
+  font-size: calc(var(--mark-h) * 18 / 220);
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.is-loading .loader-name { visibility: hidden; } /* until loader.js rolls it in */
+.is-loading .loader-name.is-in { visibility: visible; }
 
-/* LOADING... — the three dots fade in one after another, then out */
-.loader .dot { animation: dot 1.6s infinite both; }
-.loader .dot:nth-child(2) { animation-delay: 0.2s; }
-.loader .dot:nth-child(3) { animation-delay: 0.4s; }
-@keyframes dot {
-  0%, 15%  { opacity: 0; }
-  25%, 80% { opacity: 1; }
-  95%, 100% { opacity: 0; }
+/* the growth: every part starts hidden and plays once the loader has the
+   class is-growing (loader.js adds it as soon as the fonts can be measured) */
+.sprout path { transform-box: fill-box; }
+.sp-seed  { transform-origin: 50% 50%; transform: scale(0); }
+.sp-stem  { transform-origin: 50% 100%; transform: scaleY(0); }
+.sp-leaf  { transform: scale(0); }
+.sp-leaf-l  { transform-origin: 100% 100%; } /* each leaf opens from where it meets the stem */
+.sp-leaf-r1,
+.sp-leaf-r2 { transform-origin: 0% 100%; }
+.sp-draw {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 22;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
 }
-.loader.is-done .dot { animation: none; opacity: 1; }
 
-.loader-bottom {
-  --fs: calc(100cqi * 330 / 1432);
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;      /* the count sits on the seal's bottom line */
-}
-/* desktop loader: the seal is drawn large, 381 px tall (Figma 17:323) */
-.loader-bottom .seal { height: calc(100cqi * 381 / 1432); }
-.loader-count { text-align: right; color: var(--ink); }
+.is-growing .sp-seed { animation: sp-seed 520ms cubic-bezier(0.3, 1.5, 0.5, 1) 100ms both; }
+.is-growing .sp-stem { animation: sp-stem 900ms cubic-bezier(0.35, 0, 0.15, 1) 480ms both; }
+.is-growing .sp-leaf-r1 { animation: sp-leaf-r 700ms cubic-bezier(0.3, 1.25, 0.5, 1) 980ms both; }
+.is-growing .sp-leaf-l  { animation: sp-leaf-l 700ms cubic-bezier(0.3, 1.25, 0.5, 1) 1120ms both; }
+.is-growing .sp-leaf-r2 { animation: sp-leaf-r 700ms cubic-bezier(0.3, 1.25, 0.5, 1) 1260ms both; }
+.is-growing .sp-draw { animation: sp-draw 950ms cubic-bezier(0.55, 0, 0.25, 1) 1650ms both; }
 
-/* Rolling count: each digit cell is a window; on change the old digit
-   slides up and out while the new one slides up into place. The window clips
-   just outside the cap box (overshoot is 0.014em), wide at the sides. */
-.loader-count {
-  --roll-ms: 180ms;
-  --roll-ease: linear;       /* back-to-back rolls read as one steady motion */
-  --settle: 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+@keyframes sp-seed {
+  from { transform: translateY(-40%) scale(0); }
+  to   { transform: none; }
 }
-.loader-count.is-final { --roll-ms: 420ms; --roll-ease: cubic-bezier(0.2, 0.7, 0.2, 1); }
-.roll {
-  display: inline-grid;
-  clip-path: inset(-0.03em -0.2em);
-  /* width only changes when a leading digit appears (tabular while counting) */
-  transition: width var(--settle), margin-left var(--settle);
+@keyframes sp-stem {
+  0%   { transform: scaleY(0) scaleX(0.4); }
+  60%  { transform: scaleY(1.04) scaleX(0.92); }
+  100% { transform: none; }
 }
-.roll-pct { transition: margin-left var(--settle); }
-.roll > span { grid-area: 1 / 1; text-align: center; }
-.roll-next { visibility: hidden; }
-.roll.is-rolling .roll-cur  { animation: roll-out var(--roll-ms) var(--roll-ease) forwards; }
-.roll.is-rolling .roll-next { visibility: visible; animation: roll-in var(--roll-ms) var(--roll-ease) forwards; }
-@keyframes roll-out { from { transform: translateY(0); }    to { transform: translateY(-115%); } }
-@keyframes roll-in  { from { transform: translateY(115%); } to { transform: translateY(0); } }
+@keyframes sp-leaf-l {
+  from { transform: rotate(35deg) scale(0); }
+  to   { transform: none; }
+}
+@keyframes sp-leaf-r {
+  from { transform: rotate(-35deg) scale(0); }
+  to   { transform: none; }
+}
+@keyframes sp-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
 
-/* Water hand-off: Home stays hidden under the loader until it starts
-   rising; then the loader's ground clears so Home shows through (same
-   paper colour, so nothing visibly changes). */
+/* Hand-off: Home stays hidden under the loader until it starts rising; then
+   the loader's ground clears so Home shows through (same paper colour). */
 .is-loading:not(.is-emerging) .site-nav,
 .is-loading:not(.is-emerging) .hero { visibility: hidden; }
 .is-emerging .loader { background: transparent; pointer-events: none; }
-.nav-wait .site-nav { visibility: hidden; } /* until the loader's text has rolled away (loader.js) */
-
 
 @media (prefers-reduced-motion: reduce) {
   .is-loading .loader { transition: none; }
-  .loader .dot { animation: none; }
+  .sprout path { animation: none !important; transform: none; }
+  .sp-draw { stroke-dashoffset: 0; animation: none !important; }
 }
 
 /* ---------- Cursor ----------
@@ -440,7 +478,7 @@ body::after {
   margin: 0 auto;
 }
 .work-title { margin: 6vh 0; }
-.work-hint { display: none; color: var(--grey); font-variation-settings: "slnt" -10; } /* {SCROLL DOWN}: SemiBold Italic, like every scroll hint */
+.work-hint { display: none; color: var(--grey); } /* {SCROLL DOWN}: grey, like every scroll hint */
 .work-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gutter); }
 /* the project names (Figma 29:24523): every project's name in pale green,
    16 apart; the current one in ink with its line under it */
@@ -483,7 +521,7 @@ body::after {
   color: var(--ink);
   font-family: "Dinh Tuong", "AnNam Golden", Georgia, serif; /* Figma 37:29810: Dinh Tuong Regular 16 */
   font-variation-settings: normal;
-  font-size: calc(var(--text-sm) * 0.8);
+  font-size: calc(var(--text-sm) * 16 / 18);
   line-height: 1.1;
   font-style: normal;
   font-weight: 400;
@@ -548,7 +586,7 @@ body::after {
   .has-scrub .work-mark {
     position: absolute;
     z-index: 1;
-    left: calc(50% - var(--u) * 42);
+    left: calc(50% - var(--u) * 40.2);
     top: 0; /* Figma 53:18085: the mark at y 40, on the margin (as on About) */
     margin: 0;
     visibility: hidden;
@@ -612,7 +650,7 @@ body::after {
   .work-mark { height: calc(var(--u) * 64); }
   .work-list { grid-template-columns: 1fr; }
   .has-scrub .stage { display: flex; flex-direction: column; }
-  .has-scrub .work-mark { top: 44px; left: calc(50% - var(--u) * 25.5); } /* 30px under the menu (px text) */
+  .has-scrub .work-mark { top: 44px; left: calc(50% - var(--u) * 24.7); } /* 30px under the menu (px text) */
   .has-scrub .work-title { right: 0; text-align: center; }
   .has-scrub .work-hint { top: auto; bottom: 27px; } /* Figma 23:23274: cap bottom 43px from the screen's */
   .has-scrub .work-card { left: 0; width: calc(var(--u) * 350 * var(--cs, 1)); } /* --cs: smaller on short screens (work.js) */
@@ -634,7 +672,7 @@ body::after {
 .cp { --u: calc(100cqi / 1432); --fs: calc(var(--u) * 172); position: relative; min-height: calc(100svh - 2 * var(--gutter)); }
 .cp-mark {
   position: absolute;
-  left: calc(50% - var(--u) * 42);
+  left: calc(50% - var(--u) * 40.2);
   top: 0; /* the mark at y 40, on the margin (as on About and Work) */
   height: calc(var(--u) * 104);
   width: auto;
@@ -689,7 +727,7 @@ body::after {
 
 /* ---------- Mobile (Figma Home 13:8, 390 × 844) ---------- */
 @media (max-width: 720px), (orientation: portrait) and (max-width: 1100px) {
-  :root { --text-sm: 20px; }
+  :root { --text-sm: 18px; }
 
   body {
     position: relative;
@@ -803,20 +841,20 @@ body::after {
      PROBLEMS, HELLO@ / DIZAI. / STUDIO on three lines (Regular 70, line
      height 0.8: 0.1em between), LinkedIn ✱ Facebook */
   .cp { --fs: calc(100cqi * 70 / 358); }
-  .cp-mark { top: 44px; left: calc(50% - 100cqi * 25.5 / 358); height: calc(100cqi * 64 / 358); }
+  .cp-mark { top: 44px; left: calc(50% - 100cqi * 24.7 / 358); height: calc(100cqi * 64 / 358); }
   .page-contact .cp-info { display: none; }
   .cp-center { gap: max(12px, calc(100cqi * 8 / 358)); margin-top: 0; } /* 12 on a phone, growing with the big type (an upright tablet) */
   .cp-email a { gap: 0.1em; }
   .cp-email .cp-p { display: block; }
   .cp-email .cp-p + .cp-p { margin-top: 0.1em; }
 }
-/* ---------- About (Figma 35:29437, 1512 × 2101; mobile 35:29599) ----------
-   A long page in units of the 1432 content width: MAKE IDEAS / INTO
-   IMPACTFUL / EXPERIENCES (Regular 172, line height 0.8: 18 between the
-   cap boxes), the arched photo of Saigon (360 × 480), two lines about the
-   studio, then SEND US YOUR PROBLEMS, HELLO@ / DIZAI.STUDIO (172) and
-   LINKEDIN ✱ FACEBOOK as on Contact, © 2024 at the foot. The contact block
-   top left, the "đs" mark top centre and the menu stay at the top. */
+/* ---------- About (Figma "Improved" 172:10843, 1512 × 2490) ----------
+   Units of the 1432 content width. MAKE IDEAS / INTO IMPACTFUL /
+   EXPERIENCES (172, 18 apart), the photo of Saigon (448 × 598) 40 under
+   it, the paragraph (450) 40 under that; then WHAT WE COOK and the three
+   services, CONTACT US →, a second paragraph, and the foot (LINKEDIN,
+   FACEBOOK, © 2024). The contact block top left, the mark top centre and
+   the menu stay at the top. */
 .ab { --u: calc(100cqi / 1432); position: relative; }
 /* the menu, the mark and the contact block stay put at the top, always
    shown; the rest scrolls in its own frame under them. Where it passes
@@ -871,69 +909,105 @@ body::after {
 .ab-photo-box.is-flat .ab-photo { transform-origin: 50% 0; will-change: transform; }
 .ab-photo {
   display: block;
-  width: calc(var(--u) * 360);
-  height: calc(var(--u) * 480);
+  width: calc(var(--u) * 448);
+  height: calc(var(--u) * 598);
   object-fit: cover;
-  border-radius: 9999px 9999px 0 0; /* an arch: a half circle on top */
 }
+/* Small type (Figma "Improved" 172:10843): Dinh Tuong, SemiBold 18 in caps
+   for labels and links, 16 at line height 1.2 for paragraphs. Trimmed to
+   cap top / baseline: Dinh Tuong's ascender 1050 / descender 350 / cap 700
+   leave (line height − 1.4) / 2 + 0.35 em above the caps and under the
+   baseline. */
+.ab { --dt-sm: var(--text-sm); --dt-p: calc(var(--text-sm) * 16 / 18); }
+.ab-label, .ab-num, .ab-cta, .ab-foot {
+  font-family: "Dinh Tuong", "AnNam Golden", Georgia, serif;
+  font-variation-settings: normal;
+  font-style: normal;
+  font-weight: 600;
+  font-size: var(--dt-sm);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.ab-label, .ab-num, .ab-cta, .ab-foot > * { display: block; margin: -0.2em 0; }
+.ab-text p, .ab-desc {
+  margin: -0.25em 0;
+  font-family: "Dinh Tuong", "AnNam Golden", Georgia, serif;
+  font-variation-settings: normal;
+  font-style: normal;
+  font-weight: 400;
+  font-size: var(--dt-p);
+  line-height: 1.2;
+  text-align: left;
+  text-transform: none;
+  text-wrap: pretty;
+}
+.ab-desc { font-weight: 500; }
 .ab-text {
   width: calc(var(--u) * 450);
   margin-top: calc(var(--u) * 40);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
 }
-.ab-end {
-  /* the end of the page is one screen: scrolled to the end, SEND US YOUR
-     PROBLEMS / CONTACT US → over © 2024 on the foot (the frame's padding
-     below it) */
+
+/* WHAT WE COOK (cap top 1830 down the page), the services 20 under it,
+   rows 120 tall and 20 apart: USER INTERFACE from the left with 01 after
+   it, USER EXPERIENCE and DESIGN SYSTEM to the right with 02 / 03 before
+   them, CONTACT US → on the last row's foot at the left; the paragraph 40
+   under the rows, in the photo's column (from 491) */
+.ab-cook {
+  align-self: stretch;
   position: relative;
-  width: 100%;
-  height: calc(100svh - var(--gutter));
-  margin-top: calc(var(--u) * 9);
+  margin-top: calc(var(--u) * 485);
+  text-align: left;
 }
-.ab-contact {
-  /* Figma 71:24104: SEND US / YOUR / PROBLEMS, CONTACT US → 20 under it,
-     the whole 78 above © 2024 (so at 1512 × 813 it starts 1524 down) */
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--u) * 92); /* 78 + © 2024's own 14 */
+.ab-svcs {
+  list-style: none;
+  margin: calc(var(--u) * 20) 0 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: calc(var(--u) * 20);
 }
-.ab-ask {
-  margin: 0;
+.ab-svc {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--u) * 18);
+  align-items: flex-start;
+  gap: calc(var(--u) * 20);
+}
+.ab-svc--2, .ab-svc--3 { justify-content: flex-end; }
+.ab-svc-name {
+  display: block;
   font-size: calc(var(--u) * 172);
   font-weight: 400;
   line-height: 0.7;          /* box = cap height, like the title */
   white-space: nowrap;
 }
+.ab-num { color: var(--grey); }
 .ab-cta {
+  position: absolute;
+  left: 0;
+  bottom: 0;
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: from-font;
   text-underline-position: from-font;
+  white-space: nowrap;
 }
-.ab-cta:hover, .ab-cta:focus-visible { --slnt: -10; }
-/* → drawn like the menu's arrow (AnNam Golden has no arrow glyph yet) */
-.ab-arrow {
-  display: inline-block;
-  width: 0.68em;
-  height: 0.3em;
-  margin-left: 0.2em;
-  vertical-align: 0.21em;
-  background: currentColor;
-  -webkit-mask: var(--arrow-right) center / 100% 100% no-repeat;
-  mask: var(--arrow-right) center / 100% 100% no-repeat;
+.ab-cta:hover, .ab-cta:focus-visible { font-style: italic; }
+.ab-desc {
+  width: calc(var(--u) * 450);
+  margin-top: calc(var(--u) * 40 - 0.25em);
+  margin-left: calc(var(--u) * 491);
 }
-.ab-copy { position: absolute; left: 0; right: 0; bottom: 0; }
+/* the foot: LINKEDIN, FACEBOOK (in the photo's column), © 2024 on the right */
+.ab-foot {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: calc(var(--u) * 491) 1fr auto;
+  align-items: end;
+  margin-top: calc(var(--u) * 56);
+  text-align: left;
+}
+.ab-foot a { color: inherit; text-decoration: none; }
+.ab-foot a:hover, .ab-foot a:focus-visible { text-decoration: underline; }
 .is-entering .ab { visibility: hidden; }
 /* coming from a page with the mark in the same place: it is there at once */
 .dz-keep-mark .cp-mark, .dz-keep-mark .ab-mark { visibility: visible; }
@@ -946,20 +1020,35 @@ body::after {
   .page-about .cp-info { display: none; }
   .ab-title { font-size: calc(var(--u) * 70); gap: calc(var(--u) * 7); }
   .ab-em { display: block; margin: calc(var(--u) * 7) 0 0; } /* IMPACTFUL on its own line (Figma 37:31619), grey like the desktop */
-  .ab-br-m { display: inline; } /* … top-tier / designers from Vietnam. */
-  .ab-photo-box { margin-top: calc(var(--u) * 24); }
-  .ab-photo { width: calc(var(--u) * 171); height: calc(var(--u) * 228); }
-  .ab-text { width: calc(var(--u) * 326); max-width: 560px; margin-top: calc(var(--u) * 24); } /* 16 in on each side (at most 560: an upright tablet) */
-  .ab-end { margin-top: calc(var(--u) * 60); }
-  /* phone: the same, in the title's size (70, 7 apart), in the middle of
-     the last screen */
-  .ab-contact { bottom: auto; top: 50svh; transform: translateY(-50%); gap: max(12px, calc(var(--u) * 8)); }
-  .ab-ask { font-size: calc(var(--u) * 70); gap: calc(var(--u) * 7); }
+  /* phone (Figma 172:10933, units of 358): the photo 358 × 478 and the
+     paragraph full width, 40 apart; the services two lines each (70, 7
+     apart), rows 7 apart: USER / INTERFACE from the left, USER /
+     EXPERIENCE centred in 336, DESIGN / SYSTEM to the right; each number
+     beside the first word; the foot: LINKEDIN over FACEBOOK, © 2024 right */
+  .ab-photo-box { margin-top: calc(var(--u) * 40); }
+  .ab-photo { width: calc(var(--u) * 358); height: calc(var(--u) * 478); }
+  .ab-text { width: 100%; margin-top: calc(var(--u) * 40); }
+  .ab-cook { margin-top: calc(var(--u) * 215); }
+  .ab-svcs { margin-top: calc(var(--u) * 12); gap: calc(var(--u) * 7); }
+  .ab-svc { display: block; }
+  .ab-svc-name { display: flex; flex-direction: column; gap: calc(var(--u) * 7); font-size: calc(var(--u) * 70); }
+  .ab-svc--1 .ab-svc-name { align-items: flex-start; }
+  .ab-svc--2 .ab-svc-name { align-items: center; width: calc(var(--u) * 336); }
+  .ab-svc--3 .ab-svc-name { align-items: flex-end; }
+  .ab-num { position: absolute; top: 0; }
+  .ab-svc--1 .ab-num { left: calc(var(--u) * 144); }
+  .ab-svc--2 .ab-num { left: calc(var(--u) * 69); }
+  .ab-svc--3 .ab-num { left: calc(var(--u) * 123); }
+  .ab-desc { width: 100%; margin-left: 0; margin-top: calc(var(--u) * 38 - 0.25em); }
+  .ab-foot { grid-template-columns: 1fr auto; row-gap: 5px; margin-top: calc(var(--u) * 200); }
+  .ab-foot-in { grid-row: 1; }
+  .ab-foot-fb { grid-row: 2; }
+  .ab-foot-copy { grid-row: 2; grid-column: 2; text-align: right; }
 }
 /* ---------- Project pages (Figma Work-Detail-00 … 03, 10:1738 …) ----------
    Built by tools/build-details.py, moved by assets/js/detail.js. Units of
    the 1432 content width (origin: the content's top left, gutter in):
-   the title (Medium 155, line height 0.8, at most --tw wide) on top in the
+   the title (Regular 172, line height 0.8, 1186 wide from 123) on top over the
    columns (942 wide, from 245); 20 under it LAUNCH · services · CLIENT
    across those columns, 20 under that the description (450 wide); the
    small picture slot on the foot (613, 206 × 129). Scrolling one screen grows
@@ -978,11 +1067,11 @@ body::after {
   position: fixed;
   z-index: 0;
   top: var(--gutter);
-  left: calc(var(--gutter) + var(--u) * 245);
-  width: calc(var(--u) * 942);
+  left: calc(var(--gutter) + var(--u) * 123);
+  width: calc(var(--u) * 1186);
   margin: -0.06em 0 0; /* cap top on the line (line height 0.8) */
-  font-size: calc(var(--u) * 155);
-  font-weight: 500;
+  font-size: calc(var(--u) * 172); /* Figma "Improved" 172:13250: Regular 172 */
+  font-weight: 400;
   line-height: 0.8;
   text-align: center;
 }
@@ -994,7 +1083,7 @@ body::after {
      justify: space-between). One centred column, 20 apart: the services,
      the description, "Launch: … • Client: …", Visit project (Figma 49:17863) */
   top: var(--dt-title-bottom, 280px);
-  bottom: calc(var(--gutter) + var(--u) * 137 + 1.7em); /* over the picture and its {SCROLL DOWN} */
+  bottom: calc(var(--gutter) + var(--u) * 129); /* centred between the title and the picture (Figma "Improved" 172:13248, space-between) */
   left: calc(var(--gutter) + var(--u) * 245);
   width: calc(var(--u) * 942);
   pointer-events: none;
@@ -1035,11 +1124,10 @@ body::after {
   pointer-events: auto;
   white-space: nowrap;
   text-decoration: underline;
-  text-underline-offset: 0.12em;
-  text-decoration-thickness: 0.06em;
+  text-decoration-thickness: from-font;
+  text-underline-position: from-font;
 }
-.dt-arrow { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-style: normal; font-weight: 400; }
-.dt-visit:hover { --slnt: -10; }
+.dt-arrow { font-style: normal; } /* Dinh Tuong 1.011 has the arrow */
 /* the description and the Launch · Client line: Dinh Tuong 16, 450 wide */
 .dt-desc, .dt-meta {
   width: calc(var(--u) * 450);
@@ -1048,7 +1136,7 @@ body::after {
   font-family: "Dinh Tuong", "AnNam Golden", Georgia, serif;
   font-variation-settings: normal;
   font-weight: 400;
-  font-size: calc(var(--text-sm) * 0.8);
+  font-size: calc(var(--text-sm) * 16 / 18);
   line-height: 1.1;
   text-transform: none;
 }
