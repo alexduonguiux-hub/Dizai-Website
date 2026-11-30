@@ -99,8 +99,8 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   font-family: "AnNam Golden", Georgia, serif;
 }
 /* the small links (Dinh Tuong has no slant axis): underlined on hover */
-:is(.site-nav, .contact, .social, .cp-social, .ab-foot, .dt-end) a:hover,
-:is(.site-nav, .contact, .social, .cp-social, .ab-foot, .dt-end) a.is-hover,
+:is(.site-nav, .contact, .social, .ab-foot, .dt-end) a:hover,
+:is(.site-nav, .contact, .social, .ab-foot, .dt-end) a.is-hover,
 .dt-visit:hover {
   text-decoration: underline;
   text-decoration-thickness: from-font;
@@ -699,11 +699,13 @@ body::after {
   }
 }
 
-/* ---------- Contact (Figma Contact 10:1546, 1512 × 813) ----------
-   Units of the 1432 content width. In the middle, 20 apart: SEND US YOUR
-   PROBLEMS, HELLO@ / DIZAI.STUDIO on two lines (Regular 172, ink, line
-   height 0.8), LINKEDIN ✱ FACEBOOK; the "đs" mark top centre, the contact
-   block top left, © 2024 at the bottom. */
+/* ---------- Contact (Figma "Improved" 194:11996, 1512 × 813) ----------
+   Units of the 1432 content width. HELLO@ / DIZAI.STUDIO on two lines
+   (Regular 172, ink, line height 0.8) from 368 (the column DESIGN SYSTEM
+   starts in on About), 7 below the middle of the height; SEND US YOUR
+   PROBLEMS on the left, level with its first line; the mark top centre,
+   the contact block top left; the foot as on About (LINKEDIN, FACEBOOK
+   from 368, © 2024 on the right). */
 .cp { --u: calc(100cqi / 1432); --fs: calc(var(--u) * 172); position: relative; min-height: calc(100svh - 2 * var(--gutter)); }
 .cp-mark {
   position: absolute;
@@ -722,10 +724,11 @@ body::after {
   margin-top: calc(var(--u) * 7); /* Figma: the group sits 7 below the middle */
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: calc(var(--u) * 20);
-  text-align: center;
+  align-items: flex-start;
+  padding-left: calc(var(--u) * 368);
+  text-align: left;
 }
+.cp-kicker { position: absolute; left: 0; top: 0; } /* its caps level with HELLO@'s */
 .cp-big {
   font-size: var(--fs);
   font-weight: 400;
@@ -737,22 +740,13 @@ body::after {
 /* (no clipping here, unlike .display: the @ hangs well below the baseline) */
 /* the email on two lines, HELLO@ / DIZAI.STUDIO (line height 0.8: 0.1em
    between the cap boxes); a phone breaks DIZAI. / STUDIO too */
-.cp-email a { display: flex; flex-direction: column; align-items: center; gap: 0.1em; }
+.cp-email a { display: flex; flex-direction: column; align-items: flex-start; gap: 0.1em; }
 /* lines are plain blocks: their letters (split into boxes while they move)
    must stay inline, never flex items — on a phone a column flex stacked
    HELLO@ one letter per line */
-.cp-email .cp-l { display: block; text-align: center; }
+.cp-email .cp-l { display: block; text-align: left; }
 .cp-email .cp-p { display: inline; }
-.cp-social { display: flex; justify-content: center; gap: 8px; position: relative; z-index: 1; } /* above the big email's tall line boxes, which reach down over this row */
-.cp-social li { display: flex; align-items: center; gap: 8px; }
-.cp-social li + li::before {
-  content: url("../img/star.svg?v=2");
-  display: block;
-  width: 10px;
-  height: 10px;
-  line-height: 0;
-}
-.cp-copy { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; }
+.cp .cp-foot { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; }
 /* contact.js rolls everything in; until then nothing shows (a timer in
    the page's head lifts this if the script never runs) */
 .is-entering .site-nav, .is-entering .cp { visibility: hidden; }
@@ -871,14 +865,17 @@ body::after {
      the contact block, the seal (232 × 269) in the middle of the screen,
      100% (160) at the bottom right */
 
-  /* Contact on a phone (Figma Contact 32:24558, 390 × 844): the mark under
-     the menu, no small contact block; in the middle, 12 apart: SEND US YOUR
-     PROBLEMS, HELLO@ / DIZAI. / STUDIO on three lines (Regular 70, line
-     height 0.8: 0.1em between), LinkedIn ✱ Facebook */
+  /* Contact on a phone (Figma "Improved" 194:12023, 390 × 844): the mark
+     under the menu, no small contact block; in the middle, 12 apart: SEND
+     US YOUR PROBLEMS, HELLO@ / DIZAI. / STUDIO on three lines (Regular 70,
+     line height 0.8: 0.1em between), centred; the foot as on About */
   .cp { --fs: calc(100cqi * 70 / 358); }
   .cp-mark { top: 44px; left: calc(50% - 100cqi * 24.7 / 358); height: calc(100cqi * 64 / 358); }
   .page-contact .cp-info { display: none; }
-  .cp-center { gap: max(12px, calc(100cqi * 8 / 358)); margin-top: 0; } /* 12 on a phone, growing with the big type (an upright tablet) */
+  .cp-center { gap: max(12px, calc(100cqi * 8 / 358)); margin-top: 0; padding-left: 0; align-items: center; text-align: center; } /* 12 on a phone, growing with the big type (an upright tablet) */
+  .cp-kicker { position: static; }
+  .cp-email a { align-items: center; }
+  .cp-email .cp-l { text-align: center; }
   .cp-email a { gap: 0.1em; }
   .cp-email .cp-p { display: block; }
   .cp-email .cp-p + .cp-p { margin-top: 0.1em; }
@@ -964,7 +961,7 @@ body::after {
   text-transform: uppercase;
 }
 .ab-num, .ab-cta, .ab-foot > * { display: block; margin: -0.2em 0; }
-.ab-text p, .ab-desc {
+.ab-text p {
   margin: -0.25em 0;
   font-family: "Dinh Tuong", "AnNam Golden", Georgia, serif;
   font-variation-settings: normal;
@@ -972,25 +969,37 @@ body::after {
   font-weight: 400;
   font-size: var(--dt-p);
   line-height: 1.2;
-  text-align: left;
+  text-align: center;
   text-transform: none;
   text-wrap: pretty;
 }
-.ab-desc { font-weight: 500; }
+/* the two paragraphs, centred, 20 apart (Figma 172:10855 / 172:10875) */
 .ab-text {
   width: calc(var(--u) * 450);
   margin-top: calc(var(--u) * 40);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 20);
+}
+/* the last screen: the services in the room above the foot, a touch under
+   its middle (Figma 172:10843: the screen from 1677, the rows 209 → 609,
+   the foot's caps at 769; mobile 194:11898: 241 → 570, the foot at 765) */
+.ab-end {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 2 * var(--gutter)); /* with the frame's padding above and below: one screen */
+  margin-top: calc(var(--u) * 265);
+  padding-top: calc(var(--u) * 169);
 }
 
-/* The services (first cap top 1863 down the page; the WHAT WE COOK line
-   over them in Figma is left out), rows 120 tall and 20 apart: USER INTERFACE from the left with 01 after
+/* The services (the WHAT WE COOK line over them in Figma is left out),
+   rows 120 tall and 20 apart: USER INTERFACE from the left with 01 after
    it, USER EXPERIENCE and DESIGN SYSTEM to the right with 02 / 03 before
-   them, CONTACT US → on the last row's foot at the left; the paragraph 40
-   under the rows, in the photo's column (from 491) */
+   them, CONTACT US → on the last row's foot at the left */
 .ab-cook {
-  align-self: stretch;
   position: relative;
-  margin-top: calc(var(--u) * 518);
+  margin: 0 0 auto;
   text-align: left;
 }
 .ab-svcs {
@@ -1027,18 +1036,12 @@ body::after {
   white-space: nowrap;
 }
 .ab-cta:hover, .ab-cta:focus-visible { font-style: italic; }
-.ab-desc {
-  width: calc(var(--u) * 450);
-  margin-top: calc(var(--u) * 40 - 0.25em);
-  margin-left: calc(var(--u) * 491);
-}
-/* the foot: LINKEDIN, FACEBOOK (in the photo's column), © 2024 on the right */
+/* the foot: LINKEDIN, FACEBOOK (in DESIGN SYSTEM's column), © 2024 on the right */
 .ab-foot {
-  align-self: stretch;
   display: grid;
-  grid-template-columns: calc(var(--u) * 491) 1fr auto;
+  grid-template-columns: calc(var(--u) * 368) 1fr auto; /* FACEBOOK from 408 on the page, under DESIGN SYSTEM */
   align-items: end;
-  margin-top: calc(var(--u) * 56);
+  margin-top: calc(var(--u) * 160);
   text-align: left;
 }
 .ab-foot a { color: inherit; text-decoration: none; }
@@ -1063,7 +1066,8 @@ body::after {
   .ab-photo-box { margin-top: calc(var(--u) * 40); }
   .ab-photo { width: calc(var(--u) * 358); height: calc(var(--u) * 478); }
   .ab-text { width: 100%; margin-top: calc(var(--u) * 40); }
-  .ab-cook { margin-top: calc(var(--u) * 240); }
+  .ab-text p { text-align: left; }
+  .ab-end { margin-top: calc(var(--u) * 40); padding-top: calc(var(--u) * 225); } /* (40 above: nothing of the paragraph peeks in over the last screen) */ /* the services 241 down the last screen, under the mark */
   .ab-svcs { gap: calc(var(--u) * 7); }
   .ab-svc { display: block; }
   .ab-svc-name { display: flex; flex-direction: column; gap: calc(var(--u) * 7); font-size: calc(var(--u) * 70); }
@@ -1074,8 +1078,7 @@ body::after {
   .ab-svc--1 .ab-num { left: calc(var(--u) * 144); }
   .ab-svc--2 .ab-num { left: calc(var(--u) * 69); }
   .ab-svc--3 .ab-num { left: calc(var(--u) * 123); }
-  .ab-desc { width: 100%; margin-left: 0; margin-top: calc(var(--u) * 38 - 0.25em); }
-  .ab-foot { grid-template-columns: 1fr auto; row-gap: 5px; margin-top: calc(var(--u) * 200); }
+  .ab-foot { grid-template-columns: 1fr auto; row-gap: 5px; margin-top: calc(var(--u) * 80); }
   .ab-foot-in { grid-row: 1; }
   .ab-foot-fb { grid-row: 2; }
   .ab-foot-copy { grid-row: 2; grid-column: 2; text-align: right; }
