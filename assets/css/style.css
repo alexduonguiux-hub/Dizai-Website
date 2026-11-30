@@ -1048,7 +1048,7 @@ body::after {
 /* ---------- Project pages (Figma Work-Detail-00 … 03, 10:1738 …) ----------
    Built by tools/build-details.py, moved by assets/js/detail.js. Units of
    the 1432 content width (origin: the content's top left, gutter in):
-   the title (Medium 155, line height 0.8, at most --tw wide) on top in the
+   the title (Regular 172, line height 0.8, 1186 wide from 123) on top over the
    columns (942 wide, from 245); 20 under it LAUNCH · services · CLIENT
    across those columns, 20 under that the description (450 wide); the
    small picture slot on the foot (613, 206 × 129). Scrolling one screen grows
@@ -1067,11 +1067,11 @@ body::after {
   position: fixed;
   z-index: 0;
   top: var(--gutter);
-  left: calc(var(--gutter) + var(--u) * 245);
-  width: calc(var(--u) * 942);
+  left: calc(var(--gutter) + var(--u) * 123);
+  width: calc(var(--u) * 1186);
   margin: -0.06em 0 0; /* cap top on the line (line height 0.8) */
-  font-size: calc(var(--u) * 155);
-  font-weight: 500;
+  font-size: calc(var(--u) * 172); /* Figma "Improved" 172:13250: Regular 172 */
+  font-weight: 400;
   line-height: 0.8;
   text-align: center;
 }
@@ -1083,7 +1083,7 @@ body::after {
      justify: space-between). One centred column, 20 apart: the services,
      the description, "Launch: … • Client: …", Visit project (Figma 49:17863) */
   top: var(--dt-title-bottom, 280px);
-  bottom: calc(var(--gutter) + var(--u) * 137 + 1.7em); /* over the picture and its {SCROLL DOWN} */
+  bottom: calc(var(--gutter) + var(--u) * 129); /* centred between the title and the picture (Figma "Improved" 172:13248, space-between) */
   left: calc(var(--gutter) + var(--u) * 245);
   width: calc(var(--u) * 942);
   pointer-events: none;
@@ -1124,11 +1124,10 @@ body::after {
   pointer-events: auto;
   white-space: nowrap;
   text-decoration: underline;
-  text-underline-offset: 0.12em;
-  text-decoration-thickness: 0.06em;
+  text-decoration-thickness: from-font;
+  text-underline-position: from-font;
 }
-.dt-arrow { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-style: normal; font-weight: 400; }
-.dt-visit:hover { --slnt: -10; }
+.dt-arrow { font-style: normal; } /* Dinh Tuong 1.011 has the arrow */
 /* the description and the Launch · Client line: Dinh Tuong 16, 450 wide */
 .dt-desc, .dt-meta {
   width: calc(var(--u) * 450);
