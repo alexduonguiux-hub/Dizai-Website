@@ -101,14 +101,14 @@
      on Home to where it sits on every other page (the top margin), as
      measured, so it lands on exactly the same spot whatever the screen's
      height does to Home's layout */
-  var contactLift = 0;
+  var contactLift = 0, contactShift = 0; // (shift: sideways, when Home is narrowed to fit a short screen)
   function measureContact() {
     if (!contact) return;
     // where Home has it, from the layout (offsets: no transform, no
     // translate of a roll in progress counts)
     var tf = contact.style.transform, tr = contact.style.translate;
     contact.style.transform = "none"; contact.style.translate = "none";
-    var top = contact.getBoundingClientRect().top;
+    var cr = contact.getBoundingClientRect(), top = cr.top;
     contact.style.transform = tf; contact.style.translate = tr;
     // the top margin (--gutter), resolved to px
     var probe = document.createElement("div");
@@ -118,6 +118,7 @@
     probe.remove();
     var want = gutter + (parseFloat(getComputedStyle(contact).marginTop) || 0);
     contactLift = want - top;
+    contactShift = gutter - cr.left;
   }
   function measure() {
     measureContact();
@@ -734,7 +735,7 @@
     drive(sealFade, 0, 1, 0.08, 0.34);
     // desktop: the contact block slides up to its Work place (251 units);
     // mobile: it rolls away with the rest of Home
-    if (G.contactY) drive(function (v) { gsap.set(contact, { y: MOVE(v) * contactLift }); }, 0, 1, 0.08, 0.55);
+    if (G.contactY) drive(function (v) { gsap.set(contact, { x: MOVE(v) * contactShift, y: MOVE(v) * contactLift }); }, 0, 1, 0.08, 0.55);
     else drive(contactOut.set, 0, 1, 0.06, 0.3);
     // Work: WORK rolls in where it stays (desktop on the foot, mobile under
     // the mark), the mark slides in

@@ -664,6 +664,15 @@ body::after {
    leaving the bottom half empty (on a 1512 × 813 screen this is 0) */
 @media (min-width: 721px) and (orientation: landscape), (min-width: 1101px) {
   .has-scrub .hero { margin-top: max(0px, calc((100svh - 2 * var(--gutter) - 100cqi * 733 / 1432) / 2)); }
+  /* … and on a short one (a laptop window under its toolbars, a phone held
+     sideways) it is sized by the height instead: the block (733 units
+     tall) is narrowed until it fits, and sits in the middle of the width.
+     The hero is its own container, so all of Home's units follow. */
+  .has-scrub .hero {
+    width: min(100%, calc((100svh - 2 * var(--gutter)) * 1432 / 733));
+    margin-inline: auto;
+    container-type: inline-size;
+  }
 }
 /* Mobile Work (Figma Work-01 22:3, Work-02 22:66, 390 × 844; units of 358):
    no contact block; the "đs" mark (51 × 64) right under the menu. Work-01:
@@ -753,7 +762,7 @@ body::after {
 
 /* ---------- Mobile (Figma Home 13:8, 390 × 844) ---------- */
 @media (max-width: 720px), (orientation: portrait) and (max-width: 1100px) {
-  :root { --text-sm: 18px; }
+  :root { --text-sm: clamp(18px, calc(18px + (100vw - 430px) * 0.022), 28px); } /* 18 on phones, growing on a tablet held upright (26 at 820), with the big type */
 
   body {
     position: relative;
