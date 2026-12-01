@@ -87,7 +87,8 @@
       box.appendChild(sheet);
       box.classList.add("has-sheet");
       var size = function () {
-        var r = img.getBoundingClientRect();
+        // (the layout size: the box may be scaled while it grows, About)
+        var r = { width: img.offsetWidth, height: img.offsetHeight };
         sheet.style.setProperty("--bh", (r.height / STRIPS).toFixed(3) + "px");
         sheet.style.setProperty("--bgw", r.width.toFixed(2) + "px");
         sheet.style.setProperty("--bgh", r.height.toFixed(2) + "px");
@@ -149,7 +150,8 @@
 
   /* ---------- rolling in ---------- */
   // (rising into view without a blur)
-  var pieces = texts.map(function (el) { return { el: el, r: Roll.text(el, "in", { blur: false }), on: false }; })
+  var pieces = texts.filter(function (el) { return !el.closest(".ab-svc"); }) // (the services slide in instead, below)
+    .map(function (el) { return { el: el, r: Roll.text(el, "in", { blur: false }), on: false, after: !!el.closest(".ab-text") }; })
     .concat(photos.map(function (el) { return { el: el, r: Roll.box(el, "in", { blur: false }), on: false, box: true }; }));
   pieces.forEach(function (p) { p.r.set(0); });
 
@@ -182,6 +184,7 @@
         entries.forEach(function (e) {
           if (!e.isIntersecting) return;
           var p = pieces.filter(function (x) { return x.el === e.target; })[0];
+          if (p && p.after && !grown) return; // the paragraphs wait for the photo to have grown
           if (p) { reveal(p); io.unobserve(e.target); }
         });
       }, { rootMargin: "0px 0px -8% 0px" });
@@ -189,11 +192,54 @@
     } else pieces.forEach(reveal);
     // at the very end everything left shows (the last line sits too close
     // to the foot to ever pass the line where pieces come in)
-    function endCheck() { if (atEnd()) pieces.forEach(reveal); }
+    function endCheck() { if (atEnd()) { grown = true; pieces.forEach(reveal); } }
     sc.addEventListener("scroll", endCheck, { passive: true });
     endCheck();
   }
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(enter);
+
+  /* ---------- About: the photo grows, the services come together ----------
+     (Figma "Improved" About-viewport 195:12154 → About 195:12050)
+     The first screen shows the photo small (215 × 143) under the title; as
+     the page scrolls it grows to its full 696 × 464 (a scale on the box,
+     the layout keeps the full size), and only then do the two paragraphs
+     under it come in. Further down, the three services slide in from
+     outside the screen, from both sides (USER INTERFACE from the left,
+     USER EXPERIENCE from the right, DESIGN SYSTEM from the left), and meet
+     in their places, with the scroll. */
+  var grown = true;
+  var growBox = document.querySelector(".ab .ab-photo-box");
+  var svcs = q(".ab-svc");
+  if ((growBox || svcs.length) && !reduce) {
+    var S0 = 215 / 696;
+    grown = !growBox;
+    var easeOut = function (x) { return 1 - Math.pow(1 - x, 3); };
+    var stage = function () {
+      var vh = sc.clientHeight, top = sc.scrollTop;
+      if (growBox) {
+        var k = Math.max(0, Math.min(1, top / (vh * 0.45)));
+        growBox.style.transformOrigin = "50% 0";
+        growBox.style.scale = k >= 1 ? "" : (S0 + (1 - S0) * easeOut(k)).toFixed(4);
+        if (k >= 1 && !grown) {
+          grown = true;
+          // the paragraphs already in view come in now
+          pieces.forEach(function (p) {
+            if (p.after) { var r = p.el.getBoundingClientRect(); if (r.top < innerHeight * 0.92) reveal(p); }
+          });
+        }
+      }
+      var W = sc.clientWidth;
+      svcs.forEach(function (li, i) {
+        var r = li.getBoundingClientRect();
+        var t = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.55)));
+        var dir = i % 2 ? 1 : -1;
+        li.style.translate = t >= 1 ? "" : ((1 - easeOut(t)) * dir * W).toFixed(1) + "px 0";
+      });
+    };
+    sc.addEventListener("scroll", stage, { passive: true });
+    window.addEventListener("resize", stage);
+    stage();
+  }
 
   // pieces still waiting below: measured again when the width changes
   // (their letters keep the line breaks of the width they were split at)

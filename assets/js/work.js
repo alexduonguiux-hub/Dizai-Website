@@ -455,8 +455,19 @@
 
   function pitchPx() { return G.pitch * cs * unit; }
 
+  /* Coming into Work the pictures fly in like loose sheets of paper, from
+     every side, turning in the air, and settle into the list one after
+     another (E: how far that has come, 0 … 1; the move from Home drives
+     it, or flyIn when the page opens on Work). Where each one comes from,
+     in units of the 1432 width: */
+  var FLY = [{ x: -900, y: -520, r: -28, rx: 38 }, { x: 980, y: 320, r: 24, rx: -32 },
+             { x: -320, y: 940, r: -16, rx: 42 }, { x: 720, y: -760, r: 32, rx: -26 },
+             { x: -1040, y: 220, r: 19, rx: 30 }, { x: 420, y: 1020, r: -25, rx: -36 },
+             { x: 1060, y: -240, r: -21, rx: 26 }];
+  var flyIn = 1;
   function placeCards(f, steps) {
     var PIT = G.pitch * cs, LEN = G.len * cs; // mobile pictures may be scaled down
+    var E = Math.min(f, flyIn), flying = E < 1 && !reduce, fs = G.W / 1432;
     var span = PIT * N, o = steps * PIT;
     // before Work the whole list waits just off screen (below / to the
     // right) and travels in with the first picture leading
@@ -468,14 +479,47 @@
     cards.forEach(function (c, k) {
       var pw = ((k * PIT - o + PIT) % span + span) % span - PIT; // where it rests in Work
       var p = pw + shift;
+      /* A pile of paper (in Work): the picture going past does not leave; it
+         stays on the pile, settling back a little (smaller, darker, fading)
+         while the next one slides up over it and covers it.
+         d: steps from the resting spot (0 the current one, < 0 gone past). */
+      var d = pw / PIT, piled = E >= 1 && d < 0 && d > -1;
+      if (flying) {
+        // only the pictures resting on screen in Work fly in; one after another
+        var rest = pw > -LEN * 0.5 && pw < max;
+        var j = Math.max(0, Math.round(pw / PIT));
+        var ek = Math.max(0, Math.min(1, (E - j * 0.12) / 0.76)), e = MOVE(ek), u = 1 - e;
+        var fl = FLY[k % FLY.length], on = rest && ek > 0;
+        c.classList.toggle("is-on", on && ek >= 1);
+        c.style.opacity = on ? String(Math.min(1, ek * 3)) : "0";
+        c.style.zIndex = String(100 + j);
+        c.style.filter = "";
+        if (on) {
+          var o3 = { scale: 1, rotation: fl.r * u, rotationX: fl.rx * u, transformPerspective: 1200, transformOrigin: "50% 50%" };
+          if (G.axis === "y") gsap.set(c, Object.assign({ x: fl.x * fs * u * unit, y: (pw + fl.y * fs * u) * unit }, o3));
+          else gsap.set(c, Object.assign({ x: (pw + fl.x * fs * u) * unit, y: (cardTop + fl.y * fs * u) * unit }, o3));
+        }
+        var gap0 = at < pw ? pw - at : at > pw + LEN ? at - pw - LEN : 0;
+        if (gap0 < best) { best = gap0; act = k; }
+        return;
+      }
       // while travelling in, not the picture that rests above the first
-      var show = f > 0 && p > -LEN && p < max && (f >= 1 || pw > -LEN * 0.5);
-      c.style.opacity = show ? "1" : "0";
+      var show = f > 0 && (piled || (p > -LEN && p < max)) && (f >= 1 || pw > -LEN * 0.5);
       c.classList.toggle("is-on", show);
       if (show) {
-        if (G.axis === "y") gsap.set(c, { x: 0, y: p * unit });
-        else gsap.set(c, { x: p * unit, y: cardTop * unit });
-      }
+        var pos = p, sc = 1, dim = 0, op = 1;
+        if (piled && !reduce) {
+          pos = d * 26;                     // it only drifts back a little
+          sc = 1 + d * 0.07;                // and shrinks
+          dim = -d * 0.22;                  // and darkens
+          op = Math.max(0, 1 + d * 1.15);   // gone once the next one covers it (none peeks out at rest)
+        } else if (piled) { op = 0; }
+        c.style.opacity = String(op);
+        c.style.zIndex = String(100 + Math.round(d * 10)); // the next one always on top
+        c.style.filter = dim > 0.005 ? "brightness(" + (1 - dim).toFixed(3) + ")" : "";
+        if (G.axis === "y") gsap.set(c, { x: 0, y: pos * unit, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "50% 0%" });
+        else gsap.set(c, { x: pos * unit, y: cardTop * unit, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "0% 50%" });
+      } else c.style.opacity = "0";
       // the current project is the picture level with its name: desktop,
       // the one spanning the current name's line (y 324: the list's foot is
       // the first picture's, Figma 309 + half a line);
@@ -504,7 +548,7 @@
     prevS = listS;
     var t = tl ? tl.time() : 0;
     var f = Math.max(0, Math.min(1, (t - ENTER_AT) / (PHASE_T - ENTER_AT)));
-    var key = f.toFixed(4) + "|" + listS.toFixed(4);
+    var key = f.toFixed(4) + "|" + listS.toFixed(4) + "|" + flyIn.toFixed(4);
     if (key !== lastKey) { active = placeCards(f, listS); lastKey = key; }
     // the names follow the picture level with them, a step at a time
     showCaption(phase === 1 && t >= CAPTION_AT ? active : -1, listS);
@@ -785,7 +829,7 @@
       contactOut.set(0);
       sealFade(0); titleIn.revert(); marks.forEach(function (m) { m.style.visibility = ""; gsap.set(m, { clearProps: "transform" }); }); showHint(0);
       [contact, title, mark].concat(cards).forEach(function (el) {
-        el.style.transform = el.style.opacity = el.style.color = "";
+        el.style.transform = el.style.opacity = el.style.color = el.style.filter = el.style.zIndex = "";
       });
       title.classList.remove("is-on"); marks.forEach(function (m) { m.classList.remove("is-on"); });
       showCaption(-1);
@@ -854,9 +898,13 @@
         .map(function (el) { var r = Roll.text(el, "in"); r.set(0); return r; })
         .concat(keepMark ? [] : marks.map(function (m) { var r = Roll.box(m, "in"); r.set(0); return r; }));
       if (keepMark) Roll.flip(marks);
-      gsap.fromTo(q(".work-list"), { autoAlpha: 0, y: 24 },
-                  { autoAlpha: 1, y: 0, duration: reduce ? 0.01 : 0.9, delay: reduce ? 0 : 0.15 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "power2.out",
-                    clearProps: "transform" });
+      // the pictures fly in from every side (placeCards, flyIn)
+      gsap.set(q(".work-list"), { autoAlpha: 1 });
+      if (!reduce) {
+        flyIn = 0;
+        gsap.to({ v: 0 }, { v: 1, duration: 1.6, ease: "none", delay: 0.15 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0),
+                            onUpdate: function () { flyIn = this.targets()[0].v; } });
+      }
       (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
         inWork.forEach(function (r, i) {
           var o = { v: 0 };
