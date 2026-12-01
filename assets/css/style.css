@@ -563,6 +563,9 @@ body::after {
   will-change: transform;
 }
 .work-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* the extra sheets blown in with the pictures as Work opens (work.js) */
+.work-ghost { pointer-events: none; visibility: hidden; }
+.work-ghost span { display: block; aspect-ratio: 573 / 430; background-size: cover; background-position: center; }
 /* the fluttering sheet (work.js) draws the image in nested bands; the <img>
    stays underneath for its size and alt text */
 .work-card a.has-sheet { perspective: 1100px; }
@@ -1053,7 +1056,7 @@ body::after {
   /* phone (units of 358): the title on four lines (70, 7 apart), the
      photo 171 × 228, everything 24 apart; the email on three lines (70) */
   .ab { --u: calc(100cqi / 358); }
-  .ab-flow { padding-top: calc(var(--u) * 138); }
+  .ab-flow { padding-top: calc(var(--u) * 297); } /* Figma 195:12226: the title's cap top 313 down the first screen */
   .ab-mark { top: 44px; }
   .page-about .cp-info { display: none; }
   .ab-title { font-size: calc(var(--u) * 70); gap: calc(var(--u) * 7); }
@@ -1063,7 +1066,7 @@ body::after {
      apart), rows 7 apart: USER / INTERFACE from the left, USER /
      EXPERIENCE centred in 336, DESIGN / SYSTEM to the right; each number
      beside the first word; the foot: LINKEDIN over FACEBOOK, © 2024 right */
-  .ab-photo-box { margin-top: calc(var(--u) * 40); }
+  .ab-photo-box { margin-top: calc(var(--u) * 144); } /* the photo on the first screen's foot (674), small (about.js grows it) */
   .ab-photo { width: calc(var(--u) * 358); height: calc(var(--u) * 238); } /* Figma 195:12147 */
   .ab-text { width: 100%; margin-top: calc(var(--u) * 40); }
   .ab-end { margin-top: calc(var(--u) * 40); padding-top: calc(var(--u) * 225); } /* (40 above: nothing of the paragraph peeks in over the last screen) */ /* the services 241 down the last screen, under the mark */

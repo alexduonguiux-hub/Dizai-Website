@@ -200,7 +200,8 @@
 
   /* ---------- About: the photo grows, the services come together ----------
      (Figma "Improved" About-viewport 195:12154 → About 195:12050)
-     The first screen shows the photo small (215 × 143) under the title; as
+     The first screen shows the photo small (215 × 143 under the title; on
+     phones 169 × 112 on the screen's foot, 195:12226); as
      the page scrolls it grows to its full 696 × 464 (a scale on the box,
      the layout keeps the full size), and only then do the two paragraphs
      under it come in. Further down, the three services slide in from
@@ -211,7 +212,8 @@
   var growBox = document.querySelector(".ab .ab-photo-box");
   var svcs = q(".ab-svc");
   if ((growBox || svcs.length) && !reduce) {
-    var S0 = 215 / 696;
+    // small on the first screen: 215 of 696 wide (desktop), 169 of 358 (phones, Figma 195:12226)
+    var S0 = function () { return matchMedia(Roll.PHONE).matches ? 169 / 358 : 215 / 696; };
     grown = !growBox;
     var easeOut = function (x) { return 1 - Math.pow(1 - x, 3); };
     var stage = function () {
@@ -219,7 +221,8 @@
       if (growBox) {
         var k = Math.max(0, Math.min(1, top / (vh * 0.45)));
         growBox.style.transformOrigin = "50% 0";
-        growBox.style.scale = k >= 1 ? "" : (S0 + (1 - S0) * easeOut(k)).toFixed(4);
+        var s0 = S0();
+        growBox.style.scale = k >= 1 ? "" : (s0 + (1 - s0) * easeOut(k)).toFixed(4);
         if (k >= 1 && !grown) {
           grown = true;
           // the paragraphs already in view come in now

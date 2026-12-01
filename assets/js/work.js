@@ -465,9 +465,59 @@
              { x: -1040, y: 220, r: 19, rx: 30 }, { x: 420, y: 1020, r: -25, rx: -36 },
              { x: 1060, y: -240, r: -21, rx: 26 }];
   var flyIn = 1;
+  /* The way in of one sheet, blown by the wind: it sets off small, far out
+     on its own side (FLY), comes in on a curve, fluttering (turning and
+     tipping as it goes), and grows to full size as it lands (k: 0 … 1). */
+  function windPath(i, k) {
+    var fl = FLY[i % FLY.length], e = MOVE(k), u = 1 - e;
+    var sway = Math.sin(k * Math.PI);           // the curve: most off the line midway
+    var flt = Math.sin(k * Math.PI * 3 + i) * u; // the flutter, dying down as it lands
+    return {
+      x: fl.x * u + fl.y * 0.35 * sway,          // pushed sideways off the straight line
+      y: fl.y * u - fl.x * 0.25 * sway,
+      s: 0.32 + 0.68 * e,                        // small … full size
+      r: fl.r * u + flt * 14,
+      rx: fl.rx * u + flt * 22,
+      ry: Math.sin(k * Math.PI * 2 + i * 1.7) * 30 * u
+    };
+  }
+  /* More sheets than pictures on screen: a flurry of the projects' pictures,
+     small, blown in from every side, landing on the pile and melting into
+     it (e: the entrance, < 0 when there is none) */
+  var GHOSTS = 10, ghosts = null;
+  function placeGhosts(e, PIT, LEN, fs, Y0) {
+    if (e < 0 || e >= 1) { if (ghosts) ghosts.forEach(function (g) { g.style.opacity = "0"; g.style.visibility = "hidden"; }); return; }
+    if (!ghosts) {
+      ghosts = [];
+      for (var i = 0; i < GHOSTS; i++) {
+        var g = document.createElement("li"), im = cards[i % N].querySelector("img");
+        g.className = "work-card work-ghost";
+        g.setAttribute("aria-hidden", "true");
+        g.innerHTML = "<span></span>";
+        if (im) g.firstChild.style.backgroundImage = "url(\"" + (im.currentSrc || im.src) + "\")";
+        list.appendChild(g);
+        ghosts.push(g);
+      }
+    }
+    ghosts.forEach(function (g, i) {
+      // each its own moment: they come in over the first 85% of the move
+      var st = (i / GHOSTS) * 0.4, k = Math.max(0, Math.min(1, (e - st) / 0.55));
+      var land = Math.max(0, (k - 0.82) / 0.18);       // melting into the pile at the end
+      var on = k > 0 && land < 1;
+      g.style.visibility = on ? "visible" : "hidden";
+      if (!on) { g.style.opacity = "0"; return; }
+      g.style.opacity = String(Math.min(1, k * 5) * (1 - land));
+      g.style.zIndex = String(110 + i);
+      var w = windPath(i + 3, k), spot = (i % 2) * PIT;  // onto the first or the second picture
+      // (they set off nearer than the pictures: the flurry is on screen)
+      gsap.set(g, { x: (Y0 ? 0 : spot) * unit + w.x * 0.8 * fs * unit, y: ((Y0 ? spot : cardTop) + w.y * 0.8 * fs) * unit,
+                    scale: w.s * 0.9, rotation: w.r * 1.3, rotationX: w.rx, rotationY: w.ry, transformPerspective: 1200, transformOrigin: "50% 50%" });
+    });
+  }
   function placeCards(f, steps) {
     var PIT = G.pitch * cs, LEN = G.len * cs; // mobile pictures may be scaled down
-    var E = Math.min(f, flyIn), flying = E < 1 && !reduce, fs = G.W / 1432;
+    var E = Math.min(f, flyIn), flying = E < 1 && !reduce, fs = G.W / 1432, Y0 = G.axis === "y";
+    placeGhosts(flying ? E : -1, PIT, LEN, fs, Y0);
     var span = PIT * N, o = steps * PIT;
     // before Work the whole list waits just off screen (below / to the
     // right) and travels in with the first picture leading
@@ -488,16 +538,15 @@
         // only the pictures resting on screen in Work fly in; one after another
         var rest = pw > -LEN * 0.5 && pw < max;
         var j = Math.max(0, Math.round(pw / PIT));
-        var ek = Math.max(0, Math.min(1, (E - j * 0.12) / 0.76)), e = MOVE(ek), u = 1 - e;
-        var fl = FLY[k % FLY.length], on = rest && ek > 0;
+        var ek = Math.max(0, Math.min(1, (E - 0.3 - j * 0.1) / 0.6)), on = rest && ek > 0;
         c.classList.toggle("is-on", on && ek >= 1);
-        c.style.opacity = on ? String(Math.min(1, ek * 3)) : "0";
-        c.style.zIndex = String(100 + j);
+        c.style.opacity = on ? String(Math.min(1, ek * 4)) : "0";
+        c.style.zIndex = String(120 + j);
         c.style.filter = "";
         if (on) {
-          var o3 = { scale: 1, rotation: fl.r * u, rotationX: fl.rx * u, transformPerspective: 1200, transformOrigin: "50% 50%" };
-          if (G.axis === "y") gsap.set(c, Object.assign({ x: fl.x * fs * u * unit, y: (pw + fl.y * fs * u) * unit }, o3));
-          else gsap.set(c, Object.assign({ x: (pw + fl.x * fs * u) * unit, y: (cardTop + fl.y * fs * u) * unit }, o3));
+          var w = windPath(k, ek), fl = FLY[k % FLY.length];
+          gsap.set(c, { x: (Y0 ? 0 : pw) * unit + w.x * fs * unit, y: ((Y0 ? pw : cardTop) + w.y * fs) * unit,
+                        scale: w.s, rotation: w.r, rotationX: w.rx, rotationY: w.ry, transformPerspective: 1200, transformOrigin: "50% 50%" });
         }
         var gap0 = at < pw ? pw - at : at > pw + LEN ? at - pw - LEN : 0;
         if (gap0 < best) { best = gap0; act = k; }
@@ -902,7 +951,7 @@
       gsap.set(q(".work-list"), { autoAlpha: 1 });
       if (!reduce) {
         flyIn = 0;
-        gsap.to({ v: 0 }, { v: 1, duration: 1.6, ease: "none", delay: 0.15 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0),
+        gsap.to({ v: 0 }, { v: 1, duration: 2.2, ease: "none", delay: 0.15 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0),
                             onUpdate: function () { flyIn = this.targets()[0].v; } });
       }
       (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
