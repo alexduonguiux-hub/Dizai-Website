@@ -285,7 +285,7 @@
     if (v >= 1) {
       if (!spun) {
         spun = true;
-        marks.forEach(function (m) { gsap.set(m, { clearProps: "transform,transformOrigin" }); });
+        marks.forEach(function (m) { gsap.set(m, { clearProps: "transform,transformOrigin,opacity" }); });
         // (only on the move itself: not when the page opens on Work, or
         // is laid out again there)
         if (busy && !reduce && Roll.spin) Roll.spin(marks);
@@ -293,10 +293,16 @@
       return;
     }
     if (spun) { spun = false; gsap.killTweensOf(marks); }
-    if (!on || reduce) { marks.forEach(function (m) { gsap.set(m, { clearProps: "transform" }); }); return; }
+    if (!on || reduce) { marks.forEach(function (m) { gsap.set(m, { clearProps: "transform,opacity" }); }); return; }
+    // going back to Home it does not fly back into the seal: it fades where
+    // it is while the seal comes back into focus (as coming from About)
+    if (phase === 0) {
+      marks.forEach(function (m) { gsap.set(m, { clearProps: "transform", opacity: v }); });
+      return;
+    }
     var g = MOVE(v), S = markFrom.s + (1 - markFrom.s) * g;
     marks.forEach(function (m) {
-      gsap.set(m, { x: markFrom.dx * (1 - g), y: markFrom.dy * (1 - g), scale: S, rotationY: 0, transformOrigin: "0 0" });
+      gsap.set(m, { x: markFrom.dx * (1 - g), y: markFrom.dy * (1 - g), scale: S, rotationY: 0, transformOrigin: "0 0", opacity: 1 });
     });
   }
   function showMark(v) {
