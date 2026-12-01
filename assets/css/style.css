@@ -563,6 +563,9 @@ body::after {
   will-change: transform;
 }
 .work-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* the extra sheets blown in with the pictures as Work opens (work.js) */
+.work-ghost { pointer-events: none; visibility: hidden; }
+.work-ghost span { display: block; aspect-ratio: 573 / 430; background-size: cover; background-position: center; transform-origin: 50% 0; will-change: transform; }
 /* the fluttering sheet (work.js) draws the image in nested bands; the <img>
    stays underneath for its size and alt text */
 .work-card a.has-sheet { perspective: 1100px; }
@@ -882,7 +885,7 @@ body::after {
 }
 /* ---------- About (Figma "Improved" 172:10843, 1512 × 2490) ----------
    Units of the 1432 content width. MAKE IDEAS / INTO IMPACTFUL /
-   EXPERIENCES (172, 18 apart), the photo of Saigon (448 × 598) 40 under
+   EXPERIENCES (172, 18 apart), the photo of the studio's talk (696 × 464) 40 under
    it, the paragraph (450) 40 under that; then the three
    services, CONTACT US →, a second paragraph, and the foot (LINKEDIN,
    FACEBOOK, © 2024). The contact block top left, the mark top centre and
@@ -941,8 +944,8 @@ body::after {
 .ab-photo-box.is-flat .ab-photo { transform-origin: 50% 0; will-change: transform; }
 .ab-photo {
   display: block;
-  width: calc(var(--u) * 448);
-  height: calc(var(--u) * 598);
+  width: calc(var(--u) * 696); /* Figma 195:12146: 696 × 464, warmed (#cdc2b0 multiplied in the file) */
+  height: calc(var(--u) * 464);
   object-fit: cover;
 }
 /* Small type (Figma "Improved" 172:10843): Dinh Tuong, SemiBold 18 in caps
@@ -1053,7 +1056,7 @@ body::after {
   /* phone (units of 358): the title on four lines (70, 7 apart), the
      photo 171 × 228, everything 24 apart; the email on three lines (70) */
   .ab { --u: calc(100cqi / 358); }
-  .ab-flow { padding-top: calc(var(--u) * 138); }
+  .ab-flow { padding-top: calc(var(--u) * 138); } /* the settled place; the first screen (Figma 195:12226: title from 313, the photo small on the foot) is offsets set by about.js */
   .ab-mark { top: 44px; }
   .page-about .cp-info { display: none; }
   .ab-title { font-size: calc(var(--u) * 70); gap: calc(var(--u) * 7); }
@@ -1064,7 +1067,7 @@ body::after {
      EXPERIENCE centred in 336, DESIGN / SYSTEM to the right; each number
      beside the first word; the foot: LINKEDIN over FACEBOOK, © 2024 right */
   .ab-photo-box { margin-top: calc(var(--u) * 40); }
-  .ab-photo { width: calc(var(--u) * 358); height: calc(var(--u) * 478); }
+  .ab-photo { width: calc(var(--u) * 358); height: calc(var(--u) * 238); } /* Figma 195:12147 */
   .ab-text { width: 100%; margin-top: calc(var(--u) * 40); }
   .ab-end { margin-top: calc(var(--u) * 40); padding-top: calc(var(--u) * 225); } /* (40 above: nothing of the paragraph peeks in over the last screen) */ /* the services 241 down the last screen, under the mark */
   .ab-svcs { gap: calc(var(--u) * 7); }

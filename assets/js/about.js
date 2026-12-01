@@ -87,7 +87,8 @@
       box.appendChild(sheet);
       box.classList.add("has-sheet");
       var size = function () {
-        var r = img.getBoundingClientRect();
+        // (the layout size: the box may be scaled while it grows, About)
+        var r = { width: img.offsetWidth, height: img.offsetHeight };
         sheet.style.setProperty("--bh", (r.height / STRIPS).toFixed(3) + "px");
         sheet.style.setProperty("--bgw", r.width.toFixed(2) + "px");
         sheet.style.setProperty("--bgh", r.height.toFixed(2) + "px");
@@ -149,7 +150,8 @@
 
   /* ---------- rolling in ---------- */
   // (rising into view without a blur)
-  var pieces = texts.map(function (el) { return { el: el, r: Roll.text(el, "in", { blur: false }), on: false }; })
+  var pieces = texts.filter(function (el) { return !el.closest(".ab-svc"); }) // (the services slide in instead, below)
+    .map(function (el) { return { el: el, r: Roll.text(el, "in", { blur: false }), on: false, after: !!el.closest(".ab-text") }; })
     .concat(photos.map(function (el) { return { el: el, r: Roll.box(el, "in", { blur: false }), on: false, box: true }; }));
   pieces.forEach(function (p) { p.r.set(0); });
 
@@ -182,6 +184,7 @@
         entries.forEach(function (e) {
           if (!e.isIntersecting) return;
           var p = pieces.filter(function (x) { return x.el === e.target; })[0];
+          if (p && p.after && !grown) return; // the paragraphs wait for the photo to have grown
           if (p) { reveal(p); io.unobserve(e.target); }
         });
       }, { rootMargin: "0px 0px -8% 0px" });
@@ -189,11 +192,85 @@
     } else pieces.forEach(reveal);
     // at the very end everything left shows (the last line sits too close
     // to the foot to ever pass the line where pieces come in)
-    function endCheck() { if (atEnd()) pieces.forEach(reveal); }
+    function endCheck() { if (atEnd()) { grown = true; pieces.forEach(reveal); } }
     sc.addEventListener("scroll", endCheck, { passive: true });
     endCheck();
   }
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(enter);
+
+  /* ---------- About: the photo grows, the services come together ----------
+     (Figma "Improved" About-viewport 195:12154 → About 195:12050)
+     The first screen shows the photo small (215 × 143 under the title; on
+     phones 169 × 112 on the screen's foot, 195:12226); as
+     the page scrolls it grows to its full 696 × 464 (a scale on the box,
+     the layout keeps the full size), and only then do the two paragraphs
+     under it come in. Further down, the three services slide in from
+     outside the screen, from both sides (USER INTERFACE from the left,
+     USER EXPERIENCE from the right, DESIGN SYSTEM from the left), and meet
+     in their places, with the scroll. */
+  var grown = true;
+  var growBox = document.querySelector(".ab .ab-photo-box");
+  var svcs = q(".ab-svc");
+  if ((growBox || svcs.length) && !reduce) {
+    // small on the first screen: 215 of 696 wide (desktop), 169 of 358 (phones, Figma 195:12226)
+    var S0 = function () { return matchMedia(Roll.PHONE).matches ? 169 / 358 : 215 / 696; };
+    grown = !growBox;
+    var easeOut = function (x) { return 1 - Math.pow(1 - x, 3); };
+    /* Phones (Figma 195:12226): the first screen has the title in its
+       middle and the photo small on its foot. Scrolling, the page holds
+       still at first (pinned: the flow is moved down by as much as it
+       scrolls, for PIN of the screen's height) while the title glides up
+       to its place under the mark and the photo grows on its way up to its
+       place under the title; there the paragraphs come in, and only then
+       does the rest of the page move up. The layout is the settled one
+       (title from 138, photo 40 under it): the first screen is offsets. */
+    var flow = document.querySelector(".ab-flow"), title = document.querySelector(".ab-title");
+    var easeIO = function (x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+    var PIN = 0.6;
+    var stage = function () {
+      var vh = sc.clientHeight, top = sc.scrollTop;
+      var phone = matchMedia(Roll.PHONE).matches;
+      if (flow) {
+        var D = phone ? vh * PIN : 0;
+        flow.style.transform = D && top > 0 ? "translateY(" + Math.min(top, D).toFixed(1) + "px)" : "";
+        flow.style.marginBottom = D ? D.toFixed(0) + "px" : ""; // the room the pin takes, given back at the end
+      }
+      if (growBox) {
+        var k = Math.max(0, Math.min(1, top / (vh * (phone ? PIN : 0.45))));
+        growBox.style.transformOrigin = "50% 0";
+        var s0 = S0();
+        growBox.style.scale = k >= 1 ? "" : (s0 + (1 - s0) * easeOut(k)).toFixed(4);
+        if (phone && title) {
+          // from the first screen's places (units of 358): the title 159 lower, the photo 263 lower
+          var u = (flow ? flow.clientWidth : sc.clientWidth) / 358, e = easeIO(k);
+          title.style.transform = k >= 1 ? "" : "translateY(" + (159 * u * (1 - e)).toFixed(1) + "px)";
+          // (the box's own scale applies to this move too: divided out)
+          var sNow = s0 + (1 - s0) * easeOut(k);
+          growBox.style.transform = k >= 1 ? "" : "translateY(" + (263 * u * (1 - e) / sNow).toFixed(1) + "px)";
+        } else {
+          if (title) title.style.transform = "";
+          growBox.style.transform = "";
+        }
+        if (k >= 1 && !grown) {
+          grown = true;
+          // the paragraphs already in view come in now
+          pieces.forEach(function (p) {
+            if (p.after) { var r = p.el.getBoundingClientRect(); if (r.top < innerHeight * 0.92) reveal(p); }
+          });
+        }
+      }
+      var W = sc.clientWidth;
+      svcs.forEach(function (li, i) {
+        var r = li.getBoundingClientRect();
+        var t = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.55)));
+        var dir = i % 2 ? 1 : -1;
+        li.style.translate = t >= 1 ? "" : ((1 - easeOut(t)) * dir * W).toFixed(1) + "px 0";
+      });
+    };
+    sc.addEventListener("scroll", stage, { passive: true });
+    window.addEventListener("resize", stage);
+    stage();
+  }
 
   // pieces still waiting below: measured again when the width changes
   // (their letters keep the line breaks of the width they were split at)
