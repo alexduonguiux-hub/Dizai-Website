@@ -8,14 +8,14 @@
    italic font (dizai-serif v0.935, AnNam Golden: AnNamGolden[slnt,wght]) */
 @font-face {
   font-family: "AnNam Golden";
-  src: url("../fonts/AnNamGolden-VF.woff2?v=0.935l") format("woff2");
+  src: url("../fonts/AnNamGolden-VF.woff2?v=0.935m") format("woff2");
   font-weight: 400 700;
   font-style: normal;
   font-display: block; /* no fallback-font flash on the loader count */
 }
 @font-face {
   font-family: "AnNam Golden";
-  src: url("../fonts/AnNamGolden-Italic-VF.woff2?v=0.935l") format("woff2");
+  src: url("../fonts/AnNamGolden-Italic-VF.woff2?v=0.935m") format("woff2");
   font-weight: 400 700;
   font-style: italic;
   font-display: block; /* no fallback-font flash on the loader count */
@@ -614,7 +614,7 @@ body::after {
   /* logo mark, top centre (Figma: 83 × 104 at y 39), over the pictures */
   .has-scrub .work-mark {
     position: absolute;
-    z-index: 1;
+    z-index: 500; /* above every picture of the pile (work.js gives them 100+) */
     left: calc(50% - var(--u) * 40.2);
     top: 0; /* Figma 53:18085: the mark at y 40, on the margin (as on About) */
     margin: 0;
@@ -640,7 +640,7 @@ body::after {
     visibility: hidden;
   }
   .has-scrub .work-hint.is-on { visibility: visible; }
-  .has-scrub .work-list { display: block; }
+  .has-scrub .work-list { display: block; position: relative; z-index: 0; } /* the pile in its own layer: the mark stays on top */
   .has-scrub .work-card {
     position: absolute;
     left: calc(var(--u) * 736);

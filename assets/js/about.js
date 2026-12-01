@@ -262,7 +262,9 @@
       var W = sc.clientWidth;
       svcs.forEach(function (li, i) {
         var r = li.getBoundingClientRect();
-        var t = Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.55)));
+        // in place by the time the row is a third of the way up the screen,
+        // and always at the end of the page (the last row never gets that far)
+        var t = atEnd() ? 1 : Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.4)));
         var dir = i % 2 ? 1 : -1;
         li.style.translate = t >= 1 ? "" : ((1 - easeOut(t)) * dir * W).toFixed(1) + "px 0";
       });
