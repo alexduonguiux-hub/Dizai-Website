@@ -216,13 +216,41 @@
     var S0 = function () { return matchMedia(Roll.PHONE).matches ? 169 / 358 : 215 / 696; };
     grown = !growBox;
     var easeOut = function (x) { return 1 - Math.pow(1 - x, 3); };
+    /* Phones (Figma 195:12226): the first screen has the title in its
+       middle and the photo small on its foot. Scrolling, the page holds
+       still at first (pinned: the flow is moved down by as much as it
+       scrolls, for PIN of the screen's height) while the title glides up
+       to its place under the mark and the photo grows on its way up to its
+       place under the title; there the paragraphs come in, and only then
+       does the rest of the page move up. The layout is the settled one
+       (title from 138, photo 40 under it): the first screen is offsets. */
+    var flow = document.querySelector(".ab-flow"), title = document.querySelector(".ab-title");
+    var easeIO = function (x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+    var PIN = 0.6;
     var stage = function () {
       var vh = sc.clientHeight, top = sc.scrollTop;
+      var phone = matchMedia(Roll.PHONE).matches;
+      if (flow) {
+        var D = phone ? vh * PIN : 0;
+        flow.style.transform = D && top > 0 ? "translateY(" + Math.min(top, D).toFixed(1) + "px)" : "";
+        flow.style.marginBottom = D ? D.toFixed(0) + "px" : ""; // the room the pin takes, given back at the end
+      }
       if (growBox) {
-        var k = Math.max(0, Math.min(1, top / (vh * 0.45)));
+        var k = Math.max(0, Math.min(1, top / (vh * (phone ? PIN : 0.45))));
         growBox.style.transformOrigin = "50% 0";
         var s0 = S0();
         growBox.style.scale = k >= 1 ? "" : (s0 + (1 - s0) * easeOut(k)).toFixed(4);
+        if (phone && title) {
+          // from the first screen's places (units of 358): the title 159 lower, the photo 263 lower
+          var u = (flow ? flow.clientWidth : sc.clientWidth) / 358, e = easeIO(k);
+          title.style.transform = k >= 1 ? "" : "translateY(" + (159 * u * (1 - e)).toFixed(1) + "px)";
+          // (the box's own scale applies to this move too: divided out)
+          var sNow = s0 + (1 - s0) * easeOut(k);
+          growBox.style.transform = k >= 1 ? "" : "translateY(" + (263 * u * (1 - e) / sNow).toFixed(1) + "px)";
+        } else {
+          if (title) title.style.transform = "";
+          growBox.style.transform = "";
+        }
         if (k >= 1 && !grown) {
           grown = true;
           // the paragraphs already in view come in now

@@ -170,7 +170,7 @@
     }
     a.appendChild(sheet);
     a.classList.add("has-sheet");
-    return { sheet: sheet, a: a, bands: bands, ph: i * 1.9, swing: 0, vswing: 0 };
+    return { sheet: sheet, a: a, bands: bands, ph: i * 1.9, swing: 0, vswing: 0, fly: 0 };
   });
   // band height in px (bands overlap a hair so no seams open as they bend)
   function sizeSheets() {
@@ -214,9 +214,13 @@
                               + Math.sin(sec * 3.4 + sh.ph * 1.7 - k * 0.9 * per) * 0.5 * f) * per;
         // gust: the free end lifts most, the top barely moves
         var ang = (k === 0 ? sh.swing * 0.6 : 0) + wave + sh.swing * 0.55 * f * per;
+        // blown in (placeCards sets sh.fly): the sheet billows like a page of
+        // newspaper in the wind, a slow deep wave running down it
+        if (sh.fly > 0.001) ang += Math.sin(sec * 4.2 + sh.ph - k * 0.42) * (6 + 16 * f) * per * 1.6 * sh.fly;
         // a sideways S-curve, so the flutter reads face-on (no twist: bands of
         // different widths would show steps along the edges)
-        var side = reduce ? 0 : (Math.sin(sec * 1.5 + sh.ph - k * 0.45 * per) * 0.5 * (0.3 + f) + sh.swing * 0.03) * per;
+        var side = reduce ? 0 : (Math.sin(sec * 1.5 + sh.ph - k * 0.45 * per) * 0.5 * (0.3 + f) + sh.swing * 0.03) * per
+                   + (sh.fly > 0.001 ? Math.sin(sec * 2.6 + sh.ph * 1.3 - k * 0.3) * 4 * f * per * sh.fly : 0);
         var b = sh.bands[k];
         b.style.transform = "rotateX(" + (-ang).toFixed(2) + "deg) rotateZ(" + side.toFixed(2) + "deg)";
       }
@@ -471,14 +475,14 @@
   function windPath(i, k) {
     var fl = FLY[i % FLY.length], e = MOVE(k), u = 1 - e;
     var sway = Math.sin(k * Math.PI);           // the curve: most off the line midway
-    var flt = Math.sin(k * Math.PI * 3 + i) * u; // the flutter, dying down as it lands
+    var flt = Math.sin(k * Math.PI * 2.2 + i) * u; // the flutter (slow swoops), dying down as it lands
     return {
       x: fl.x * u + fl.y * 0.35 * sway,          // pushed sideways off the straight line
       y: fl.y * u - fl.x * 0.25 * sway,
       s: 0.32 + 0.68 * e,                        // small … full size
-      r: fl.r * u + flt * 14,
-      rx: fl.rx * u + flt * 22,
-      ry: Math.sin(k * Math.PI * 2 + i * 1.7) * 30 * u
+      r: fl.r * u + flt * 10,
+      rx: fl.rx * u + flt * 26,
+      ry: Math.sin(k * Math.PI * 1.6 + i * 1.7) * 26 * u
     };
   }
   /* More sheets than pictures on screen: a flurry of the projects' pictures,
@@ -512,6 +516,9 @@
       // (they set off nearer than the pictures: the flurry is on screen)
       gsap.set(g, { x: (Y0 ? 0 : spot) * unit + w.x * 0.8 * fs * unit, y: ((Y0 ? spot : cardTop) + w.y * 0.8 * fs) * unit,
                     scale: w.s * 0.9, rotation: w.r * 1.3, rotationX: w.rx, rotationY: w.ry, transformPerspective: 1200, transformOrigin: "50% 50%" });
+      // the paper itself bends as it goes (a page of newspaper in the wind)
+      var bend = Math.sin(e * 22 + i * 2.1) * (1 - k);
+      g.firstChild.style.transform = "perspective(500px) rotateX(" + (bend * 38).toFixed(2) + "deg) skewY(" + (bend * 7).toFixed(2) + "deg)";
     });
   }
   function placeCards(f, steps) {
@@ -534,6 +541,7 @@
          while the next one slides up over it and covers it.
          d: steps from the resting spot (0 the current one, < 0 gone past). */
       var d = pw / PIT, piled = E >= 1 && d < 0 && d > -1;
+      if (!flying && sheets[k] && sheets[k].fly) sheets[k].fly = Math.max(0, sheets[k].fly - 0.04); // settling, not stopping dead
       if (flying) {
         // only the pictures resting on screen in Work fly in; one after another
         var rest = pw > -LEN * 0.5 && pw < max;
@@ -543,6 +551,7 @@
         c.style.opacity = on ? String(Math.min(1, ek * 4)) : "0";
         c.style.zIndex = String(120 + j);
         c.style.filter = "";
+        if (sheets[k]) sheets[k].fly = on ? 1 - MOVE(ek) * 0.85 : 0;
         if (on) {
           var w = windPath(k, ek), fl = FLY[k % FLY.length];
           gsap.set(c, { x: (Y0 ? 0 : pw) * unit + w.x * fs * unit, y: ((Y0 ? pw : cardTop) + w.y * fs) * unit,
@@ -951,7 +960,7 @@
       gsap.set(q(".work-list"), { autoAlpha: 1 });
       if (!reduce) {
         flyIn = 0;
-        gsap.to({ v: 0 }, { v: 1, duration: 2.2, ease: "none", delay: 0.15 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0),
+        gsap.to({ v: 0 }, { v: 1, duration: 2.6, ease: "none", delay: 0.15 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0),
                             onUpdate: function () { flyIn = this.targets()[0].v; } });
       }
       (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
