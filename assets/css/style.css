@@ -614,7 +614,7 @@ body::after {
   /* logo mark, top centre (Figma: 83 × 104 at y 39), over the pictures */
   .has-scrub .work-mark {
     position: absolute;
-    z-index: 1;
+    z-index: 500; /* above every picture of the pile (work.js gives them 100+) */
     left: calc(50% - var(--u) * 40.2);
     top: 0; /* Figma 53:18085: the mark at y 40, on the margin (as on About) */
     margin: 0;
@@ -640,7 +640,7 @@ body::after {
     visibility: hidden;
   }
   .has-scrub .work-hint.is-on { visibility: visible; }
-  .has-scrub .work-list { display: block; }
+  .has-scrub .work-list { display: block; position: relative; z-index: 0; } /* the pile in its own layer: the mark stays on top */
   .has-scrub .work-card {
     position: absolute;
     left: calc(var(--u) * 736);
