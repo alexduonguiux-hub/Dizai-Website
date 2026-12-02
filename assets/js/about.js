@@ -154,16 +154,15 @@
     var S0 = function () { return matchMedia(Roll.PHONE).matches ? 169 / 358 : 215 / 696; };
     grown = !growBox;
     var easeOut = function (x) { return 1 - Math.pow(1 - x, 3); };
-    /* Phones (Figma 195:12226): the first screen has the title in its
-       middle and the photo small on its foot. Scrolling, the page holds
-       still at first (pinned: the flow is moved down by as much as it
-       scrolls, for PIN of the screen's height) while the title glides up
-       to its place under the mark and the photo grows on its way up to its
-       place under the title; there the paragraphs come in, and only then
-       does the rest of the page move up. The layout is the settled one
-       (title from 138, photo 40 under it): the first screen is offsets. */
+    /* Phones (Figma 210:12863): the first screen has the title in its
+       place under the mark and the photo small on its foot. Scrolling, the
+       page holds still at first (pinned: the flow is moved down by as much
+       as it scrolls, for PIN of the screen's height) while the photo grows
+       on its way up to its place under the title; there the paragraphs
+       come in, and only then does the rest of the page move up. The layout
+       is the settled one (photo 40 under the title): the first screen is
+       an offset of the photo. */
     var flow = document.querySelector(".ab-flow"), title = document.querySelector(".ab-title");
-    var easeIO = function (x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
     var PIN = 0.6;
     // the photo grows on a value that glides after a wheel's notches (a
     // little every frame), so it grows evenly; straight under a finger
@@ -195,12 +194,14 @@
              title in the middle of the screen, the small photo on its foot
              (58 of 844 above the bottom edge), never closer than 16 to the
              title. Measured from the settled layout (sizes in layout px). */
-          var u = (flow ? flow.clientWidth : sc.clientWidth) / 358, e = easeIO(k);
+          var u = (flow ? flow.clientWidth : sc.clientWidth) / 358, e = easeOut(k); // (the move on the scale's own ease: its foot then goes steadily from the screen's foot to its place, never past the edge)
           // (offsets within the scrolling frame, whose top is the screen's)
           var tTop = title.offsetTop, tH = title.offsetHeight, pTop = growBox.offsetTop, pH = growBox.offsetHeight;
-          var tWant = Math.max(tTop, (vh - tH) / 2);
-          var pWant = Math.max(tWant + tH + 16 * u, vh - 58 * u - pH * s0);
-          title.style.transform = k >= 1 ? "" : "translateY(" + ((tWant - tTop) * (1 - e)).toFixed(1) + "px)";
+          // (Figma 210:12863: the title holds still in its place, 40 under
+          // the mark; only the photo moves, from the foot — 36 above the
+          // bottom edge — growing on its way up to its place under it)
+          var pWant = Math.max(tTop + tH + 16 * u, vh - 36 * u - pH * s0);
+          title.style.transform = "";
           // (the box's own scale applies to this move too: divided out)
           var sNow = s0 + (1 - s0) * easeOut(k);
           growBox.style.transform = k >= 1 ? "" : "translateY(" + ((pWant - pTop) * (1 - e) / sNow).toFixed(1) + "px)";
