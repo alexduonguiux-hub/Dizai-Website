@@ -84,8 +84,8 @@
     root.style.setProperty("--dt-title-bottom", (r.bottom - (parseFloat(getComputedStyle(title).marginBottom) || 0)).toFixed(1) + "px");
   }
   titleFoot();
-  /* The zoom follows the scroll straight (sm is the scroll position; the
-     eased catch-up behind a wheel is off, as on About). */
+  /* The zoom follows sm: the scroll position, glided after a wheel's
+     notches (see the ticker below), straight under a finger. */
   var sm = sc.scrollTop;
   function place() {
     if (!easing) sm = sc.scrollTop; // a finger: no lag at all
@@ -128,9 +128,11 @@
   // only a wheel (a mouse's notches, a trackpad) is eased: a finger on a
   // touch screen already scrolls smoothly, and any lag behind it would
   // fight the browser's own momentum (it jerks)
-  // (the zoom follows the scroll straight, as About's photo does: the
-  // lag behind a wheel made the picture trail the page and read as uneven)
+  // a wheel scrolls in notches (the page jumps a step every few frames):
+  // the zoom and the column run on a value that glides after it, a little
+  // every frame, so the picture grows evenly; a finger is followed straight
   var easing = false;
+  sc.addEventListener("wheel", function () { easing = true; }, { passive: true });
   ["touchstart", "pointerdown"].forEach(function (t) {
     window.addEventListener(t, function (e) {
       if (t === "pointerdown" && e.pointerType === "mouse") return;
@@ -143,7 +145,7 @@
     // not eased, or far off (a jump, a thumbnail far away): straight there
     if (!easing || reduce || Math.abs(t - sm) > 2 * s0()) sm = t;
     else {
-      sm += (t - sm) * (1 - Math.pow(1 - 0.16, Math.min(3, deltaTime / 16.67)));
+      sm += (t - sm) * (1 - Math.pow(1 - 0.22, Math.min(3, deltaTime / 16.67)));
       if (Math.abs(t - sm) < 0.5) sm = t;
     }
     place();
