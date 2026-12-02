@@ -489,22 +489,35 @@
   /* More sheets than pictures on screen: a flurry of the projects' pictures,
      small, blown in from every side, landing on the pile and melting into
      it (e: the entrance, < 0 when there is none) */
-  var GHOSTS = 10, ghosts = null;
+  var ghosts = null, ghostFor = -1; // (one sheet for each project not on screen: no picture twice)
   function placeGhosts(e, PIT, LEN, fs, Y0) {
     if (e < 0 || e >= 1) { if (ghosts) ghosts.forEach(function (g) { g.style.opacity = "0"; g.style.visibility = "hidden"; }); return; }
     if (!ghosts) {
       ghosts = [];
-      for (var i = 0; i < GHOSTS; i++) {
-        var g = document.createElement("li"), im = cards[i % N].querySelector("img");
+      for (var i = 0; i < N; i++) {
+        var g = document.createElement("li");
         g.className = "work-card work-ghost";
         g.setAttribute("aria-hidden", "true");
         g.innerHTML = "<span></span>";
-        if (im) g.firstChild.style.backgroundImage = "url(\"" + (im.currentSrc || im.src) + "\")";
         list.appendChild(g);
         ghosts.push(g);
       }
     }
+    // the pictures of the projects that are not flying in themselves
+    var cur = ((Math.round(listS) % N) + N) % N;
+    if (ghostFor !== cur) {
+      ghostFor = cur;
+      var shown = onScreenCards().slice(0, 2);
+      var rest = cards.filter(function (c) { return shown.indexOf(c) < 0; });
+      ghosts.forEach(function (g, i) {
+        var c = rest[i], im = c && c.querySelector("img");
+        g.dataset.use = c ? "1" : "";
+        g.firstChild.style.backgroundImage = im ? "url(\"" + (im.currentSrc || im.src) + "\")" : "";
+      });
+    }
+    var GHOSTS = ghosts.filter(function (g) { return g.dataset.use; }).length;
     ghosts.forEach(function (g, i) {
+      if (!g.dataset.use) { g.style.visibility = "hidden"; return; }
       // each its own moment: they come in over the first 85% of the move
       var st = (i / GHOSTS) * 0.4, k = Math.max(0, Math.min(1, (e - st) / 0.55));
       var land = Math.max(0, (k - 0.82) / 0.18);       // melting into the pile at the end
@@ -1082,7 +1095,7 @@
         });
       } else if (!reduce) {
         flyIn = 0;
-        gsap.to({ v: 0 }, { v: 1, duration: 2.6, ease: "none", delay: 0.15 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0),
+        gsap.to({ v: 0 }, { v: 1, duration: 1.6, ease: "none", delay: 0.15 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0),
                             onUpdate: function () { flyIn = this.targets()[0].v; } });
       }
       (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
