@@ -752,7 +752,7 @@
     c.style.zIndex = String(300 - j);
   }
   // another page (About, Contact): what shows rolls away first; the menu stays
-  function goPage(href) {
+  function goPage(href, pulled) { // (pulled: by the scroll — the {Contact} cue is rolling away meanwhile)
     if (gone) return;
     gone = true;
     var toStack = href.split("?")[0] === CONTACT && phase === 1 && !reduce;
@@ -764,7 +764,7 @@
       // (gathered: the rest has rolled away with the push already, so the
       // page changes at once instead of standing still for the roll-away)
       Roll.leave(href, [contact, title, capList].concat(homeText),
-                 [seal].concat(marks, cards.filter(function (c) { return keep.indexOf(c) < 0; })), toStack ? 0.12 : undefined);
+                 [seal].concat(marks, cards.filter(function (c) { return keep.indexOf(c) < 0; })), toStack && !pulled ? 0.12 : undefined); // (after a pull: as long as the cue's roll-away, as on every page)
     }
     if (toStack && gatherK < 1) {
       // (from the menu: gathered first, then the page changes)
@@ -781,8 +781,8 @@
   Roll.gate({
     canNext: function () { return !busy && !gone && !root.classList.contains("is-loading"); },
     canPrev: function () { return phase === 1 && !busy && !gone; },
-    next: function () { goPage(phase === 0 ? ABOUT : CONTACT); },
-    prev: function () { goPage(ABOUT); }, // About opens at its top
+    next: function () { goPage(phase === 0 ? ABOUT : CONTACT, true); },
+    prev: function () { goPage(ABOUT, true); }, // About opens at its top
     nextLabel: function () { return phase === 1 ? "Contact" : "About"; },
     prevLabel: "About",
     // (only what makes way: the mark, the seal and the contact block stay
