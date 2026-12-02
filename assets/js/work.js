@@ -702,7 +702,9 @@
   }
   function gatherCard(c, j) {
     var t = gatherTo[j], a = c.querySelector("a"), wr = work.getBoundingClientRect();
-    var e = MOVE(gatherK), w0 = a.offsetWidth || 1;
+    // (a gentle ease: the push itself is already eased; a steep one here
+    // made the middle of the gathering snap)
+    var e = 0.5 - Math.cos(Math.PI * gatherK) / 2, w0 = a.offsetWidth || 1;
     var lx = wr.left + c.offsetLeft, ly = wr.top + c.offsetTop;   // its place without a transform
     var p0 = { x: 0, y: (parseFloat(c.dataset.rest) || 0) };
     gsap.set(c, { x: p0.x + (t.left - lx - p0.x) * e, y: p0.y + (t.top - ly - p0.y) * e,
@@ -753,10 +755,10 @@
     },
     settle: function () { lastKey = ""; capKey = ""; }, // pictures and names placed again next frame
     // pushing on to Contact (desktop): the pictures gather into its stack,
-    // done by just past half the push, before the page changes
+    // over most of the push (done at 85%), before the page changes
     onPull: function (p, dir) {
       if (phase !== 1 || G !== DESK || reduce || gone) return;
-      setGather(dir > 0 ? p / 0.55 : 0);
+      setGather(dir > 0 ? p / 0.85 : 0);
     },
     pieces: function () {
       return phase === 1 ? { texts: [title, capList], boxes: G === DESK ? [] : cards }
