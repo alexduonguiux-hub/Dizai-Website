@@ -218,16 +218,29 @@
           });
         }
       }
-      var W = sc.clientWidth;
       svcs.forEach(function (li, i) {
         var r = li.getBoundingClientRect();
         // in place by the time the row is a third of the way up the screen,
         // and always at the end of the page (the last row never gets that far)
-        var t = atEnd() ? 1 : Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.4)));
-        var dir = i % 2 ? 1 : -1;
-        li.style.translate = t >= 1 ? "" : ((1 - easeOut(t)) * dir * W).toFixed(1) + "px 0";
+        svcWant[i] = atEnd() ? 1 : Math.max(0, Math.min(1, (vh - r.top) / (vh * 0.4)));
       });
     };
+    /* The rows follow the scroll a little behind it (SVC_LAG: each frame
+       they close that share of the gap, so they ease on and settle after
+       the page has stopped), like GSAP's scrub with a lag */
+    var SVC_LAG = 0.09, svcWant = svcs.map(function () { return 0; }), svcNow = svcs.map(function () { return -1; });
+    gsap.ticker.add(function (time, dt) {
+      var f = 1 - Math.pow(1 - SVC_LAG, Math.min(3, dt / 16.67)), W = sc.clientWidth;
+      svcs.forEach(function (li, i) {
+        var want = svcWant[i], now = svcNow[i];
+        if (now === want) return;
+        now = now < 0 ? want : now + (want - now) * f; // (the first time: where it is, no glide in from nowhere)
+        if (Math.abs(want - now) < 0.0005) now = want;
+        svcNow[i] = now;
+        var dir = i % 2 ? 1 : -1;
+        li.style.translate = now >= 1 ? "" : ((1 - easeOut(now)) * dir * W).toFixed(1) + "px 0";
+      });
+    });
     sc.addEventListener("scroll", stage, { passive: true });
     window.addEventListener("resize", stage);
     stage();
