@@ -1139,7 +1139,7 @@
       var back = [contact].concat(homeText)
         .filter(function (el) { return el && el.getClientRects().length; })
         .map(function (el) { var r = Roll.text(el, "in"); r.set(0); return r; });
-      var sealBack = seal ? Roll.box(seal, "in") : null;
+      var sealBack = seal ? Roll.box(seal, "in", { depth: true }) : null; // (the seal rises out of the depth, not up from below)
       if (sealBack) { back.push(sealBack); sealBack.set(0); }
       (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
         back.forEach(function (r, i) {

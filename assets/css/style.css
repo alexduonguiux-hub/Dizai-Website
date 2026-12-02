@@ -54,7 +54,7 @@ html.is-dark {
 }
 /* the plain logos, drawn in the ink: their light versions (the twins
    that invert over pictures are white and tint, the same in both) */
-html.is-dark img.seal { content: url("../img/dizai-studio-seal-light.svg"); }
+html.is-dark :is(img.seal, .hold-old) { content: url("../img/dizai-studio-seal-light.svg"); }
 html.is-dark :is(.cp-mark, .work-mark):not(.is-invert):not(.is-tint):not(.work-mark--invert):not(.work-mark--tint) { content: url("../img/dizai-mark-light.svg"); }
 /* the current page in the menu's inverting twin: grey over the dark paper
    too (|174 − 28| = 146, the grey) */
@@ -71,11 +71,23 @@ html.is-dark .site-nav.is-invert .nav-list a[aria-current="page"] { color: rgb(1
   z-index: 998;
   pointer-events: none;
   color: var(--ink);
-  opacity: 0;
-  scale: 0.85;
-  transition: opacity 0.35s ease, scale 0.5s cubic-bezier(0.3, 0, 0, 1);
+  visibility: hidden;
 }
-.hold-ring.is-on { opacity: 1; scale: 1; }
+.hold-ring.is-shown { visibility: visible; }
+.hold-ring svg { position: relative; }
+/* 1. the seal's own lettering (a copy, over the real one hidden at once)
+      sinks in behind the mark: smaller, blurred, gone (0.45s) */
+.hold-old { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+.hold-ring.has-old .hold-old { display: block; }
+/* (coming back out, after HOLD IT has gone in: easing out to its place) */
+.hold-old { transform-origin: 50% 50%; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s, opacity 0.35s ease-out 0.4s, filter 0.45s ease-out 0.4s; }
+/* (going in: easing in, gone into the hole) */
+.hold-ring.is-on .hold-old { transform: scale(0.55); opacity: 0; filter: blur(6px); transition: transform 0.45s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.45s ease-in, filter 0.45s ease-in; }
+/* 2. then HOLD IT comes out from behind it (from its middle, under the
+      hole), to the seal's lettering's place; going back, the other way
+      round: HOLD IT in first, then the lettering out */
+.hold-grow { transform-box: view-box; transform-origin: 50% 50%; transform: scale(0.5); opacity: 0; transition: transform 0.45s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.45s ease-in; }
+.hold-ring.is-on .hold-grow { transform: scale(1); opacity: 1; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s, opacity 0.4s ease 0.4s; }
 .hold-ring svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .hold-ring text {
   font-family: "Dinh Tuong", sans-serif;
@@ -84,34 +96,39 @@ html.is-dark .site-nav.is-invert .nav-list a[aria-current="page"] { color: rgb(1
   letter-spacing: 0.04em;
   fill: currentColor;
 }
-.hold-spin { transform-origin: 50px 50px; animation: hold-spin 14s linear infinite; }
-@keyframes hold-spin { to { transform: rotate(360deg); } }
-.hold-arc {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 0.9;
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
-  transform: rotate(-90deg);
-  transform-origin: 50px 50px;
+/* the line that runs round while the logo is held: a band 3.5px thick a
+   little outside the words, drawn by a conic gradient — faint where it
+   set off, full ink at its head — that sweeps round in the 1s (--p) */
+@property --p { syntax: "<number>"; inherits: false; initial-value: 0; }
+.hold-load {
+  --p: 0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 998;
+  pointer-events: none;
+  opacity: 0;
+  background: conic-gradient(from 0deg,
+    color-mix(in srgb, var(--ink) 8%, transparent) 0deg,
+    var(--ink) calc(var(--p) * 360deg),
+    transparent calc(var(--p) * 360deg));
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px), #000 calc(100% - 0.5px), transparent 100%);
+  mask: radial-gradient(closest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px), #000 calc(100% - 0.5px), transparent 100%);
+  transition: opacity 0.3s ease, --p 0.25s ease;
 }
-.hold-ring.is-holding .hold-arc { animation: hold-arc 1s linear forwards; }
-@keyframes hold-arc { to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .hold-spin { animation: none; } }
+.hold-load.is-on { opacity: 1; }
+.hold-load.is-holding { --p: 1; transition: opacity 0.3s ease, --p 1s linear; }
 /* Home's seal: HOLD IT in place of its own lettering, as large, on the
    same oval; the lettering fades out under it (masked to the mark inside,
    the oval band let through by --ring) */
-.hold-ring.is-oval { scale: 1; transition: opacity 0.35s ease; }
-.hold-ring.is-oval .hold-arc { transform: none; stroke-width: 1.6; } /* (its path starts at the top already) */
 .hold-ring .hold-seal-text { font-family: "Dinh Tuong", sans-serif; font-weight: 600; font-size: 35px; fill: currentColor; }
 @property --ring { syntax: "<number>"; inherits: false; initial-value: 1; }
 img.seal {
   --ring: 1;
   -webkit-mask-image: radial-gradient(35% 35% at 50% 50%, #000 calc(100% - 1px), rgb(0 0 0 / var(--ring)) 100%);
   mask-image: radial-gradient(35% 35% at 50% 50%, #000 calc(100% - 1px), rgb(0 0 0 / var(--ring)) 100%);
-  transition: --ring 0.35s ease;
 }
-img.seal.is-ringing { --ring: 0; }
+img.seal.is-ringing { --ring: 0; } /* (at once: the copy in the ring takes over, theme.js) */
 /* the turn: the new theme spreads in a circle over the old (theme.js
    animates its clip); nothing else of the page cross-fades */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

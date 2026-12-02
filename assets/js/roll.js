@@ -230,7 +230,7 @@
     // what the element had of its own (a page may set its opacity, like
     // Work's pictures): put back at rest, not wiped
     function keep() {
-      if (!kept) kept = { visibility: el.style.visibility, translate: el.style.translate, filter: el.style.filter, opacity: el.style.opacity, clipPath: el.style.clipPath };
+      if (!kept) kept = { visibility: el.style.visibility, translate: el.style.translate, scale: el.style.scale, filter: el.style.filter, opacity: el.style.opacity, clipPath: el.style.clipPath };
     }
     return {
       set: function (v) {
@@ -250,7 +250,10 @@
         keep();
         el.style.visibility = a >= 1 ? "hidden" : kept.visibility;
         var h = el.getBoundingClientRect().height || 100;
-        el.style.translate = "0 " + ((dir === "out" ? -1 : 1) * a * Math.min(0.3 * h, 60)).toFixed(1) + "px";
+        // (depth: it comes up out of the depth instead — small, far and
+        // blurred, growing to its place — rather than up from below)
+        if (opts && opts.depth) el.style.scale = (1 - a * 0.4).toFixed(4);
+        else el.style.translate = "0 " + ((dir === "out" ? -1 : 1) * a * Math.min(0.3 * h, 60)).toFixed(1) + "px";
         el.style.filter = noBlur ? "" : "blur(" + (a * Math.min(0.05 * h + 2, 14)).toFixed(2) + "px)";
         el.style.opacity = (1 - a).toFixed(3);
       }
