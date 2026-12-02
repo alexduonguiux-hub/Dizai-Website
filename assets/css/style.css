@@ -43,6 +43,65 @@
   --text-sm: max(14px, calc(100vw * 18 / 1512)); /* Dinh Tuong SemiBold 18 (Figma "Improved") */
 }
 
+/* Dark (theme.js: hold the logo): paper and ink trade places. The blend
+   twins (the cursor, the marks and menus that invert over pictures) add
+   up to paper + ink either way, so they work in both. */
+html.is-dark {
+  --paper: #1c1c1c;
+  --ink: #f0efee;
+  --pale: #4e4e4e;
+  color-scheme: dark;
+}
+/* the plain logos, drawn in the ink: their light versions (the twins
+   that invert over pictures are white and tint, the same in both) */
+html.is-dark img.seal { content: url("../img/dizai-studio-seal-light.svg"); }
+html.is-dark :is(.cp-mark, .work-mark):not(.is-invert):not(.is-tint):not(.work-mark--invert):not(.work-mark--tint) { content: url("../img/dizai-mark-light.svg"); }
+/* the current page in the menu's inverting twin: grey over the dark paper
+   too (|174 − 28| = 146, the grey) */
+html.is-dark .site-nav.is-invert .nav-list a[aria-current="page"] { color: rgb(174 175 176); }
+.sprout { fill: var(--ink); }
+
+/* HOLD IT: the ring of words round the logo, and the line that runs round
+   it while it is held (theme.js) */
+.dz-holdable { pointer-events: auto; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+.hold-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 998;
+  pointer-events: none;
+  color: var(--ink);
+  opacity: 0;
+  scale: 0.85;
+  transition: opacity 0.35s ease, scale 0.5s cubic-bezier(0.3, 0, 0, 1);
+}
+.hold-ring.is-on { opacity: 1; scale: 1; }
+.hold-ring svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hold-ring text {
+  font-family: "Dinh Tuong", sans-serif;
+  font-weight: 600;
+  font-size: 7.2px;
+  letter-spacing: 0.04em;
+  fill: currentColor;
+}
+.hold-spin { transform-origin: 50px 50px; animation: hold-spin 14s linear infinite; }
+@keyframes hold-spin { to { transform: rotate(360deg); } }
+.hold-arc {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.9;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  transform: rotate(-90deg);
+  transform-origin: 50px 50px;
+}
+.hold-ring.is-holding .hold-arc { animation: hold-arc 1s linear forwards; }
+@keyframes hold-arc { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .hold-spin { animation: none; } }
+/* the turn: the new theme spreads in a circle over the old (theme.js
+   animates its clip); nothing else of the page cross-fades */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
 *,
 *::before,
 *::after { box-sizing: border-box; }

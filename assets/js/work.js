@@ -338,6 +338,14 @@
      current spot (u, in rows), so the move is as smooth as the pictures'. */
   var GAP = 16;                  // px between the names
   var INK = [28, 28, 28], PALE = [205, 205, 205];
+  // (the theme's: light or dark, theme.js)
+  function themeCols() {
+    var cs = getComputedStyle(root);
+    function rgb(v, d) { var m = /^#?([0-9a-f]{6})$/i.exec((cs.getPropertyValue(v) || "").trim()); return m ? [0, 2, 4].map(function (i) { return parseInt(m[1].substr(i, 2), 16); }) : d; }
+    INK = rgb("--ink", INK); PALE = rgb("--pale", PALE);
+  }
+  themeCols();
+  window.addEventListener("dz-theme", function () { themeCols(); capKey = ""; lastKey = ""; });
   var slots = [], capShown = -1, capOn = false, slotsFor = null, capKey = "", capOff = null;
   // no single word alone on the last line: the last two words are tied
   // with a no-break space (text-wrap: pretty in the CSS evens the rest)
@@ -593,15 +601,20 @@
           dim = -d * 0.22;                  // and darkens
           op = Math.max(0, 1 + d * 1.15);   // gone once the next one covers it (none peeks out at rest)
         } else if (piled) { op = 0; }
-        c.style.opacity = String(op * (1 - gatherK));  // (gathering: the others fade)
+        // (gathering: the others fade; pulled up to About: all of them go
+        // the way the words go, rising away into a blur, done well before
+        // the {About} name has come all the way in)
+        var fa = fadeK * fadeK;
+        c.style.opacity = String(op * (1 - gatherK) * (1 - fa));
         c.style.zIndex = String(100 + Math.round(d * 10)); // the next one always on top
-        c.style.filter = dim > 0.005 ? "brightness(" + (1 - dim).toFixed(3) + ")" : "";
+        c.style.filter = (dim > 0.005 ? "brightness(" + (1 - dim).toFixed(3) + ") " : "") + (fa > 0.001 ? "blur(" + (fa * 14).toFixed(2) + "px)" : "");
+        var lift = fa * 60;
         c.dataset.rx = (G.axis === "y" ? 0 : pos * unit).toFixed(2);
         c.dataset.ry = (G.axis === "y" ? pos * unit : cardTop * unit).toFixed(2);
         var gj = gatherK > 0 && picks ? picks.indexOf(c) : -1;
         if (gj >= 0) gatherCard(c, gj);
-        else if (G.axis === "y") gsap.set(c, { x: 0, y: pos * unit, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "50% 0%" });
-        else gsap.set(c, { x: pos * unit, y: cardTop * unit, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "0% 50%" });
+        else if (G.axis === "y") gsap.set(c, { x: 0, y: pos * unit - lift, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "50% 0%" });
+        else gsap.set(c, { x: pos * unit, y: cardTop * unit - lift, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "0% 50%" });
       } else c.style.opacity = "0";
       // the current project is the picture level with its name: desktop,
       // the one spanning the current name's line (y 324: the list's foot is
@@ -642,7 +655,7 @@
 
   /* ---------- going between Home, Work and Contact ---------- */
 
-  var DARK = "#1c1c1c", gone = false;
+  var gone = false;
   // Back / Forward between Home and Work (one page, two places): play the move
   window.addEventListener("popstate", function () {
     if (!on || gone || !tl) return;
@@ -730,6 +743,7 @@
   /* The gathering runs with the push towards Contact (gatherK 0 … 1, done
      well before the page changes), or by itself from the menu: the three
      pictures shrink and travel to the stack, the rest fade. */
+  var fadeK = 0; // pulled towards About: the pictures fading away (0 … 1)
   var gatherK = 0, picks = null, gatherTo = null, gatherTween = null;
   function setGather(k) {
     k = Math.max(0, Math.min(1, k));
@@ -764,7 +778,7 @@
       // (gathered: the rest has rolled away with the push already, so the
       // page changes at once instead of standing still for the roll-away)
       Roll.leave(href, [contact, title, capList].concat(homeText),
-                 [seal].concat(marks, cards.filter(function (c) { return keep.indexOf(c) < 0; })), toStack && !pulled ? 0.12 : undefined); // (after a pull: as long as the cue's roll-away, as on every page)
+                 [seal].concat(marks, fadeK >= 1 ? [] : cards.filter(function (c) { return keep.indexOf(c) < 0; })), toStack && !pulled ? 0.12 : undefined); // (after a pull: as long as the cue's roll-away, as on every page)
     }
     if (toStack && gatherK < 1) {
       // (from the menu: gathered first, then the page changes)
@@ -799,6 +813,8 @@
     onPull: function (p, dir) {
       if (phase !== 1 || reduce || gone) return;
       setGather(dir > 0 ? p / 0.85 : 0);
+      var f = dir < 0 ? Math.min(1, p / 0.7) : 0;
+      if (f !== fadeK) { fadeK = f; lastKey = ""; } // (placed again next frame)
     },
     pieces: function () {
       // (phones: the seal goes too, fading away with the text — no
@@ -984,7 +1000,7 @@
     else drive(contactOut.set, 0, 1, 0.06, 0.3);
     // Work: WORK rolls in where it stays (desktop on the foot, mobile under
     // the mark), the mark slides in
-    drive(function (v) { gsap.set(title, { y: G.titleY2() * unit, color: DARK }); showTitle(v); }, 0, 1, 0.4, 0.45);
+    drive(function (v) { gsap.set(title, { y: G.titleY2() * unit, color: "rgb(" + INK.join(",") + ")" }); showTitle(v); }, 0, 1, 0.4, 0.45);
     // the mark: out of the seal and over to its place, then the turn;
     // no seal (phones): it slides in turning
     if (markFrom) drive(travelMark, 0, 1, 0.08, 0.62);

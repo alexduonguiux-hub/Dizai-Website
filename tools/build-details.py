@@ -68,6 +68,7 @@ def build(stamp):
   <link rel="preload" href="../../assets/img/detail/{key}-01.jpg?v={stamp}" as="image">
   <link rel="prefetch" href="../{nxt["slug"]}/?v={stamp}">
   <script>/* WebKit: Safari, any iPhone / iPad browser (the grain, style.css) */ if (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Android/.test(navigator.userAgent)) document.documentElement.classList.add("is-webkit");</script>
+  <script>/* dark, if chosen (theme.js) */ try {{ if (localStorage.getItem("dz-theme") === "dark") document.documentElement.classList.add("is-dark"); }} catch (e) {{}}</script>
   <script>/* the menu as it was on the page before, for a moment (roll.js) */ (function () {{ try {{ var n = JSON.parse(sessionStorage.getItem("dz-nav") || "null"); if (n && n.i >= 0 && Date.now() - n.t < 10000 && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.setAttribute("data-nav-from", n.i); }} catch (e) {{}} }})();</script>
   <link rel="stylesheet" href="../../assets/css/style.css?v={stamp}">
   <!-- an old copy of this page (held in the browser's cache) loads the
@@ -139,6 +140,7 @@ def build(stamp):
   <script src="../../assets/vendor/gsap/gsap.min.js?v=3.15.0"></script>
   <script src="../../assets/js/detail.js?v={stamp}"></script>
   <script src="../../assets/js/cursor.js?v={stamp}"></script>
+  <script src="../../assets/js/theme.js?v={stamp}"></script>
 </body>
 </html>
 '''
