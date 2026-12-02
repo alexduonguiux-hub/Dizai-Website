@@ -408,7 +408,7 @@
     return { set: start, revert: function () {}, resplit: function () {} };
   }
 
-  function leave(href, pieces, boxes) {
+  function leave(href, pieces, boxes, dur) { // (dur: seconds for the roll-away; 0.5 unless the page has gone already)
     href = stamped(href);
     // the contact block goes along to the next page: it stays put here
     if (keepsContact(href)) {
@@ -441,7 +441,7 @@
       .concat((boxes || []).filter(shown).map(function (el) { return box(el, "out"); }));
     var o = { v: 0 }, gone = false;
     function go() { if (!gone) { gone = true; location.href = href; } }
-    gsap.to(o, { v: 1, duration: 0.5, ease: "none", onComplete: go,
+    gsap.to(o, { v: 1, duration: dur == null ? 0.5 : dur, ease: "none", onComplete: go,
                  onUpdate: function () { rs.forEach(function (r, i) { r.set(o.v * 1.25 - i * 0.03); }); } });
     setTimeout(go, 1200); // never get stuck here
   }

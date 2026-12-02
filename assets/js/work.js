@@ -761,8 +761,10 @@
       if (toStack) {
         try { sessionStorage.setItem("dz-stack", JSON.stringify({ srcs: keep.map(function (c) { return c.querySelector("img").getAttribute("src"); }), t: Date.now() })); } catch (e) {}
       }
+      // (gathered: the rest has rolled away with the push already, so the
+      // page changes at once instead of standing still for the roll-away)
       Roll.leave(href, [contact, title, capList].concat(homeText),
-                 [seal].concat(marks, cards.filter(function (c) { return keep.indexOf(c) < 0; })));
+                 [seal].concat(marks, cards.filter(function (c) { return keep.indexOf(c) < 0; })), toStack ? 0.12 : undefined);
     }
     if (toStack && gatherK < 1) {
       // (from the menu: gathered first, then the page changes)

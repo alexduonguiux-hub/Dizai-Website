@@ -45,14 +45,17 @@
   // from Work / About the mark was already here: it stays and turns over
   var keepMark = Roll.takeFlip && Roll.takeFlip();
   function enter() {
-    var rs = texts.map(function (el) { var r = Roll.text(el, "in"); r.set(0); return r; })
+    // as on About: the page's own text rises without the blur (the big
+    // email blurred letter by letter was heavy, and stuttered); the small
+    // contact block top left comes in as it does on every page
+    var rs = texts.map(function (el) { var r = Roll.text(el, "in", el.matches("address.contact") ? undefined : { blur: false }); r.set(0); return r; })
       .concat(keepMark ? [] : boxes.map(function (el) { var r = Roll.box(el, "in"); r.set(0); return r; }));
     done();
     if (keepMark) Roll.flip(boxes);
     if (reduce) { rs.forEach(function (r) { r.set(1); }); return; }
     rs.forEach(function (r, i) {
       var o = { v: 0 };
-      gsap.to(o, { v: 1, duration: 0.8, delay: 0.1 + i * 0.07 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
+      gsap.to(o, { v: 1, duration: 0.9, delay: 0.1 + i * 0.08 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
                    onUpdate: function () { r.set(o.v); } });
     });
   }
