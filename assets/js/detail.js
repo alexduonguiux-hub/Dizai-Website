@@ -77,113 +77,88 @@
   /* ---------- scroll: grow the first picture, roll the facts away ---------- */
   var outs = facts.map(function (el) { return Roll.text(el, "out"); });
   var entered = false;
-  function s0() { return sc.clientHeight; } // one screen of scroll
   // phones: the facts start 20 under the title, however many lines it runs to
   function titleFoot() {
     var r = title.getBoundingClientRect();
     root.style.setProperty("--dt-title-bottom", (r.bottom - (parseFloat(getComputedStyle(title).marginBottom) || 0)).toFixed(1) + "px");
   }
   titleFoot();
-  /* The zoom follows sm: the scroll position, glided after a wheel's
-     notches (see the ticker below), straight under a finger. */
-  var sm = sc.scrollTop;
-  var unfold = 0, unfoldTo = 0, unfoldTw = null;
-  function setUnfold(to) {
-    unfoldTo = to;
-    if (unfoldTw) unfoldTw.kill();
-    var o = { v: unfold };
-    unfoldTw = gsap.to(o, { v: to, duration: to ? 1.1 : 0.45, ease: "none",
-                            onUpdate: function () { unfold = o.v; place(); }, onComplete: function () { unfoldTw = null; } });
+  /* The zoom, done as About's photo is: the first picture sits in the page
+     right where the small slot is (the column starts there) and only its
+     scale changes with the scroll (origin top centre), from the slot's
+     size to its own, over the scroll that carries it from the slot up to
+     its place under the title (D). The page scrolls as it does; nothing
+     is placed by hand. The other pictures come in only once it has grown.
+     The scale runs on a value that glides after a wheel's notches (as on
+     About), straight under a finger. */
+  var shotsBox = one(".dt-shots"), others = shots.slice(1);
+  var D = 1, S0 = 1, grown = false;
+  function layout() {
+    first.style.scale = "";
+    var slot = ph.getBoundingClientRect(), frame = sc.getBoundingClientRect();
+    var pad = parseFloat(getComputedStyle(sc).paddingTop) || 0;
+    var zoomTop = parseFloat(getComputedStyle(one(".dt")).getPropertyValue("--zoom-top")) || 0;
+    if (!zoomTop) { var pr = document.createElement("div"); pr.style.cssText = "position:absolute;visibility:hidden;height:var(--zoom-top)"; one(".dt").appendChild(pr); zoomTop = pr.offsetHeight; pr.remove(); }
+    var W = first.offsetWidth || 1;
+    // the column starts at the slot (on the first screen)
+    shotsBox.style.marginTop = Math.max(0, slot.top - frame.top - pad).toFixed(1) + "px";
+    S0 = Math.min(1, slot.width / W);
+    D = Math.max(1, slot.top - (frame.top + pad + zoomTop));
+    ph.style.visibility = "hidden"; // (the picture itself is there now)
   }
-  // the pictures after the first: behind it, the next one highest
-  shots.forEach(function (sh, i) { if (i) sh.style.zIndex = String(50 - i); });
-  first.style.zIndex = "60";
+  var easeOut = function (x) { return 1 - Math.pow(1 - x, 3); };
+  var smTop = sc.scrollTop, wheelin = false;
+  sc.addEventListener("wheel", function () { wheelin = true; }, { passive: true });
+  ["touchstart", "pointerdown"].forEach(function (ev) {
+    window.addEventListener(ev, function (e) { if (ev === "pointerdown" && e.pointerType === "mouse") return; wheelin = false; }, { passive: true });
+  });
+  function showOthers(on) {
+    if (on === grown) return;
+    grown = on;
+    gsap.killTweensOf(others);
+    // (only their opacity changes: they are drawn already, hidden, so
+    // showing them costs nothing — no decoding the big pictures then)
+    if (on) gsap.fromTo(others, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: reduce ? 0.01 : 0.6, stagger: reduce ? 0 : 0.08, ease: "power2.out", clearProps: "transform" });
+    else gsap.to(others, { opacity: 0, duration: reduce ? 0.01 : 0.2 });
+  }
   function place() {
-    if (!easing) sm = sc.scrollTop; // a finger: no lag at all
-    var t = sc.scrollTop, S = s0(), p = clamp(sm / S);
-    // the first picture: from the small slot (fixed) to its own place,
-    // which it reaches at t = S (the column's top, 283 down)
-    var r0 = ph.getBoundingClientRect();
-    var box = sc.getBoundingClientRect(); // the frame may start lower (phones: under the menu row)
-    // (offsets measured from the frame: the column of pictures is itself
-    // positioned, for the line at its end)
-    var col = first.offsetParent === sc ? null : first.offsetParent;
-    var ox = first.offsetLeft + (col ? col.offsetLeft : 0), oy = first.offsetTop + (col ? col.offsetTop : 0);
-    // the whole column runs on the eased value too (held back by sm − t)
-    if (col) col.style.translate = Math.abs(t - sm) > 0.5 ? "0 " + (t - sm).toFixed(2) + "px" : "";
-    var W = first.offsetWidth, natLeft = box.left + ox, natTop = box.top + oy - (col ? sm : t), endTop = box.top + oy - S;
-    var e = reduce ? 1 : ease(p);
-    var w = W ? lerp(r0.width, W, e) : 0, left = lerp(r0.left, natLeft, e),
-        top = p < 1 ? lerp(r0.top, endTop, e) : box.top + oy - sm; // past the zoom: on with the eased value
-    if (W && (p < 1 || Math.abs(sm - t) > 0.5)) {
-      first.style.transform = "translate(" + (left - natLeft).toFixed(2) + "px," + (top - natTop).toFixed(2) + "px) scale(" + (w / W).toFixed(5) + ")";
-    } else first.style.transform = "";
-    /* The rest of the pictures (all loaded) lie stacked behind the first one
-       and zoom up with it; once it has grown, they drop down out from
-       behind it into the column, one after another (unfold, played in
-       time, not by the scroll); scrolling back up they stack again. */
-    if (!reduce) {
-      if (p >= 0.999 && unfoldTo !== 1) setUnfold(1);
-      else if (p < 0.999 && unfoldTo !== 0) setUnfold(0);
-    }
-    var n = shots.length - 1, ST = 0.14, span = 1 + (n - 1) * ST;
-    for (var i = 1; i < shots.length; i++) {
-      var sh = shots[i];
-      var k = reduce ? 1 : clamp(unfold * span - (i - 1) * ST);
-      var stack = 1 - (k <= 0 ? 0 : 1 - Math.pow(1 - k, 3));   // 1: behind the first one, 0: in its place
-      if (stack < 0.0005 || !W) { sh.style.transform = ""; continue; }
-      var nat = box.top + (col ? col.offsetTop : 0) + sh.offsetTop - (col ? sm : t);
-      var sc1 = 1 + (w / W - 1) * stack;
-      sh.style.transform = "translate(" + ((left - natLeft) * stack).toFixed(2) + "px," + ((top - nat) * stack).toFixed(2) + "px) scale(" + sc1.toFixed(5) + ")";
-    }
+    var t = sc.scrollTop, top = wheelin ? smTop : t;
+    var k = clamp(top / D), p = k;
+    first.style.transformOrigin = "50% 0";
+    first.style.scale = k >= 1 || reduce ? "" : (S0 + (1 - S0) * easeOut(k)).toFixed(4);
+    showOthers(k >= 0.999 || reduce);
     // the facts roll away one after another as it grows (they sit under
     // the pictures, so whatever is left is covered as the pictures run up)
     if (entered) outs.forEach(function (r, i) { r.set(clamp(p * 1.7 - i * 0.15)); });
     factsBox.classList.toggle("is-gone", p > 0.35); // the link takes no clicks once it has rolled away
     // the title sinks back as the pictures run up over it
-    title.style.opacity = (1 - 0.82 * clamp((sm - S * 0.9) / (S * 0.6))).toFixed(3);
+    title.style.opacity = (1 - 0.82 * clamp((t - D) / (sc.clientHeight * 0.6))).toFixed(3);
     // the picture nearest the top place is the current one
     var best = 1e9, cur = 0;
     shots.forEach(function (s, i) {
-      var d = Math.abs((s.offsetTop - t) - (first.offsetTop - S));
+      var d = Math.abs((s.offsetTop - t) - (first.offsetTop - D));
       if (d < best) { best = d; cur = i; }
     });
     // (at the very end the last one: it no longer climbs all the way up)
     if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2) cur = shots.length - 1;
     thumbs.forEach(function (b, i) { b.classList.toggle("is-on", i === cur); });
   }
-  var raf = 0;
-  sc.addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; place(); }); }, { passive: true });
-  // only a wheel (a mouse's notches, a trackpad) is eased: a finger on a
-  // touch screen already scrolls smoothly, and any lag behind it would
-  // fight the browser's own momentum (it jerks)
-  // a wheel scrolls in notches (the page jumps a step every few frames):
-  // the zoom and the column run on a value that glides after it, a little
-  // every frame, so the picture grows evenly; a finger is followed straight
-  var easing = false;
-  sc.addEventListener("wheel", function () { easing = true; }, { passive: true });
-  ["touchstart", "pointerdown"].forEach(function (t) {
-    window.addEventListener(t, function (e) {
-      if (t === "pointerdown" && e.pointerType === "mouse") return;
-      easing = false;
-    }, { passive: true });
-  });
-  gsap.ticker.add(function (time, deltaTime) {
+  gsap.set(others, { opacity: 0 });
+  // decoded up front, while the first one grows
+  others.forEach(function (s) { var im = s.querySelector("img"); if (im && im.decode) im.decode().catch(function () {}); });
+  sc.addEventListener("scroll", place, { passive: true });
+  gsap.ticker.add(function (time, dt) {
     var t = sc.scrollTop;
-    if (sm === t) return;
-    // not eased, or far off (a jump, a thumbnail far away): straight there
-    if (!easing || reduce || Math.abs(t - sm) > 2 * s0()) sm = t;
-    else {
-      sm += (t - sm) * (1 - Math.pow(1 - 0.22, Math.min(3, deltaTime / 16.67)));
-      if (Math.abs(t - sm) < 0.5) sm = t;
-    }
+    if (smTop === t) return;
+    if (!wheelin || reduce || Math.abs(t - smTop) > sc.clientHeight * 2) smTop = t;
+    else { smTop += (t - smTop) * (1 - Math.pow(1 - 0.22, Math.min(3, dt / 16.67))); if (Math.abs(t - smTop) < 0.5) smTop = t; }
     place();
   });
-  window.addEventListener("resize", function () { titleFoot(); place(); });
+  window.addEventListener("resize", function () { titleFoot(); layout(); place(); });
 
   thumbs.forEach(function (b, i) {
     b.addEventListener("click", function () {
-      var y = s0() + shots[i].offsetTop - first.offsetTop;
+      var y = D + shots[i].offsetTop - first.offsetTop;
       sc.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
     });
   });
@@ -196,6 +171,7 @@
   }
   function enter() {
     titleFoot();
+    layout();
     place();
     var ins = [title].concat(info, facts).map(function (el) { var r = Roll.text(el, "in"); r.set(0); return r; });
     var pic = Roll.box(first, "in"); pic.set(0);
