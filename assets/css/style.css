@@ -184,6 +184,23 @@ body::after {
 .nav-list { text-align: right; }
 .nav-list a { transition: color 0.4s; } /* (the grey comes and goes with the arrow) */
 .nav-list a[aria-current="page"] { color: var(--grey); } /* the page you are on: grey (Figma "Improved") */
+/* arriving from another page (roll.js): for a moment the menu is as it was
+   there — that page's arrow open, this one's folded — then eases over */
+html[data-nav-from] .site-nav .nav-list a[aria-current="page"]::after,
+html[data-nav-from] .site-nav .nav-list a[aria-current="page"]::before { width: 0; margin-left: 0; margin-right: 0; }
+html[data-nav-from] .site-nav:not(.is-invert):not(.is-tint) .nav-list a[aria-current="page"] { color: inherit; }
+html[data-nav-from="0"] .site-nav .nav-list li:nth-child(1) a::after { width: 0.68em; margin-left: 0.2em; margin-right: 0.16em; }
+html[data-nav-from="0"] .site-nav .nav-list li:nth-child(1) a::before { width: 0.68em; margin-left: 0.16em; margin-right: 0.2em; }
+html[data-nav-from="0"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth-child(1) a:not([aria-current]) { color: var(--grey); }
+html[data-nav-from="1"] .site-nav .nav-list li:nth-child(2) a::after { width: 0.68em; margin-left: 0.2em; margin-right: 0.16em; }
+html[data-nav-from="1"] .site-nav .nav-list li:nth-child(2) a::before { width: 0.68em; margin-left: 0.16em; margin-right: 0.2em; }
+html[data-nav-from="1"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth-child(2) a:not([aria-current]) { color: var(--grey); }
+html[data-nav-from="2"] .site-nav .nav-list li:nth-child(3) a::after { width: 0.68em; margin-left: 0.2em; margin-right: 0.16em; }
+html[data-nav-from="2"] .site-nav .nav-list li:nth-child(3) a::before { width: 0.68em; margin-left: 0.16em; margin-right: 0.2em; }
+html[data-nav-from="2"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth-child(3) a:not([aria-current]) { color: var(--grey); }
+html[data-nav-from="3"] .site-nav .nav-list li:nth-child(4) a::after { width: 0.68em; margin-left: 0.2em; margin-right: 0.16em; }
+html[data-nav-from="3"] .site-nav .nav-list li:nth-child(4) a::before { width: 0.68em; margin-left: 0.16em; margin-right: 0.2em; }
+html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth-child(4) a:not([aria-current]) { color: var(--grey); }
 /* the inverting twins (About, project pages): white in "difference" makes
    ink, so 94 93 92 makes the grey over the paper; the tint twin adds none */
 .site-nav.is-invert .nav-list a[aria-current="page"] { color: rgb(94 93 92); }
