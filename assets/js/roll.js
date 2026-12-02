@@ -427,7 +427,7 @@
       if (kept.length) {
         flipNext();
         boxes = boxes.filter(function (el) { return kept.indexOf(el) < 0; });
-      } else if (seal) {
+      } else if (seal && !matchMedia(PHONE).matches) { // (phones: no glide out of the seal)
         // from Home: the seal stays put, and the next page's mark comes out of it
         var m = sealMarkRect(seal);
         try { sessionStorage.setItem("dz-mark", JSON.stringify({ x: m.x, y: m.y, h: m.h, t: Date.now() })); } catch (e) {}

@@ -251,7 +251,8 @@
   }
   var markFrom = null; // where the mark sits inside the seal, against its own Work place
   function measureMark() {
-    if (!sealShown()) { markFrom = null; return; }
+    // phones: no glide out of the seal, the mark just comes in at its place
+    if (!sealShown() || matchMedia(Roll.PHONE).matches) { markFrom = null; return; }
     var keep = marks.map(function (m) { return m.style.transform; });
     marks.forEach(function (m) { m.style.transform = "none"; });
     var r = marks[0].getBoundingClientRect(), f = Roll.sealMarkRect(seal);
