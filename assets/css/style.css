@@ -316,7 +316,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
    line, 0.2em after the word (and the glyph's 0.16em side bearing after
    it), centred on the capitals; in the text's own colour (the inverting
    twins too). It is always there, folded to nothing: on the page you are
-   on, or under the pointer, it opens — sliding in from the edge, its head
+   on it opens (hover only underlines) — sliding in from the edge, its head
    pushing the word along — and folds away again the same way */
 .nav-list a::after {
   content: "";
@@ -331,9 +331,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   mask: var(--arrow-left) left center / 0.68em 100% no-repeat;
   transition: width 0.4s cubic-bezier(0.3, 0, 0, 1), margin 0.4s cubic-bezier(0.3, 0, 0, 1);
 }
-.nav-list a[aria-current="page"]::after,
-.nav-list a:hover::after,
-.nav-list a.is-hover::after {
+.nav-list a[aria-current="page"]::after {
   width: 0.68em;
   margin-left: 0.2em;
   margin-right: 0.16em;
@@ -905,11 +903,15 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 .cp-email .cp-p { display: inline; }
 .cp .cp-foot { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; }
 /* contact.js rolls everything in; until then nothing shows (a timer in
-   the page's head lifts this if the script never runs) */
-.is-entering .site-nav, .is-entering .cp { visibility: hidden; }
+   the page's head lifts this if the script never runs) — but the menu,
+   which stays put from page to page, and the stack brought over from
+   Work (dz-keep-stack, set in the page as it is read) show from the very
+   first frame: the page never flashes empty between the two */
+.is-entering .cp { visibility: hidden; }
+.dz-keep-stack .cp-stack { visibility: visible; }
 /* back on Home from another page: hidden until work.js has its letters
    ready to roll in (a timer in the head lifts it if the script never runs) */
-.is-return:not(.is-back) .site-nav, .is-return:not(.is-back) .hero { visibility: hidden; }
+.is-return:not(.is-back) .hero { visibility: hidden; } /* (the menu stays shown: it stays put from page to page) */
 
 /* ---------- Mobile (Figma Home 13:8, 390 × 844) ---------- */
 @media (max-width: 720px), (orientation: portrait) and (max-width: 1100px) {
@@ -941,9 +943,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
     mask: var(--arrow-right) right center / 0.68em 100% no-repeat;
     transition: width 0.4s cubic-bezier(0.3, 0, 0, 1), margin 0.4s cubic-bezier(0.3, 0, 0, 1);
   }
-  .nav-list a[aria-current="page"]::before,
-  .nav-list a:hover::before,
-  .nav-list a.is-hover::before {
+  .nav-list a[aria-current="page"]::before {
     width: 0.68em;
     margin-left: 0.16em;
     margin-right: 0.2em;
