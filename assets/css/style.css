@@ -674,16 +674,18 @@ body::after {
   .line-design { margin-left: -0.0333em; }
   .line-studio { margin-right: -0.0303em; }
   .line-year { margin-right: -0.0242em; }
-  .has-scrub .hero { margin-top: max(0px, calc((100svh - 2 * var(--gutter) - 100cqi * 733 / 1432) / 2)); }
   /* … and on a short one (a laptop window under its toolbars, a phone held
-     sideways) it is sized by the height instead: the block (733 units
-     tall) is narrowed until it fits, and sits in the middle of the width.
-     The hero is its own container, so all of Home's units follow. */
-  .has-scrub .hero {
-    width: min(100%, calc((100svh - 2 * var(--gutter)) * 1432 / 733));
-    margin-inline: auto;
-    container-type: inline-size;
-  }
+     sideways) the type is sized by the height instead (--hu: the smaller of
+     a unit of the width and one of the room's height), so the block (733
+     units) fits; the lines keep to the margins either way — DESIGN on the
+     left one, STUDIO / 2024 on the right — only their size changes */
+  .hero { --hu: min(calc(100cqi / 1432), calc((100svh - 2 * var(--gutter)) / 733)); }
+  .has-scrub .hero { margin-top: max(0px, calc((100svh - 2 * var(--gutter) - var(--hu) * 733) / 2)); }
+  .type { --fs: calc(var(--hu) * 330); row-gap: calc(var(--hu) * 20); }
+  .services { left: calc(var(--hu) * 981); } /* beside DESIGN, whatever its size */
+  .contact { top: calc(var(--hu) * 251); }
+  .social  { top: calc(var(--hu) * 251 + 4.3em); }
+  .scroll-hint { top: calc(var(--hu) * 231 - 0.7em); margin-right: -0.14em; } /* the closing brace's own side room taken back: its ink on the margin, under the menu's */
 }
 /* Mobile Work (Figma Work-01 22:3, Work-02 22:66, 390 × 844; units of 358):
    no contact block; the "đs" mark (51 × 64) right under the menu. Work-01:
