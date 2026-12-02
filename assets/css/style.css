@@ -667,6 +667,13 @@ body::after {
    is sized by the width, so it sits in the middle of the height instead of
    leaving the bottom half empty (on a 1512 × 813 screen this is 0) */
 @media (min-width: 721px) and (orientation: landscape), (min-width: 1101px) {
+  /* the big lines' ink on the margins, left and right alike: the letters'
+     own side room (D's on the left, O's and 4's on the right) is taken
+     back, so DESIGN starts and STUDIO / 2024 end on the 40 margins like
+     the small type does */
+  .line-design { margin-left: -0.0333em; }
+  .line-studio { margin-right: -0.0303em; }
+  .line-year { margin-right: -0.0242em; }
   .has-scrub .hero { margin-top: max(0px, calc((100svh - 2 * var(--gutter) - 100cqi * 733 / 1432) / 2)); }
   /* … and on a short one (a laptop window under its toolbars, a phone held
      sideways) it is sized by the height instead: the block (733 units
