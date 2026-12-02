@@ -22,7 +22,7 @@
   var one = function (s) { return document.querySelector(s); };
   var clamp = function (x) { return x < 0 ? 0 : x > 1 ? 1 : x; };
   var lerp = function (a, b, k) { return a + (b - a) * k; };
-  var ease = gsap.parseEase("power2.inOut");
+  var ease = gsap.parseEase("power3.out"); // (as About's photo: quick at first, settling into place)
 
   /* the menu and the contact block stay on top of the pictures and invert
      where one passes under them, like the cursor and the marks: the real
@@ -84,10 +84,8 @@
     root.style.setProperty("--dt-title-bottom", (r.bottom - (parseFloat(getComputedStyle(title).marginBottom) || 0)).toFixed(1) + "px");
   }
   titleFoot();
-  /* The zoom follows the scroll eased (sm catches up with scrollTop a
-     little each frame): a mouse wheel jumps 100 px a notch, and the
-     picture would jump with it. The page itself still scrolls as it does;
-     the first picture is kept where the eased value puts it. */
+  /* The zoom follows the scroll straight (sm is the scroll position; the
+     eased catch-up behind a wheel is off, as on About). */
   var sm = sc.scrollTop;
   function place() {
     if (!easing) sm = sc.scrollTop; // a finger: no lag at all
@@ -130,8 +128,9 @@
   // only a wheel (a mouse's notches, a trackpad) is eased: a finger on a
   // touch screen already scrolls smoothly, and any lag behind it would
   // fight the browser's own momentum (it jerks)
+  // (the zoom follows the scroll straight, as About's photo does: the
+  // lag behind a wheel made the picture trail the page and read as uneven)
   var easing = false;
-  sc.addEventListener("wheel", function () { easing = true; }, { passive: true });
   ["touchstart", "pointerdown"].forEach(function (t) {
     window.addEventListener(t, function (e) {
       if (t === "pointerdown" && e.pointerType === "mouse") return;
