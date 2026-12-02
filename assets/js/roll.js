@@ -438,7 +438,8 @@
     if (!gsap || reduce) { location.href = href; return; }
     var rs = pieces.filter(function (el) { return shown(el) && !el.classList.contains("is-rolling") && !el.classList.contains("is-fading"); })
                    .map(function (el) { return text(el, "out"); })
-      .concat((boxes || []).filter(shown).map(function (el) { return box(el, "out"); }));
+      .concat((boxes || []).filter(function (el) { return shown(el) && el.style.visibility !== "hidden"; }) // (not one a push has taken away already)
+                           .map(function (el) { return box(el, "out"); }));
     var o = { v: 0 }, gone = false;
     function go() { if (!gone) { gone = true; location.href = href; } }
     gsap.to(o, { v: 1, duration: dur == null ? 0.5 : dur, ease: "none", onComplete: go,
