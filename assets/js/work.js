@@ -801,8 +801,11 @@
       setGather(dir > 0 ? p / 0.85 : 0);
     },
     pieces: function () {
+      // (phones: the seal goes too, fading away with the text — no
+      // mark glides out of it there; desktop: it stays, the next page's
+      // mark comes out of it)
       return phase === 1 ? { texts: [title, capList], boxes: [] }
-                         : { texts: homeText, boxes: [] };
+                         : { texts: homeText, boxes: seal && matchMedia(Roll.PHONE).matches ? [seal] : [] };
     },
     ignore: function (e) {
       if (e.type === "keydown") return false;
