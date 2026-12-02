@@ -98,6 +98,20 @@ html.is-dark .site-nav.is-invert .nav-list a[aria-current="page"] { color: rgb(1
 .hold-ring.is-holding .hold-arc { animation: hold-arc 1s linear forwards; }
 @keyframes hold-arc { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .hold-spin { animation: none; } }
+/* Home's seal: HOLD IT in place of its own lettering, as large, on the
+   same oval; the lettering fades out under it (masked to the mark inside,
+   the oval band let through by --ring) */
+.hold-ring.is-oval { scale: 1; transition: opacity 0.35s ease; }
+.hold-ring.is-oval .hold-arc { transform: none; stroke-width: 1.6; } /* (its path starts at the top already) */
+.hold-ring .hold-seal-text { font-family: "Dinh Tuong", sans-serif; font-weight: 600; font-size: 35px; fill: currentColor; }
+@property --ring { syntax: "<number>"; inherits: false; initial-value: 1; }
+img.seal {
+  --ring: 1;
+  -webkit-mask-image: radial-gradient(35% 35% at 50% 50%, #000 calc(100% - 1px), rgb(0 0 0 / var(--ring)) 100%);
+  mask-image: radial-gradient(35% 35% at 50% 50%, #000 calc(100% - 1px), rgb(0 0 0 / var(--ring)) 100%);
+  transition: --ring 0.35s ease;
+}
+img.seal.is-ringing { --ring: 0; }
 /* the turn: the new theme spreads in a circle over the old (theme.js
    animates its clip); nothing else of the page cross-fades */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

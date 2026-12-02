@@ -17,12 +17,24 @@
   var ring = document.createElement("div");
   ring.className = "hold-ring";
   ring.setAttribute("aria-hidden", "true");
-  ring.innerHTML =
+  // a mark: the words on a circle round it, turning slowly
+  var CIRCLE =
     '<svg viewBox="0 0 100 100">' +
       '<defs><path id="hold-path" d="M50 50m-41 0a41 41 0 1 1 82 0a41 41 0 1 1 -82 0"/></defs>' +
-      '<g class="hold-spin"><text><textPath href="#hold-path" textLength="257" lengthAdjust="spacing">HOLD IT • HOLD IT • HOLD IT • HOLD IT •</textPath></text></g>' +
+      '<g class="hold-spin"><text><textPath href="#hold-path" textLength="257" lengthAdjust="spacing">HOLD IT \u2022 HOLD IT \u2022 HOLD IT \u2022 HOLD IT \u2022</textPath></text></g>' +
       '<circle class="hold-arc" cx="50" cy="50" r="47.5" pathLength="1"/>' +
     "</svg>";
+  // Home's seal: its own lettering (ĐÌZAI STUDIO * SAIGON-VIETNAM) gives
+  // way, and HOLD IT takes its place, the same size on the same oval
+  // (dizai-studio-seal.svg, 195.432 × 231: the letters' feet on an oval
+  // 24.8 in from the edge, caps 24.6 tall); the line runs just outside
+  var OVAL =
+    '<svg viewBox="0 0 195.432 231">' +
+      '<defs><path id="hold-oval" d="M24.816 115.5a72.9 90.7 0 1 1 145.8 0a72.9 90.7 0 1 1 -145.8 0"/></defs>' +
+      '<text class="hold-seal-text"><textPath href="#hold-oval" startOffset="0" textLength="515" lengthAdjust="spacing">HOLD IT * HOLD IT * HOLD IT * </textPath></text>' +
+      '<path class="hold-arc" d="M97.716 -7a104.7 122.5 0 1 1 0 245a104.7 122.5 0 1 1 0 -245" pathLength="1"/>' +
+    "</svg>";
+  var kind = "";
   document.body.appendChild(ring);
 
   var cur = null, raf = 0, hideT = 0, holdT = 0, start = null;
@@ -32,20 +44,30 @@
     if (!cur) return;
     var r = cur.getBoundingClientRect();
     if (!r.width || getComputedStyle(cur).visibility === "hidden") { hide(true); return; }
-    var d = Math.max(r.width, r.height) * (cur.matches(".seal") ? 1.3 : 1.5); // (the seal has its own ring of words: a little closer)
-    ring.style.width = ring.style.height = d.toFixed(1) + "px";
-    ring.style.transform = "translate(" + (r.left + r.width / 2 - d / 2).toFixed(1) + "px," + (r.top + r.height / 2 - d / 2).toFixed(1) + "px)";
+    if (kind === "oval") {
+      // (exactly over the seal)
+      ring.style.width = r.width.toFixed(1) + "px"; ring.style.height = r.height.toFixed(1) + "px";
+      ring.style.transform = "translate(" + r.left.toFixed(1) + "px," + r.top.toFixed(1) + "px)";
+    } else {
+      var d = Math.max(r.width, r.height) * 1.5;
+      ring.style.width = ring.style.height = d.toFixed(1) + "px";
+      ring.style.transform = "translate(" + (r.left + r.width / 2 - d / 2).toFixed(1) + "px," + (r.top + r.height / 2 - d / 2).toFixed(1) + "px)";
+    }
     raf = requestAnimationFrame(place); // (the logo may move: Work's mark, Home's seal)
   }
   function show(el) {
     clearTimeout(hideT);
+    if (cur && cur !== el) cur.classList.remove("is-ringing");
     cur = el;
+    var k = el.matches(".seal") ? "oval" : "circle";
+    if (k !== kind) { kind = k; ring.innerHTML = k === "oval" ? OVAL : CIRCLE; ring.classList.toggle("is-oval", k === "oval"); }
+    el.classList.add("is-ringing"); // (the seal's own lettering gives way: style.css)
     if (!raf) place();
     ring.classList.add("is-on");
   }
   function hide(now) {
     clearTimeout(hideT);
-    var off = function () { ring.classList.remove("is-on", "is-holding"); cur = null; cancelAnimationFrame(raf); raf = 0; };
+    var off = function () { ring.classList.remove("is-on", "is-holding"); if (cur) cur.classList.remove("is-ringing"); cur = null; cancelAnimationFrame(raf); raf = 0; };
     if (now) off(); else hideT = setTimeout(off, 500);
   }
 
