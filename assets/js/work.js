@@ -341,7 +341,12 @@
   // (the theme's: light or dark, theme.js)
   function themeCols() {
     var cs = getComputedStyle(root);
-    function rgb(v, d) { var m = /^#?([0-9a-f]{6})$/i.exec((cs.getPropertyValue(v) || "").trim()); return m ? [0, 2, 4].map(function (i) { return parseInt(m[1].substr(i, 2), 16); }) : d; }
+    function rgb(v, d) {
+      var t = (cs.getPropertyValue(v) || "").trim(), m = /^#?([0-9a-f]{6})$/i.exec(t);
+      if (m) return [0, 2, 4].map(function (i) { return parseInt(m[1].substr(i, 2), 16); });
+      m = /^rgb\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(t); // (rgb(r g b) too)
+      return m ? [+m[1], +m[2], +m[3]] : d;
+    }
     INK = rgb("--ink", INK); PALE = rgb("--pale", PALE);
   }
   themeCols();
