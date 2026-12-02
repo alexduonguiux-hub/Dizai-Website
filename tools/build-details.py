@@ -38,7 +38,7 @@ def build(stamp):
         plain = re.sub(r"<br>", " ", p["title"])
         key = p["key"]
         shots = "\n".join(
-            f'        <figure class="dt-shot"><img class="dt-img" src="../../assets/img/detail/{key}-{k:02d}.jpg?v={stamp}" width="2048" height="1277" alt="{esc(plain)}, image {k}"{" loading=\"lazy\"" if k > 2 else ""}></figure>'
+            f'        <figure class="dt-shot"><img class="dt-img" src="../../assets/img/detail/{key}-{k:02d}.jpg?v={stamp}" width="2048" height="1277" alt="{esc(plain)}, image {k}"></figure>'
             for k in range(1, p["n"] + 1))
         thumbs = "\n".join(
             f'      <li><button type="button" aria-label="Image {k}"><img src="../../assets/img/detail/thumb/{key}-{k:02d}.jpg?v={stamp}" width="106" height="66" alt=""></button></li>'

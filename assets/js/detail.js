@@ -87,6 +87,17 @@
   /* The zoom follows sm: the scroll position, glided after a wheel's
      notches (see the ticker below), straight under a finger. */
   var sm = sc.scrollTop;
+  var unfold = 0, unfoldTo = 0, unfoldTw = null;
+  function setUnfold(to) {
+    unfoldTo = to;
+    if (unfoldTw) unfoldTw.kill();
+    var o = { v: unfold };
+    unfoldTw = gsap.to(o, { v: to, duration: to ? 1.1 : 0.45, ease: "none",
+                            onUpdate: function () { unfold = o.v; place(); }, onComplete: function () { unfoldTw = null; } });
+  }
+  // the pictures after the first: behind it, the next one highest
+  shots.forEach(function (sh, i) { if (i) sh.style.zIndex = String(50 - i); });
+  first.style.zIndex = "60";
   function place() {
     if (!easing) sm = sc.scrollTop; // a finger: no lag at all
     var t = sc.scrollTop, S = s0(), p = clamp(sm / S);
@@ -101,12 +112,30 @@
     // the whole column runs on the eased value too (held back by sm − t)
     if (col) col.style.translate = Math.abs(t - sm) > 0.5 ? "0 " + (t - sm).toFixed(2) + "px" : "";
     var W = first.offsetWidth, natLeft = box.left + ox, natTop = box.top + oy - (col ? sm : t), endTop = box.top + oy - S;
+    var e = reduce ? 1 : ease(p);
+    var w = W ? lerp(r0.width, W, e) : 0, left = lerp(r0.left, natLeft, e),
+        top = p < 1 ? lerp(r0.top, endTop, e) : box.top + oy - sm; // past the zoom: on with the eased value
     if (W && (p < 1 || Math.abs(sm - t) > 0.5)) {
-      var e = reduce ? 1 : ease(p);
-      var w = lerp(r0.width, W, e), left = lerp(r0.left, natLeft, e),
-          top = p < 1 ? lerp(r0.top, endTop, e) : box.top + oy - sm; // past the zoom: on with the eased value
       first.style.transform = "translate(" + (left - natLeft).toFixed(2) + "px," + (top - natTop).toFixed(2) + "px) scale(" + (w / W).toFixed(5) + ")";
     } else first.style.transform = "";
+    /* The rest of the pictures (all loaded) lie stacked behind the first one
+       and zoom up with it; once it has grown, they drop down out from
+       behind it into the column, one after another (unfold, played in
+       time, not by the scroll); scrolling back up they stack again. */
+    if (!reduce) {
+      if (p >= 0.999 && unfoldTo !== 1) setUnfold(1);
+      else if (p < 0.999 && unfoldTo !== 0) setUnfold(0);
+    }
+    var n = shots.length - 1, ST = 0.14, span = 1 + (n - 1) * ST;
+    for (var i = 1; i < shots.length; i++) {
+      var sh = shots[i];
+      var k = reduce ? 1 : clamp(unfold * span - (i - 1) * ST);
+      var stack = 1 - (k <= 0 ? 0 : 1 - Math.pow(1 - k, 3));   // 1: behind the first one, 0: in its place
+      if (stack < 0.0005 || !W) { sh.style.transform = ""; continue; }
+      var nat = box.top + (col ? col.offsetTop : 0) + sh.offsetTop - (col ? sm : t);
+      var sc1 = 1 + (w / W - 1) * stack;
+      sh.style.transform = "translate(" + ((left - natLeft) * stack).toFixed(2) + "px," + ((top - nat) * stack).toFixed(2) + "px) scale(" + sc1.toFixed(5) + ")";
+    }
     // the facts roll away one after another as it grows (they sit under
     // the pictures, so whatever is left is covered as the pictures run up)
     if (entered) outs.forEach(function (r, i) { r.set(clamp(p * 1.7 - i * 0.15)); });
