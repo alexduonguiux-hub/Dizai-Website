@@ -241,12 +241,19 @@
         var s0 = S0();
         growBox.style.scale = k >= 1 ? "" : (s0 + (1 - s0) * easeOut(k)).toFixed(4);
         if (phone && title) {
-          // from the first screen's places (units of 358): the title 159 lower, the photo 263 lower
+          /* The first screen fits any phone's height (Figma 195:12226): the
+             title in the middle of the screen, the small photo on its foot
+             (58 of 844 above the bottom edge), never closer than 16 to the
+             title. Measured from the settled layout (sizes in layout px). */
           var u = (flow ? flow.clientWidth : sc.clientWidth) / 358, e = easeIO(k);
-          title.style.transform = k >= 1 ? "" : "translateY(" + (159 * u * (1 - e)).toFixed(1) + "px)";
+          // (offsets within the scrolling frame, whose top is the screen's)
+          var tTop = title.offsetTop, tH = title.offsetHeight, pTop = growBox.offsetTop, pH = growBox.offsetHeight;
+          var tWant = Math.max(tTop, (vh - tH) / 2);
+          var pWant = Math.max(tWant + tH + 16 * u, vh - 58 * u - pH * s0);
+          title.style.transform = k >= 1 ? "" : "translateY(" + ((tWant - tTop) * (1 - e)).toFixed(1) + "px)";
           // (the box's own scale applies to this move too: divided out)
           var sNow = s0 + (1 - s0) * easeOut(k);
-          growBox.style.transform = k >= 1 ? "" : "translateY(" + (263 * u * (1 - e) / sNow).toFixed(1) + "px)";
+          growBox.style.transform = k >= 1 ? "" : "translateY(" + ((pWant - pTop) * (1 - e) / sNow).toFixed(1) + "px)";
         } else {
           if (title) title.style.transform = "";
           growBox.style.transform = "";
