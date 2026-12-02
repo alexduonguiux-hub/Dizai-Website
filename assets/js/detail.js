@@ -6,8 +6,6 @@
      (696 × 434), and the facts roll away, letter by letter (scrolling back
      plays it back). Then the column runs up over the title, which sinks
      back (fades) as the pictures pass.
-   - The pictures hang like sheets of paper pinned at the top, as on Work
-     and About: they flutter and swing with the speed of the scroll.
    - Thumbnails bottom right: the current picture lit; a click goes there.
    - Past the end, one more scroll goes on to the next project; at the top
      scrolling up stays on the page (Work is the menu's WORK, and opens on
@@ -74,39 +72,7 @@
   try { sessionStorage.setItem("dz-v", JSON.stringify({ p: 1, l: +document.body.dataset.project || 0 })); } catch (e) {}
   if (sc.focus) { sc.setAttribute("tabindex", "-1"); try { sc.focus({ preventScroll: true }); } catch (e) {} }
 
-  /* ---------- the pictures: sheets of paper ---------- */
-  // phones: no paper at all on a project page — plain pictures, so the
-  // zoom and the swipe have the frame to themselves (tablets and desktop
-  // keep it)
-  var PHONE_ONLY = matchMedia("(max-width: 720px)").matches;
-  var FLAT = matchMedia((window.DzRoll ? DzRoll.PHONE : "(max-width: 720px)") + ", (pointer: coarse)").matches;
-  var STRIPS = 18;
-  var sheets = shots.map(function (fig, i) {
-    var img = fig.querySelector("img"), sh = { fig: fig, img: img, bands: [], ph: i * 1.7, swing: 0, vswing: 0 };
-    if (FLAT) { fig.classList.add("is-flat"); return sh; }
-    var src = img.getAttribute("src"), parent = document.createElement("span");
-    parent.className = "sheet"; parent.style.setProperty("--n", STRIPS); parent.setAttribute("aria-hidden", "true");
-    var sheet = parent;
-    for (var k = 0; k < STRIPS; k++) {
-      var band = document.createElement("span");
-      band.className = "sheet-band";
-      band.style.backgroundImage = "url(\"" + src + "\")";
-      band.style.backgroundPosition = "0px calc(var(--bh) * " + (-k) + ")";
-      parent.appendChild(band); sh.bands.push(band); parent = band;
-    }
-    fig.appendChild(sheet); fig.classList.add("has-sheet");
-    sh.sheet = sheet;
-    return sh;
-  });
-  function sizeSheets() {
-    sheets.forEach(function (sh) {
-      if (!sh.sheet) return;
-      var w = sh.fig.offsetWidth, h = sh.fig.offsetHeight;
-      sh.sheet.style.setProperty("--bh", (h / STRIPS).toFixed(3) + "px");
-      sh.sheet.style.setProperty("--bgw", w.toFixed(2) + "px");
-      sh.sheet.style.setProperty("--bgh", h.toFixed(2) + "px");
-    });
-  }
+  /* the pictures are plain pictures (no paper flutter on a project page) */
 
   /* ---------- scroll: grow the first picture, roll the facts away ---------- */
   var outs = facts.map(function (el) { return Roll.text(el, "out"); });
@@ -183,52 +149,12 @@
     }
     place();
   });
-  window.addEventListener("resize", function () { titleFoot(); sizeSheets(); place(); });
+  window.addEventListener("resize", function () { titleFoot(); place(); });
 
   thumbs.forEach(function (b, i) {
     b.addEventListener("click", function () {
       var y = s0() + shots[i].offsetTop - first.offsetTop;
       sc.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
-    });
-  });
-
-  /* ---------- the flutter ---------- */
-  var wind = 0, lastY = sc.scrollTop, stillSheets = false;
-  if (!PHONE_ONLY) gsap.ticker.add(function (time, deltaTime) {
-    var dt = Math.min(3, deltaTime / 16.67), y = sc.scrollTop, vy = y - lastY; lastY = y;
-    // a finger swiping (or the page gliding on after it): the sheets hold
-    // still, so the phone's scrolling has nothing else to redraw
-    if (PHONE_ONLY && Roll.swiping && Roll.swiping()) { wind = 0; return; }
-    // phones (not tablets: there the paper keeps going): no flutter at all while the first picture is
-    // still growing (the start of the page), only once it is in place and
-    // the column of pictures shows — the zoom then has the frame to itself
-    if (PHONE_ONLY && y < s0() - 2) {
-      if (!stillSheets) {
-        stillSheets = true; wind = 0;
-        sheets.forEach(function (sh) { sh.swing = sh.vswing = 0; if (sh.img) sh.img.style.transform = ""; (sh.bands || []).forEach(function (b) { b.style.transform = ""; }); });
-      }
-      return;
-    }
-    stillSheets = false;
-    wind += (Math.max(-90, Math.min(90, vy)) - wind) * 0.3; wind *= 0.94;
-    var gust = Math.max(-1, Math.min(1, wind / 40)), vh = innerHeight, per = 12 / STRIPS;
-    sheets.forEach(function (sh) {
-      sh.vswing += (gust * 10 - sh.swing) * 0.08 * dt; sh.vswing *= Math.pow(0.86, dt); sh.swing += sh.vswing * dt;
-      var r = sh.fig.getBoundingClientRect();
-      if (r.bottom < -50 || r.top > vh + 50) return; // only the ones in view
-      if (FLAT) {
-        var tilt = (reduce ? 0 : Math.sin(time * 1.3 + sh.ph) * 0.6) + sh.swing * 0.12;
-        sh.img.style.transform = "rotate(" + tilt.toFixed(3) + "deg)";
-        return;
-      }
-      for (var k = 0; k < STRIPS; k++) {
-        var f = k / (STRIPS - 1);
-        var wave = reduce ? 0 : (Math.sin(time * 2.1 + sh.ph - k * 0.55 * per) * (0.6 + 2.2 * f)
-                               + Math.sin(time * 3.4 + sh.ph * 1.7 - k * 0.9 * per) * 0.5 * f) * per;
-        var ang = (k === 0 ? sh.swing * 0.6 : 0) + wave + sh.swing * 0.55 * f * per;
-        var side = reduce ? 0 : (Math.sin(time * 1.5 + sh.ph - k * 0.45 * per) * 0.5 * (0.3 + f) + sh.swing * 0.03) * per;
-        sh.bands[k].style.transform = "rotateX(" + (-ang).toFixed(2) + "deg) rotateZ(" + side.toFixed(2) + "deg)";
-      }
     });
   });
 
@@ -240,7 +166,6 @@
   }
   function enter() {
     titleFoot();
-    sizeSheets();
     place();
     var ins = [title].concat(info, facts).map(function (el) { var r = Roll.text(el, "in"); r.set(0); return r; });
     var pic = Roll.box(first, "in"); pic.set(0);
