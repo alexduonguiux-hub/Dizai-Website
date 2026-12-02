@@ -671,14 +671,15 @@
     var g = gutterPx(), vh = innerHeight;
     if (G !== DESK) {
       // phones (Figma 194:12023): bottom right, 23 over the foot (two lines of the small type)
-      var um = Math.min((innerWidth - 2 * g) / 358, vh / 844), wm = 170.6 * um, hm = wm * 430 / 573;
+      // each picture 50% of the screen's width (30% on an upright tablet)
+      var um = (innerWidth - 2 * g) / 358, wm = innerWidth * (innerWidth > 720 ? 0.3 : 0.5), hm = wm * 430 / 573, k = wm / 170.6;
       var probe = document.createElement("div");
       probe.style.cssText = "position:absolute;visibility:hidden;font-size:var(--text-sm)";
       document.body.appendChild(probe);
       var fsz = parseFloat(getComputedStyle(probe).fontSize) || 18;
       probe.remove();
       var topm = vh - g - fsz * 1.72 - 23 * um - hm;
-      return [0, 16.7, 33.4].map(function (x) { return { left: innerWidth - g - 204 * um + x * um, top: topm, width: wm, height: hm }; });
+      return [0, 16.7, 33.4].map(function (x) { return { left: innerWidth - g - 204 * k + x * k, top: topm, width: wm, height: hm }; });
     }
     var u = (innerWidth - 2 * g) / 1432;
     var top = g + (vh - 2 * g) / 2 - 129 * u + 7 * u + 130.5 * u, w = 170.6 * u, h = w * 430 / 573;

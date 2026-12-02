@@ -887,12 +887,14 @@ body::after {
   .page-contact .cp-info { display: none; }
   .cp-center { top: calc(var(--u) * 188); bottom: 0; transform: none; margin-top: 0; padding-left: 0; gap: calc(var(--u) * 8); justify-content: flex-start; }
   .cp-kicker { position: static; }
-  /* (sized by the narrower of width and height, so it never runs into the
-     email on a short or wide screen: an upright tablet) */
-  .cp-stack { --us: min(var(--u), calc(100svh / 844)); top: auto; left: auto; right: 0; bottom: calc(var(--text-sm) * 1.72 + var(--us) * 23); width: calc(var(--us) * 204); height: calc(var(--us) * 128); }
-  .cp-stack span { width: calc(var(--us) * 170.6); }
-  .cp-stack span:nth-child(1) { left: calc(var(--us) * 33.4); }
-  .cp-stack span:nth-child(2) { left: calc(var(--us) * 16.7); }
+  /* each picture half the screen's width on a phone, 30% on a tablet
+     held upright; the stack's offsets in proportion (Figma: 170.6 wide,
+     16.7 apart, 204 in all) */
+  .cp-stack { --cw: 50vw; top: auto; left: auto; right: 0; bottom: calc(var(--text-sm) * 1.72 + var(--u) * 23); width: calc(var(--cw) * 204 / 170.6); height: calc(var(--cw) * 430 / 573); }
+  .cp-stack span { width: var(--cw); }
+  @media (min-width: 721px) { .cp-stack { --cw: 30vw; } }
+  .cp-stack span:nth-child(1) { left: calc(var(--cw) * 33.4 / 170.6); }
+  .cp-stack span:nth-child(2) { left: calc(var(--cw) * 16.7 / 170.6); }
   .cp-email a { gap: 0.1em; }
   .cp-email .cp-p { display: block; }
   .cp-email .cp-p + .cp-p { margin-top: 0.1em; }
