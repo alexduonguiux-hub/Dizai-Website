@@ -469,7 +469,13 @@
              { x: -320, y: 940, r: -16, rx: 42 }, { x: 720, y: -760, r: 32, rx: -26 },
              { x: -1040, y: 220, r: 19, rx: 30 }, { x: 420, y: 1020, r: -25, rx: -36 },
              { x: 1060, y: -240, r: -21, rx: 26 }];
-  var flyIn = 1;
+  var flyIn = 1, flyTween = null, FLY_S = 1.6; // (one pace for the way in, whichever page it comes from)
+  function startFly(delay) {
+    if (flyTween) flyTween.kill();
+    flyIn = 0;
+    var o = { v: 0 };
+    flyTween = gsap.to(o, { v: 1, duration: FLY_S, ease: "none", delay: delay || 0, onUpdate: function () { flyIn = o.v; } });
+  }
   /* The way in of one sheet, blown by the wind: it sets off small, far out
      on its own side (FLY), comes in on a curve, fluttering (turning and
      tipping as it goes), and grows to full size as it lands (k: 0 … 1). */
@@ -664,8 +670,13 @@
     if (busy) busy.kill();
     var dist = Math.abs(to - tl.time()) / PHASE_T;
     if (reduce || dist < 0.001) { busy = null; tl.time(to); return; }
-    busy = gsap.to(tl, { time: to, duration: 0.5 + 1.1 * dist, ease: "power1.inOut",
+    var dur = 0.5 + 1.1 * dist;
+    busy = gsap.to(tl, { time: to, duration: dur, ease: "power1.inOut",
                          onComplete: function () { busy = null; } });
+    // the pictures blow in at the same pace from Home as from any other
+    // page (FLY_S), not squeezed into the move's own timing
+    if (p === 1 && !reduce && tl.time() < ENTER_AT) startFly(dur * (ENTER_AT - tl.time()) / PHASE_T);
+    else if (p === 0) { if (flyTween) flyTween.kill(); flyIn = 1; }
   }
   /* Work → Contact (desktop and phones): the pictures on screen are gathered up into
      the little stack Contact has in its corner (Figma 194:11996): the
@@ -1094,9 +1105,7 @@
                        onComplete: function () { c.style.visibility = ""; d.remove(); } });
         });
       } else if (!reduce) {
-        flyIn = 0;
-        gsap.to({ v: 0 }, { v: 1, duration: 1.6, ease: "none", delay: 0.15 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0),
-                            onUpdate: function () { flyIn = this.targets()[0].v; } });
+        startFly(0.15 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0));
       }
       (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
         inWork.forEach(function (r, i) {
