@@ -1115,7 +1115,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   /* phone (units of 358): the title on four lines (70, 7 apart), the
      photo 171 × 228, everything 24 apart; the email on three lines (70) */
   .ab { --u: calc(100cqi / 358); }
-  .ab-flow { padding-top: calc(var(--u) * 138); } /* the settled place; the first screen (Figma 195:12226: title from 313, the photo small on the foot) is offsets set by about.js */
+  .ab-flow { padding-top: calc(44px + var(--u) * 104); } /* the title 40 under the mark (top 44 + 64 tall), Figma 210:12863; it stays there, the photo comes up from the foot (about.js) */
   .ab-mark { top: 44px; }
   .page-about .cp-info { display: none; }
   .ab-title { font-size: calc(var(--u) * 70); gap: calc(var(--u) * 7); }
