@@ -33,6 +33,10 @@
 }
 
 :root {
+  /* the blend twins (cursor, inverting menus / marks): white in
+     "difference" + this tint in "plus-lighter" = paper ⇄ ink */
+  --twin-w: #fff;
+  --twin-t: rgb(13 12 11);
   --paper: #f0efee;
   /* Figma (37:… frames): black type on the paper */
   --ink: #1c1c1c;
@@ -48,7 +52,11 @@
    up to paper + ink either way, so they work in both. */
 html.is-dark {
   --paper: #1c1c1c;
-  --ink: #f0efee;
+  --ink: #e8e2d4;   /* a warm grey-ivory, not a white */
+  /* the blend twins, re-weighed for this paper and ink: over the paper
+     (W − P) + T = ink, over the ink (W − I) + T = paper (232 226 212) */
+  --twin-w: rgb(255 254 240);
+  --twin-t: rgb(5 0 0);
   --pale: #4e4e4e;
   color-scheme: dark;
 }
@@ -59,6 +67,9 @@ html.is-dark :is(.cp-mark, .work-mark):not(.is-invert):not(.is-tint):not(.work-m
 /* the current page in the menu's inverting twin: grey over the dark paper
    too (|174 − 28| = 146, the grey) */
 html.is-dark .site-nav.is-invert .nav-list a[aria-current="page"] { color: rgb(174 175 176); }
+/* the marks' twins (white / tint pictures): their dark-theme weights */
+html.is-dark img:is(.is-invert, .work-mark--invert) { content: url("../img/dizai-mark-white-dark.svg"); }
+html.is-dark img:is(.is-tint, .work-mark--tint) { content: url("../img/dizai-mark-tint-dark.svg"); }
 .sprout { fill: var(--ink); }
 
 /* HOLD IT: the ring of words round the logo, and the line that runs round
@@ -584,8 +595,8 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   }
   .has-cursor.cursor-on-link { --cursor-size: 48px; }
   .has-cursor.cursor-away .cursor { opacity: 0; }
-  .cursor-invert { background: #fff; mix-blend-mode: difference; }
-  .cursor-tint   { background: rgb(13 12 11); mix-blend-mode: plus-lighter; }
+  .cursor-invert { background: var(--twin-w); mix-blend-mode: difference; }
+  .cursor-tint   { background: var(--twin-t); mix-blend-mode: plus-lighter; }
 }
 @media (prefers-reduced-motion: reduce) {
   .has-cursor .cursor { transition: opacity 0.2s; }
@@ -1062,8 +1073,8 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   padding: var(--gutter);
 }
 .ab-scroll::-webkit-scrollbar { display: none; }
-.page-about .is-invert, .page-detail .is-invert { color: #fff; mix-blend-mode: difference; }
-.page-about .is-tint, .page-detail .is-tint { color: rgb(13 12 11); mix-blend-mode: plus-lighter; pointer-events: none; }
+.page-about .is-invert, .page-detail .is-invert { color: var(--twin-w); mix-blend-mode: difference; }
+.page-about .is-tint, .page-detail .is-tint { color: var(--twin-t); mix-blend-mode: plus-lighter; pointer-events: none; }
 .ab-flow {
   display: flex;
   flex-direction: column;
