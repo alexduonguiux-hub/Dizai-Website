@@ -76,6 +76,8 @@ def build(stamp):
   <script>(function () {{ var b = "?v={stamp}".slice(3), h0 = location.href;
     /* the ?v= stamp only gets past the cache: the address bar shows the clean link */
     try {{ var cu = new URL(h0); if (cu.searchParams.has("v")) {{ cu.searchParams.delete("v"); history.replaceState(history.state, "", cu.pathname + cu.search + cu.hash); }} }} catch (e) {{}}
+    /* pages always fresh from the site (sw.js) */
+    try {{ if ("serviceWorker" in navigator) navigator.serviceWorker.register("../../sw.js").catch(function () {{}}); }} catch (e) {{}}
     if (!window.fetch) return;
     fetch("../../version.json?t=" + Date.now(), {{ cache: "no-store" }}).then(function (r) {{ return r.json(); }}).then(function (j) {{
       var u = new URL(h0); if (j && j.v && j.v !== b && u.searchParams.get("v") !== j.v) {{ u.searchParams.set("v", j.v); try {{ if (window.dzFlipTaken) sessionStorage.setItem("dz-flip", "1"); }} catch (e) {{}} location.replace(u.href); }}
