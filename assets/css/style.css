@@ -33,7 +33,11 @@
 }
 
 :root {
-  --paper: #f0efee;
+  /* the blend twins (cursor, inverting menus / marks): white in
+     "difference" + this tint in "plus-lighter" = paper ⇄ ink */
+  --twin-w: #fff;
+  --twin-t: rgb(8 6 4);   /* = paper + ink − 255 */
+  --paper: #ebe9e7;
   /* Figma (37:… frames): black type on the paper */
   --ink: #1c1c1c;
   --grey: #929292;  /* EST 2024 and {SCROLL DOWN} on Home */
@@ -48,8 +52,16 @@
    up to paper + ink either way, so they work in both. */
 html.is-dark {
   --paper: #1c1c1c;
-  --ink: #f0efee;
-  --pale: #4e4e4e;
+  --ink: #e5e1d9;   /* a warm grey-ivory, not a white (only a little warm) */
+  /* the blend twins, re-weighed for this paper and ink: over the paper
+     (W − P) + T = ink, over the ink (W − I) + T = paper (229 225 217) */
+  --twin-w: rgb(255 253 245);
+  --twin-t: rgb(2 0 0);
+  /* the faint type (EST 2024, {SCROLL DOWN}, the page you are on, the
+     other projects' names): the ink faded towards the paper as far as in
+     the light theme (grey 44% of the way, pale 17%), so the same tone */
+  --grey: rgb(117 115 112);
+  --pale: rgb(61 61 59);
   color-scheme: dark;
 }
 /* the plain logos, drawn in the ink: their light versions (the twins
@@ -57,8 +69,11 @@ html.is-dark {
 html.is-dark :is(img.seal, .hold-old) { content: url("../img/dizai-studio-seal-light.svg"); }
 html.is-dark :is(.cp-mark, .work-mark):not(.is-invert):not(.is-tint):not(.work-mark--invert):not(.work-mark--tint) { content: url("../img/dizai-mark-light.svg"); }
 /* the current page in the menu's inverting twin: grey over the dark paper
-   too (|174 − 28| = 146, the grey) */
-html.is-dark .site-nav.is-invert .nav-list a[aria-current="page"] { color: rgb(174 175 176); }
+   too (|145 − 28| = 117, the dark grey) */
+html.is-dark .site-nav.is-invert .nav-list a[aria-current="page"] { color: rgb(145 143 140); }
+/* the marks' twins (white / tint pictures): their dark-theme weights */
+html.is-dark img:is(.is-invert, .work-mark--invert) { content: url("../img/dizai-mark-white-dark.svg"); }
+html.is-dark img:is(.is-tint, .work-mark--tint) { content: url("../img/dizai-mark-tint-dark.svg"); }
 .sprout { fill: var(--ink); }
 
 /* HOLD IT: the ring of words round the logo, and the line that runs round
@@ -294,7 +309,7 @@ html[data-nav-from="3"] .site-nav .nav-list li:nth-child(4) a::before { width: 0
 html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth-child(4) a:not([aria-current]) { color: var(--grey); }
 /* the inverting twins (About, project pages): white in "difference" makes
    ink, so 94 93 92 makes the grey over the paper; the tint twin adds none */
-.site-nav.is-invert .nav-list a[aria-current="page"] { color: rgb(94 93 92); }
+.site-nav.is-invert .nav-list a[aria-current="page"] { color: rgb(89 87 85); } /* (|c − paper| = the grey) */
 .site-nav.is-tint .nav-list a[aria-current="page"] { color: rgb(0 0 0); }
 /* the arrow (Figma 37:29794): AnNam Golden has no arrow glyph yet, so it is
    drawn, to the Figma one's measure: 0.68em long, a 0.28em head, a 0.07em
@@ -584,8 +599,8 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   }
   .has-cursor.cursor-on-link { --cursor-size: 48px; }
   .has-cursor.cursor-away .cursor { opacity: 0; }
-  .cursor-invert { background: #fff; mix-blend-mode: difference; }
-  .cursor-tint   { background: rgb(13 12 11); mix-blend-mode: plus-lighter; }
+  .cursor-invert { background: var(--twin-w); mix-blend-mode: difference; }
+  .cursor-tint   { background: var(--twin-t); mix-blend-mode: plus-lighter; }
 }
 @media (prefers-reduced-motion: reduce) {
   .has-cursor .cursor { transition: opacity 0.2s; }
@@ -1062,8 +1077,8 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   padding: var(--gutter);
 }
 .ab-scroll::-webkit-scrollbar { display: none; }
-.page-about .is-invert, .page-detail .is-invert { color: #fff; mix-blend-mode: difference; }
-.page-about .is-tint, .page-detail .is-tint { color: rgb(13 12 11); mix-blend-mode: plus-lighter; pointer-events: none; }
+.page-about .is-invert, .page-detail .is-invert { color: var(--twin-w); mix-blend-mode: difference; }
+.page-about .is-tint, .page-detail .is-tint { color: var(--twin-t); mix-blend-mode: plus-lighter; pointer-events: none; }
 .ab-flow {
   display: flex;
   flex-direction: column;
