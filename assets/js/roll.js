@@ -230,7 +230,12 @@
     // what the element had of its own (a page may set its opacity, like
     // Work's pictures): put back at rest, not wiped
     function keep() {
-      if (!kept) kept = { visibility: el.style.visibility, translate: el.style.translate, scale: el.style.scale, filter: el.style.filter, opacity: el.style.opacity, clipPath: el.style.clipPath };
+      if (!kept) {
+        kept = { visibility: el.style.visibility, translate: el.style.translate, filter: el.style.filter, opacity: el.style.opacity, clipPath: el.style.clipPath };
+        // (the scale only when this sets it: a page may be scaling the
+        // element itself meanwhile — About's photo — and must keep it)
+        if (opts && opts.depth) kept.scale = el.style.scale;
+      }
     }
     return {
       set: function (v) {
