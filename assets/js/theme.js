@@ -22,11 +22,12 @@
   // (dizai-studio-seal.svg, 195.432 × 231: the letters' feet on an oval
   // 24.8 in from the edge, caps 24.6 tall); the line runs just outside
   var OVAL =
+    '<img class="hold-old" alt="">' +
     '<svg viewBox="0 0 195.432 231">' +
       '<defs><path id="hold-oval" d="M24.816 115.5a72.9 90.7 0 1 1 145.8 0a72.9 90.7 0 1 1 -145.8 0"/></defs>' +
       '<g class="hold-grow"><text class="hold-seal-text"><textPath href="#hold-oval" startOffset="0" textLength="515" lengthAdjust="spacing">HOLD IT * HOLD IT * HOLD IT * </textPath></text></g>' +
     "</svg>";
-  var kind = "";
+  var kind = "", old = null;
   document.body.appendChild(ring);
   // the line that runs round while it is held: its own ring a little
   // further out than the words, thicker, fading in from where it started
@@ -79,15 +80,31 @@
     // (every logo the same: HOLD IT on the seal's oval, as large as its
     // own lettering — round Home's seal in its place, round a mark where
     // the seal's would be)
-    if (!kind) { kind = "oval"; ring.innerHTML = OVAL; ring.classList.add("is-oval"); }
-    el.classList.add("is-ringing"); // (the seal's own lettering gives way: style.css)
+    if (!kind) { kind = "oval"; ring.innerHTML = OVAL; ring.classList.add("is-oval"); old = ring.querySelector(".hold-old"); }
+    /* Home's seal: its own lettering first sinks away behind the mark (a
+       copy of the seal in the ring, its middle cut away, shrinking into
+       it and blurring out; the real lettering hidden at once under it),
+       and only then does HOLD IT come out (style.css: .hold-old, then
+       .hold-grow after it) */
+    var isSeal = el.matches(".seal");
+    ring.classList.toggle("has-old", isSeal);
+    if (isSeal && old.getAttribute("src") !== (el.currentSrc || el.src)) old.setAttribute("src", el.currentSrc || el.src);
+    el.classList.add("is-ringing");
     if (!raf) place();
+    ring.classList.add("is-shown");
+    void ring.offsetWidth; // (shown as it was, then the change runs)
     ring.classList.add("is-on"); load.classList.add("is-on");
   }
   function hide(now) {
     clearTimeout(hideT);
-    var off = function () { ring.classList.remove("is-on", "is-holding"); load.classList.remove("is-on", "is-holding"); if (cur) cur.classList.remove("is-ringing"); cur = null; cancelAnimationFrame(raf); raf = 0; };
-    if (now) off(); else hideT = setTimeout(off, 500);
+    // (back the other way: HOLD IT goes in behind the mark, then the
+    // seal's own lettering comes back out; only then is the ring put away)
+    var gone = function () { ring.classList.remove("is-shown"); if (cur) cur.classList.remove("is-ringing"); cur = null; cancelAnimationFrame(raf); raf = 0; };
+    var off = function () {
+      ring.classList.remove("is-on", "is-holding"); load.classList.remove("is-on", "is-holding");
+      if (now) gone(); else hideT = setTimeout(gone, 900);
+    };
+    if (now) off(); else hideT = setTimeout(off, 250);
   }
 
   function release() {

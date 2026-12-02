@@ -54,7 +54,7 @@ html.is-dark {
 }
 /* the plain logos, drawn in the ink: their light versions (the twins
    that invert over pictures are white and tint, the same in both) */
-html.is-dark img.seal { content: url("../img/dizai-studio-seal-light.svg"); }
+html.is-dark :is(img.seal, .hold-old) { content: url("../img/dizai-studio-seal-light.svg"); }
 html.is-dark :is(.cp-mark, .work-mark):not(.is-invert):not(.is-tint):not(.work-mark--invert):not(.work-mark--tint) { content: url("../img/dizai-mark-light.svg"); }
 /* the current page in the menu's inverting twin: grey over the dark paper
    too (|174 − 28| = 146, the grey) */
@@ -71,13 +71,23 @@ html.is-dark .site-nav.is-invert .nav-list a[aria-current="page"] { color: rgb(1
   z-index: 998;
   pointer-events: none;
   color: var(--ink);
-  opacity: 0;
-  transition: opacity 0.3s ease;
+  visibility: hidden;
 }
-.hold-ring.is-on { opacity: 1; }
-/* (out from behind the logo: from its middle, under the hole, to the ring) */
-.hold-grow { transform-box: view-box; transform-origin: 50% 50%; transform: scale(0.5); transition: transform 0.8s cubic-bezier(0.25, 0.1, 0.15, 1); }
-.hold-ring.is-on .hold-grow { transform: scale(1); }
+.hold-ring.is-shown { visibility: visible; }
+.hold-ring svg { position: relative; }
+/* 1. the seal's own lettering (a copy, over the real one hidden at once)
+      sinks in behind the mark: smaller, blurred, gone (0.45s) */
+.hold-old { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
+.hold-ring.has-old .hold-old { display: block; }
+/* (coming back out, after HOLD IT has gone in: easing out to its place) */
+.hold-old { transform-origin: 50% 50%; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s, opacity 0.35s ease-out 0.4s, filter 0.45s ease-out 0.4s; }
+/* (going in: easing in, gone into the hole) */
+.hold-ring.is-on .hold-old { transform: scale(0.55); opacity: 0; filter: blur(6px); transition: transform 0.45s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.45s ease-in, filter 0.45s ease-in; }
+/* 2. then HOLD IT comes out from behind it (from its middle, under the
+      hole), to the seal's lettering's place; going back, the other way
+      round: HOLD IT in first, then the lettering out */
+.hold-grow { transform-box: view-box; transform-origin: 50% 50%; transform: scale(0.5); opacity: 0; transition: transform 0.45s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.45s ease-in; }
+.hold-ring.is-on .hold-grow { transform: scale(1); opacity: 1; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s, opacity 0.4s ease 0.4s; }
 .hold-ring svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .hold-ring text {
   font-family: "Dinh Tuong", sans-serif;
@@ -117,9 +127,8 @@ img.seal {
   --ring: 1;
   -webkit-mask-image: radial-gradient(35% 35% at 50% 50%, #000 calc(100% - 1px), rgb(0 0 0 / var(--ring)) 100%);
   mask-image: radial-gradient(35% 35% at 50% 50%, #000 calc(100% - 1px), rgb(0 0 0 / var(--ring)) 100%);
-  transition: --ring 0.35s ease;
 }
-img.seal.is-ringing { --ring: 0; }
+img.seal.is-ringing { --ring: 0; } /* (at once: the copy in the ring takes over, theme.js) */
 /* the turn: the new theme spreads in a circle over the old (theme.js
    animates its clip); nothing else of the page cross-fades */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
