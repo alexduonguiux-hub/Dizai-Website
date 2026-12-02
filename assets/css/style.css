@@ -121,7 +121,7 @@ html.is-dark .site-nav.is-invert .nav-list a[aria-current="page"] { color: rgb(1
 /* Home's seal: HOLD IT in place of its own lettering, as large, on the
    same oval; the lettering fades out under it (masked to the mark inside,
    the oval band let through by --ring) */
-.hold-ring .hold-seal-text { font-family: "Dinh Tuong", sans-serif; font-weight: 600; font-size: 35px; fill: currentColor; }
+.hold-ring .hold-seal-text { font-family: "Dinh Tuong", sans-serif; font-weight: 600; font-size: 35px; letter-spacing: 0.08em; fill: currentColor; }
 @property --ring { syntax: "<number>"; inherits: false; initial-value: 1; }
 img.seal {
   --ring: 1;
