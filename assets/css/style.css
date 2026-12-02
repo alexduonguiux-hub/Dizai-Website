@@ -8,14 +8,14 @@
    italic font (dizai-serif v0.935, AnNam Golden: AnNamGolden[slnt,wght]) */
 @font-face {
   font-family: "AnNam Golden";
-  src: url("../fonts/AnNamGolden-VF.woff2?v=0.935m") format("woff2");
+  src: url("../fonts/AnNamGolden-VF.woff2?v=0.935n") format("woff2");
   font-weight: 400 700;
   font-style: normal;
   font-display: block; /* no fallback-font flash on the loader count */
 }
 @font-face {
   font-family: "AnNam Golden";
-  src: url("../fonts/AnNamGolden-Italic-VF.woff2?v=0.935m") format("woff2");
+  src: url("../fonts/AnNamGolden-Italic-VF.woff2?v=0.935n") format("woff2");
   font-weight: 400 700;
   font-style: italic;
   font-display: block; /* no fallback-font flash on the loader count */
@@ -876,19 +876,23 @@ body::after {
      the contact block, the seal (232 × 269) in the middle of the screen,
      100% (160) at the bottom right */
 
-  /* Contact on a phone (Figma "Improved" 194:12023, 390 × 844): the mark
-     under the menu, no small contact block; in the middle, 12 apart: SEND
-     US YOUR PROBLEMS, HELLO@ / DIZAI. / STUDIO on three lines (Regular 70,
-     line height 0.8: 0.1em between), centred; the foot as on About */
-  .cp { --fs: calc(100cqi * 70 / 358); }
+  /* Contact on a phone (Figma "Improved" 194:12023, 390 × 844; units of
+     358): the mark under the menu, no small contact block; SHARE US / YOUR
+     PROBLEMS from 188 under the margin, HELLO@ / DIZAI. / STUDIO 8 under it
+     (Regular 70, line height 0.8: 0.1em between), both from the left; the
+     stack of projects bottom right, 23 over the foot, whatever the
+     screen's height; the foot as on About */
+  .cp { --u: calc(100cqi / 358); --fs: calc(100cqi * 70 / 358); }
   .cp-mark { top: 44px; left: calc(50% - 100cqi * 24.7 / 358); height: calc(100cqi * 64 / 358); }
   .page-contact .cp-info { display: none; }
-  .cp-center { gap: max(12px, calc(100cqi * 8 / 358)); margin-top: 0; padding-left: 0; align-items: center; text-align: center; } /* 12 on a phone, growing with the big type (an upright tablet) */
+  .cp-center { top: calc(var(--u) * 188); bottom: 0; transform: none; margin-top: 0; padding-left: 0; gap: calc(var(--u) * 8); justify-content: flex-start; }
   .cp-kicker { position: static; }
-  .cp-stack { display: none; }
-  .cp-br { display: none; } /* one line on a phone */
-  .cp-email a { align-items: center; }
-  .cp-email .cp-l { text-align: center; }
+  /* (sized by the narrower of width and height, so it never runs into the
+     email on a short or wide screen: an upright tablet) */
+  .cp-stack { --us: min(var(--u), calc(100svh / 844)); top: auto; left: auto; right: 0; bottom: calc(var(--text-sm) * 1.72 + var(--us) * 23); width: calc(var(--us) * 204); height: calc(var(--us) * 128); }
+  .cp-stack span { width: calc(var(--us) * 170.6); }
+  .cp-stack span:nth-child(1) { left: calc(var(--us) * 33.4); }
+  .cp-stack span:nth-child(2) { left: calc(var(--us) * 16.7); }
   .cp-email a { gap: 0.1em; }
   .cp-email .cp-p { display: block; }
   .cp-email .cp-p + .cp-p { margin-top: 0.1em; }

@@ -577,7 +577,8 @@
         c.style.opacity = String(op * (1 - gatherK));  // (gathering: the others fade)
         c.style.zIndex = String(100 + Math.round(d * 10)); // the next one always on top
         c.style.filter = dim > 0.005 ? "brightness(" + (1 - dim).toFixed(3) + ")" : "";
-        c.dataset.rest = (pos * unit).toFixed(2);
+        c.dataset.rx = (G.axis === "y" ? 0 : pos * unit).toFixed(2);
+        c.dataset.ry = (G.axis === "y" ? pos * unit : cardTop * unit).toFixed(2);
         var gj = gatherK > 0 && picks ? picks.indexOf(c) : -1;
         if (gj >= 0) gatherCard(c, gj);
         else if (G.axis === "y") gsap.set(c, { x: 0, y: pos * unit, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "50% 0%" });
@@ -653,7 +654,7 @@
     busy = gsap.to(tl, { time: to, duration: 0.5 + 1.1 * dist, ease: "power1.inOut",
                          onComplete: function () { busy = null; } });
   }
-  /* Work → Contact (desktop): the pictures on screen are gathered up into
+  /* Work → Contact (desktop and phones): the pictures on screen are gathered up into
      the little stack Contact has in its corner (Figma 194:11996): the
      current one in front, the next two behind; Contact opens with the stack
      already there. Contact → Work plays it back (spreadFrom, below). */
@@ -667,7 +668,19 @@
   }
   // where Contact's stack sits on this screen (as Contact lays it out)
   function stackRects() {
-    var g = gutterPx(), vh = innerHeight, u = (innerWidth - 2 * g) / 1432;
+    var g = gutterPx(), vh = innerHeight;
+    if (G !== DESK) {
+      // phones (Figma 194:12023): bottom right, 23 over the foot (two lines of the small type)
+      var um = Math.min((innerWidth - 2 * g) / 358, vh / 844), wm = 170.6 * um, hm = wm * 430 / 573;
+      var probe = document.createElement("div");
+      probe.style.cssText = "position:absolute;visibility:hidden;font-size:var(--text-sm)";
+      document.body.appendChild(probe);
+      var fsz = parseFloat(getComputedStyle(probe).fontSize) || 18;
+      probe.remove();
+      var topm = vh - g - fsz * 1.72 - 23 * um - hm;
+      return [0, 16.7, 33.4].map(function (x) { return { left: innerWidth - g - 204 * um + x * um, top: topm, width: wm, height: hm }; });
+    }
+    var u = (innerWidth - 2 * g) / 1432;
     var top = g + (vh - 2 * g) / 2 - 129 * u + 7 * u + 130.5 * u, w = 170.6 * u, h = w * 430 / 573;
     return [0, 16.7, 33.4].map(function (x) { return { left: g + u * (1 + x), top: top, width: w, height: h }; });
   }
@@ -706,7 +719,7 @@
     // made the middle of the gathering snap)
     var e = 0.5 - Math.cos(Math.PI * gatherK) / 2, w0 = a.offsetWidth || 1;
     var lx = wr.left + c.offsetLeft, ly = wr.top + c.offsetTop;   // its place without a transform
-    var p0 = { x: 0, y: (parseFloat(c.dataset.rest) || 0) };
+    var p0 = { x: parseFloat(c.dataset.rx) || 0, y: parseFloat(c.dataset.ry) || 0 };
     gsap.set(c, { x: p0.x + (t.left - lx - p0.x) * e, y: p0.y + (t.top - ly - p0.y) * e,
                   scale: 1 + (t.width / w0 - 1) * e, rotation: 0, rotationX: 0, transformOrigin: "0% 0%" });
     c.style.opacity = "1";
@@ -717,7 +730,7 @@
   function goPage(href) {
     if (gone) return;
     gone = true;
-    var toStack = href.split("?")[0] === CONTACT && phase === 1 && G === DESK && !reduce;
+    var toStack = href.split("?")[0] === CONTACT && phase === 1 && !reduce;
     function go() {
       var keep = toStack && picks ? picks : [];
       if (toStack) {
@@ -750,18 +763,18 @@
     push: function () {
       // (desktop Work: the pictures stay where they are, they are gathered
       // up into Contact's stack / roll away as the page changes)
-      return phase === 1 ? (G === DESK ? [caption] : [list, caption])
+      return phase === 1 ? [caption]
                          : [".line-design", ".line-studio", ".line-est", ".line-year"].map(q).filter(Boolean);
     },
     settle: function () { lastKey = ""; capKey = ""; }, // pictures and names placed again next frame
-    // pushing on to Contact (desktop): the pictures gather into its stack,
+    // pushing on to Contact: the pictures gather into its stack,
     // over most of the push (done at 85%), before the page changes
     onPull: function (p, dir) {
-      if (phase !== 1 || G !== DESK || reduce || gone) return;
+      if (phase !== 1 || reduce || gone) return;
       setGather(dir > 0 ? p / 0.85 : 0);
     },
     pieces: function () {
-      return phase === 1 ? { texts: [title, capList], boxes: G === DESK ? [] : cards }
+      return phase === 1 ? { texts: [title, capList], boxes: [] }
                          : { texts: homeText, boxes: [] };
     },
     ignore: function (e) {
@@ -1047,7 +1060,7 @@
       gsap.set(q(".work-list"), { autoAlpha: 1 });
       var spread = null;
       try { spread = JSON.parse(sessionStorage.getItem("dz-spread") || "null"); sessionStorage.removeItem("dz-spread"); } catch (e) {}
-      if (spread && Date.now() - spread.t < 8000 && G === DESK && !reduce) {
+      if (spread && Date.now() - spread.t < 8000 && !reduce) {
         active = placeCards(1, listS);                  // laid out at rest, to measure
         onScreenCards().slice(0, 3).forEach(function (c, j) {
           var from = spread.rects[j]; if (!from) return;
