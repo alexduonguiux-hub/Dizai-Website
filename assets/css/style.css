@@ -992,6 +992,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   white-space: nowrap;
 }
 .ab-line { display: block; position: relative; top: -0.01em; }
+.ab-pin, .ab-head { display: contents; } /* (desktop: as if not there) */
 .ab-br-m { display: none; } /* a line break only on phones */
 /* IMPACTFUL in grey, upright (Figma 76:29099: Regular, #929292, one space after INTO) */
 .ab-em { font-style: normal; color: var(--grey); }
@@ -1116,6 +1117,13 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
      photo 171 × 228, everything 24 apart; the email on three lines (70) */
   .ab { --u: calc(100cqi / 358); }
   .ab-flow { padding-top: calc(44px + var(--u) * 104); } /* the title 40 under the mark (top 44 + 64 tall), Figma 210:12863; it stays there, the photo comes up from the foot (about.js) */
+  /* the title and the photo held where they are while the photo grows
+     (the pin: about.js gives it the room to scroll through, --pin) — by the
+     browser itself, as it scrolls: moving the page back by script, a frame
+     behind the finger, shook the whole screen */
+  .ab-pin { display: block; width: 100%; }
+  .ab-pin::after { content: ""; display: block; height: var(--pin, 0px); } /* (room in its content: a sticky box keeps within that, not the padding) */
+  .ab-head { display: flex; flex-direction: column; align-items: center; position: sticky; top: calc(44px + var(--u) * 104); } /* (from the frame's padding edge: its natural place) */
   .ab-mark { top: 44px; }
   .page-about .cp-info { display: none; }
   .ab-title { font-size: calc(var(--u) * 70); gap: calc(var(--u) * 7); }

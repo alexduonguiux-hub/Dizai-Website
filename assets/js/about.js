@@ -156,13 +156,14 @@
     var easeOut = function (x) { return 1 - Math.pow(1 - x, 3); };
     /* Phones (Figma 210:12863): the first screen has the title in its
        place under the mark and the photo small on its foot. Scrolling, the
-       page holds still at first (pinned: the flow is moved down by as much
-       as it scrolls, for PIN of the screen's height) while the photo grows
+       page holds still at first (pinned: the title and photo are sticky,
+       for PIN of the screen's height of scrolling) while the photo grows
        on its way up to its place under the title; there the paragraphs
        come in, and only then does the rest of the page move up. The layout
        is the settled one (photo 40 under the title): the first screen is
        an offset of the photo. */
     var flow = document.querySelector(".ab-flow"), title = document.querySelector(".ab-title");
+    var pin = document.querySelector(".ab-pin"), head = document.querySelector(".ab-head");
     var PIN = 0.6;
     // the photo grows on a value that glides after a wheel's notches (a
     // little every frame), so it grows evenly; straight under a finger
@@ -179,11 +180,8 @@
     var stage = function () {
       var vh = sc.clientHeight, top = wheelin ? smTop : sc.scrollTop;
       var phone = matchMedia(Roll.PHONE).matches;
-      if (flow) {
-        var D = phone ? vh * PIN : 0;
-        flow.style.transform = D && top > 0 ? "translateY(" + Math.min(top, D).toFixed(1) + "px)" : "";
-        flow.style.marginBottom = D ? D.toFixed(0) + "px" : ""; // the room the pin takes, given back at the end
-      }
+      // (phones: the room the pin takes; the head is sticky, style.css)
+      if (pin) pin.style.setProperty("--pin", phone ? (vh * PIN).toFixed(0) + "px" : "0px");
       if (growBox) {
         var k = Math.max(0, Math.min(1, top / (vh * (phone ? PIN : 0.45))));
         growBox.style.transformOrigin = "50% 0";
@@ -196,7 +194,10 @@
              title. Measured from the settled layout (sizes in layout px). */
           var u = (flow ? flow.clientWidth : sc.clientWidth) / 358, e = easeOut(k); // (the move on the scale's own ease: its foot then goes steadily from the screen's foot to its place, never past the edge)
           // (offsets within the scrolling frame, whose top is the screen's)
-          var tTop = title.offsetTop, tH = title.offsetHeight, pTop = growBox.offsetTop, pH = growBox.offsetHeight;
+          // (the head is held still while this runs: offsets within it,
+          // plus where it is, are places on the screen)
+          var hTop = head ? head.getBoundingClientRect().top - sc.getBoundingClientRect().top : 0;
+          var tTop = hTop + title.offsetTop, tH = title.offsetHeight, pTop = hTop + growBox.offsetTop, pH = growBox.offsetHeight;
           // (Figma 210:12863: the title holds still in its place, 40 under
           // the mark; only the photo moves, from the foot — 36 above the
           // bottom edge — growing on its way up to its place under it)
