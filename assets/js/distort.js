@@ -1,6 +1,7 @@
 /* The big type bends as the pointer runs over it (Figma 210:12872,
-   "DISTORT"): the letters ripple and drip a little, and colour fringes —
-   red, cyan, yellow — slip out from under them along the way the pointer
+   "DISTORT"): within a round spot about the pointer, its edge soft, the
+   letters ripple and drip a little, and blurred colour fringes — red,
+   cyan, yellow — slip out from under them along the way the pointer
    goes. The faster the pointer, the stronger; it settles back to the
    plain letters once the pointer stops. One SVG filter, driven per frame
    on the line under the pointer only, and taken off again at rest.
@@ -22,18 +23,36 @@
   function fringe(color, id) {
     return '<feFlood flood-color="' + color + '" flood-opacity="0.85"/>' +
            '<feComposite in2="bent" operator="in"/>' +
-           '<feGaussianBlur stdDeviation="1.2"/>' + // (soft fringes, a glow more than a cut-out)
+           '<feGaussianBlur class="dz-soft" stdDeviation="4"/>' + // (blurred fringes: a glow, not a cut-out)
            '<feOffset id="dz-off-' + id + '" dx="0" dy="0" result="' + id + '"/>';
   }
   holder.innerHTML =
     '<filter id="dz-distort" x="-8%" y="-25%" width="116%" height="170%" color-interpolation-filters="sRGB">' +
+      // the spot: a light shone on a flat sheet from just above the
+      // pointer, bright under it and falling off round it, made a mask
+      '<feFlood flood-color="#fff" result="flat"/>' +
+      '<feDiffuseLighting in="flat" surfaceScale="0" diffuseConstant="1" lighting-color="#fff" result="light"><fePointLight id="dz-light" x="0" y="0" z="100"/></feDiffuseLighting>' +
+      '<feColorMatrix in="light" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="lightA"/>' +
+      '<feComponentTransfer in="lightA" result="spot"><feFuncA type="linear" slope="4" intercept="-1.6"/></feComponentTransfer>' +
+      // the bend: a stretched noise (long drips down), faded to "no move"
+      // (mid grey) outside the spot, so the letters bend only in it and
+      // stay whole and solid at its soft edge
       '<feTurbulence id="dz-noise" type="fractalNoise" baseFrequency="0.0022 0.011" numOctaves="1" seed="7" result="noise"/>' +
-      '<feDisplacementMap id="dz-bend" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" result="bent"/>' +
+      '<feComposite in="noise" in2="spot" operator="in" result="noiseIn"/>' +
+      '<feFlood flood-color="#808080" result="still"/>' +
+      '<feMerge result="map"><feMergeNode in="still"/><feMergeNode in="noiseIn"/></feMerge>' +
+      '<feDisplacementMap id="dz-bend" in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G" result="bent"/>' +
+      // three tinted, blurred copies of the bent letters slipping out from
+      // under them, only in the spot
       fringe("#ff1f5a", "r") + fringe("#00d4ff", "c") + fringe("#ffe600", "y") +
-      '<feMerge><feMergeNode in="y"/><feMergeNode in="c"/><feMergeNode in="r"/><feMergeNode in="bent"/></feMerge>' +
+      '<feMerge result="glow"><feMergeNode in="y"/><feMergeNode in="c"/><feMergeNode in="r"/></feMerge>' +
+      '<feComposite in="glow" in2="spot" operator="in" result="glowIn"/>' +
+      '<feMerge><feMergeNode in="glowIn"/><feMergeNode in="bent"/></feMerge>' +
     "</filter>";
   document.body.appendChild(holder);
-  var bend = holder.querySelector("#dz-bend"), noise = holder.querySelector("#dz-noise");
+  var bend = holder.querySelector("#dz-bend"), noise = holder.querySelector("#dz-noise"), light = holder.querySelector("#dz-light");
+  var soft = [].slice.call(holder.querySelectorAll(".dz-soft"));
+  var px = 0, py = 0; // the pointer, on the page
   var off = { r: holder.querySelector("#dz-off-r"), c: holder.querySelector("#dz-off-c"), y: holder.querySelector("#dz-off-y") };
 
   var el = null, fs = 100, energy = 0, want = 0, dir = { x: 1, y: 0 }, last = null, raf = 0, t0 = performance.now();
@@ -59,6 +78,13 @@
     if (busy(el)) { if (el.dataset.dzDistort) { el.style.filter = ""; delete el.dataset.dzDistort; } return; }
     if (!el.dataset.dzDistort) { el.dataset.dzDistort = "1"; el.style.filter = "url(#dz-distort)"; }
     var e = energy, k = fs * e;
+    // the spot: about the pointer (in the line's own box), some 0.6 of the
+    // type's size across its full part, fading out to about 1.3
+    var br = el.getBoundingClientRect();
+    light.setAttribute("x", (px - br.left).toFixed(1));
+    light.setAttribute("y", (py - br.top).toFixed(1));
+    light.setAttribute("z", (fs * 0.5).toFixed(1));
+    soft.forEach(function (g) { g.setAttribute("stdDeviation", (fs * 0.02).toFixed(1)); });
     bend.setAttribute("scale", (k * 0.14).toFixed(2));
     // the noise drifts a little, so the bend runs like liquid
     var t = (now - t0) / 1000;
@@ -74,6 +100,7 @@
 
   document.addEventListener("pointermove", function (ev) {
     if (ev.pointerType !== "mouse") return;
+    px = ev.clientX; py = ev.clientY;
     var target = ev.target && ev.target.closest ? ev.target.closest(BIG) : null;
     // (off the type: the last line settles back by itself)
     if (!target) { last = null; kick(); return; }
