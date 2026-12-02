@@ -427,6 +427,9 @@
 
   function leave(href, pieces, boxes, dur) { // (dur: seconds for the roll-away; 0.5 unless the page has gone already)
     href = stamped(href);
+    // the grain holds still from here on: the browser's picture of this
+    // page, taken as it goes, now and then came out blank while it moved
+    document.documentElement.classList.add("dz-swap");
     // the contact block goes along to the next page: it stays put here
     if (keepsContact(href)) {
       var info = (pieces || []).filter(function (el) { return el && el.matches && el.matches(CONTACT) && shown(el); });
