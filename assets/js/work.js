@@ -1066,6 +1066,16 @@
         onScreenCards().slice(0, 3).forEach(function (c, j) {
           var from = spread.rects[j]; if (!from) return;
           var a = c.querySelector("a"), r = a.getBoundingClientRect(), d = cloneAt(c.querySelector("img"), from, 60 - j);
+          var hidden = c.style.opacity === "0" || !c.classList.contains("is-on");
+          if (hidden) {
+            // (resting off the screen in Work, e.g. the third on a phone: it
+            // goes the list's way, out past the edge, fading)
+            var prev = onScreenCards()[j - 1], pr = prev ? prev.querySelector("a").getBoundingClientRect() : r;
+            var tx = G.axis === "y" ? pr.left : pr.right + 8, ty = G.axis === "y" ? pr.bottom + 8 : pr.top;
+            gsap.to(d, { x: tx, y: ty, width: pr.width, height: pr.height, opacity: 0, duration: 0.75, delay: 0.05 + j * 0.06, ease: "power2.inOut",
+                         onComplete: function () { d.remove(); } });
+            return;
+          }
           c.style.visibility = "hidden";
           gsap.to(d, { x: r.left, y: r.top, width: r.width, height: r.height, duration: 0.75, delay: 0.05 + j * 0.06, ease: "power2.inOut",
                        onComplete: function () { c.style.visibility = ""; d.remove(); } });
