@@ -408,7 +408,7 @@
     return { set: start, revert: function () {}, resplit: function () {} };
   }
 
-  function leave(href, pieces, boxes) {
+  function leave(href, pieces, boxes, dur) { // (dur: seconds for the roll-away; 0.5 unless the page has gone already)
     href = stamped(href);
     // the contact block goes along to the next page: it stays put here
     if (keepsContact(href)) {
@@ -441,7 +441,7 @@
       .concat((boxes || []).filter(shown).map(function (el) { return box(el, "out"); }));
     var o = { v: 0 }, gone = false;
     function go() { if (!gone) { gone = true; location.href = href; } }
-    gsap.to(o, { v: 1, duration: 0.5, ease: "none", onComplete: go,
+    gsap.to(o, { v: 1, duration: dur == null ? 0.5 : dur, ease: "none", onComplete: go,
                  onUpdate: function () { rs.forEach(function (r, i) { r.set(o.v * 1.25 - i * 0.03); }); } });
     setTimeout(go, 1200); // never get stuck here
   }
@@ -530,6 +530,7 @@
       root.style.setProperty("--pull", p.toFixed(3));
       root.classList.toggle("is-pulling-next", p > 0 && dir > 0);
       root.classList.toggle("is-pulling-prev", p > 0 && dir < 0);
+      if (o.onPull) o.onPull(p, dir); // (the page may move its own pieces with the push)
       // the content, pushed away (up for the next page, down for the one before)
       var els = p > 0 && o.push ? o.push() : pushed;
       // (as far as the name travels and more, so the name has the room)

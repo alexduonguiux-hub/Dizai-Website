@@ -469,7 +469,13 @@
              { x: -320, y: 940, r: -16, rx: 42 }, { x: 720, y: -760, r: 32, rx: -26 },
              { x: -1040, y: 220, r: 19, rx: 30 }, { x: 420, y: 1020, r: -25, rx: -36 },
              { x: 1060, y: -240, r: -21, rx: 26 }];
-  var flyIn = 1;
+  var flyIn = 1, flyTween = null, FLY_S = 1.6; // (one pace for the way in, whichever page it comes from)
+  function startFly(delay) {
+    if (flyTween) flyTween.kill();
+    flyIn = 0;
+    var o = { v: 0 };
+    flyTween = gsap.to(o, { v: 1, duration: FLY_S, ease: "none", delay: delay || 0, onUpdate: function () { flyIn = o.v; } });
+  }
   /* The way in of one sheet, blown by the wind: it sets off small, far out
      on its own side (FLY), comes in on a curve, fluttering (turning and
      tipping as it goes), and grows to full size as it lands (k: 0 … 1). */
@@ -489,22 +495,35 @@
   /* More sheets than pictures on screen: a flurry of the projects' pictures,
      small, blown in from every side, landing on the pile and melting into
      it (e: the entrance, < 0 when there is none) */
-  var GHOSTS = 10, ghosts = null;
+  var ghosts = null, ghostFor = -1; // (one sheet for each project not on screen: no picture twice)
   function placeGhosts(e, PIT, LEN, fs, Y0) {
     if (e < 0 || e >= 1) { if (ghosts) ghosts.forEach(function (g) { g.style.opacity = "0"; g.style.visibility = "hidden"; }); return; }
     if (!ghosts) {
       ghosts = [];
-      for (var i = 0; i < GHOSTS; i++) {
-        var g = document.createElement("li"), im = cards[i % N].querySelector("img");
+      for (var i = 0; i < N; i++) {
+        var g = document.createElement("li");
         g.className = "work-card work-ghost";
         g.setAttribute("aria-hidden", "true");
         g.innerHTML = "<span></span>";
-        if (im) g.firstChild.style.backgroundImage = "url(\"" + (im.currentSrc || im.src) + "\")";
         list.appendChild(g);
         ghosts.push(g);
       }
     }
+    // the pictures of the projects that are not flying in themselves
+    var cur = ((Math.round(listS) % N) + N) % N;
+    if (ghostFor !== cur) {
+      ghostFor = cur;
+      var shown = onScreenCards().slice(0, 2);
+      var rest = cards.filter(function (c) { return shown.indexOf(c) < 0; });
+      ghosts.forEach(function (g, i) {
+        var c = rest[i], im = c && c.querySelector("img");
+        g.dataset.use = c ? "1" : "";
+        g.firstChild.style.backgroundImage = im ? "url(\"" + (im.currentSrc || im.src) + "\")" : "";
+      });
+    }
+    var GHOSTS = ghosts.filter(function (g) { return g.dataset.use; }).length;
     ghosts.forEach(function (g, i) {
+      if (!g.dataset.use) { g.style.visibility = "hidden"; return; }
       // each its own moment: they come in over the first 85% of the move
       var st = (i / GHOSTS) * 0.4, k = Math.max(0, Math.min(1, (e - st) / 0.55));
       var land = Math.max(0, (k - 0.82) / 0.18);       // melting into the pile at the end
@@ -564,6 +583,7 @@
       }
       // while travelling in, not the picture that rests above the first
       var show = f > 0 && (piled || (p > -LEN && p < max)) && (f >= 1 || pw > -LEN * 0.5);
+      if (gatherK > 0 && picks && picks.indexOf(c) >= 0) show = true; // (gathering: the third may come from below the screen)
       c.classList.toggle("is-on", show);
       if (show) {
         var pos = p, sc = 1, dim = 0, op = 1;
@@ -573,10 +593,14 @@
           dim = -d * 0.22;                  // and darkens
           op = Math.max(0, 1 + d * 1.15);   // gone once the next one covers it (none peeks out at rest)
         } else if (piled) { op = 0; }
-        c.style.opacity = String(op);
+        c.style.opacity = String(op * (1 - gatherK));  // (gathering: the others fade)
         c.style.zIndex = String(100 + Math.round(d * 10)); // the next one always on top
         c.style.filter = dim > 0.005 ? "brightness(" + (1 - dim).toFixed(3) + ")" : "";
-        if (G.axis === "y") gsap.set(c, { x: 0, y: pos * unit, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "50% 0%" });
+        c.dataset.rx = (G.axis === "y" ? 0 : pos * unit).toFixed(2);
+        c.dataset.ry = (G.axis === "y" ? pos * unit : cardTop * unit).toFixed(2);
+        var gj = gatherK > 0 && picks ? picks.indexOf(c) : -1;
+        if (gj >= 0) gatherCard(c, gj);
+        else if (G.axis === "y") gsap.set(c, { x: 0, y: pos * unit, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "50% 0%" });
         else gsap.set(c, { x: pos * unit, y: cardTop * unit, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "0% 50%" });
       } else c.style.opacity = "0";
       // the current project is the picture level with its name: desktop,
@@ -607,7 +631,7 @@
     prevS = listS;
     var t = tl ? tl.time() : 0;
     var f = Math.max(0, Math.min(1, (t - ENTER_AT) / (PHASE_T - ENTER_AT)));
-    var key = f.toFixed(4) + "|" + listS.toFixed(4) + "|" + flyIn.toFixed(4);
+    var key = f.toFixed(4) + "|" + listS.toFixed(4) + "|" + flyIn.toFixed(4) + "|" + gatherK.toFixed(4);
     if (key !== lastKey) { active = placeCards(f, listS); lastKey = key; }
     // the names follow the picture level with them, a step at a time
     showCaption(phase === 1 && t >= CAPTION_AT ? active : -1, listS);
@@ -646,14 +670,107 @@
     if (busy) busy.kill();
     var dist = Math.abs(to - tl.time()) / PHASE_T;
     if (reduce || dist < 0.001) { busy = null; tl.time(to); return; }
-    busy = gsap.to(tl, { time: to, duration: 0.5 + 1.1 * dist, ease: "power1.inOut",
+    var dur = 0.5 + 1.1 * dist;
+    busy = gsap.to(tl, { time: to, duration: dur, ease: "power1.inOut",
                          onComplete: function () { busy = null; } });
+    // the pictures blow in at the same pace from Home as from any other
+    // page (FLY_S), not squeezed into the move's own timing
+    if (p === 1 && !reduce && tl.time() < ENTER_AT) startFly(dur * (ENTER_AT - tl.time()) / PHASE_T);
+    else if (p === 0) { if (flyTween) flyTween.kill(); flyIn = 1; }
+  }
+  /* Work → Contact (desktop and phones): the pictures on screen are gathered up into
+     the little stack Contact has in its corner (Figma 194:11996): the
+     current one in front, the next two behind; Contact opens with the stack
+     already there. Contact → Work plays it back (spreadFrom, below). */
+  function gutterPx() {
+    var probe = document.createElement("div");
+    probe.style.cssText = "position:absolute;visibility:hidden;padding-top:var(--gutter)";
+    document.documentElement.appendChild(probe);
+    var g = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+    probe.remove();
+    return g;
+  }
+  // where Contact's stack sits on this screen (as Contact lays it out)
+  function stackRects() {
+    var g = gutterPx(), vh = innerHeight;
+    if (G !== DESK) {
+      // phones (Figma 194:12023): bottom right, 23 over the foot (two lines of the small type)
+      // each picture 50% of the screen's width (30% on an upright tablet)
+      var um = (innerWidth - 2 * g) / 358, wm = innerWidth * (innerWidth > 720 ? 0.3 : 0.5), hm = wm * 430 / 573, k = wm / 170.6;
+      var probe = document.createElement("div");
+      probe.style.cssText = "position:absolute;visibility:hidden;font-size:var(--text-sm)";
+      document.body.appendChild(probe);
+      var fsz = parseFloat(getComputedStyle(probe).fontSize) || 18;
+      probe.remove();
+      var topm = vh - g - fsz * 1.72 - 23 * um - hm;
+      return [0, 16.7, 33.4].map(function (x) { return { left: innerWidth - g - 204 * k + x * k, top: topm, width: wm, height: hm }; });
+    }
+    var u = (innerWidth - 2 * g) / 1432;
+    var top = g + (vh - 2 * g) / 2 - 129 * u + 7 * u + 130.5 * u, w = 170.6 * u, h = w * 430 / 573;
+    return [0, 16.7, 33.4].map(function (x) { return { left: g + u * (1 + x), top: top, width: w, height: h }; });
+  }
+  // the pictures in Work's order from the current one (by where they rest)
+  function onScreenCards() {
+    var PIT = G.pitch * cs, span = PIT * N, o = listS * PIT;
+    return cards.map(function (c, k) { return { c: c, pw: ((k * PIT - o + PIT) % span + span) % span - PIT }; })
+      .filter(function (x) { return x.pw > -PIT * 0.5; })
+      .sort(function (a, b) { return a.pw - b.pw; })
+      .map(function (x) { return x.c; });
+  }
+  function cloneAt(img, r, z) {
+    var d = document.createElement("div");
+    d.className = "dz-fly";
+    d.style.cssText = "position:fixed;z-index:" + z + ";left:0;top:0;overflow:hidden;pointer-events:none;will-change:transform,width,height";
+    d.innerHTML = "<img alt='' style='display:block;width:100%;height:100%;object-fit:cover'>";
+    d.firstChild.src = img.currentSrc || img.src;
+    gsap.set(d, { x: r.left, y: r.top, width: r.width, height: r.height });
+    document.body.appendChild(d);
+    return d;
+  }
+  /* The gathering runs with the push towards Contact (gatherK 0 … 1, done
+     well before the page changes), or by itself from the menu: the three
+     pictures shrink and travel to the stack, the rest fade. */
+  var gatherK = 0, picks = null, gatherTo = null, gatherTween = null;
+  function setGather(k) {
+    k = Math.max(0, Math.min(1, k));
+    if (k > 0 && !picks) { picks = onScreenCards().slice(0, 3); gatherTo = stackRects(); }
+    gatherK = k;
+    lastKey = "";               // placed again next frame
+    if (k <= 0) { picks = null; gatherTo = null; }
+  }
+  function gatherCard(c, j) {
+    var t = gatherTo[j], a = c.querySelector("a"), wr = work.getBoundingClientRect();
+    // (a gentle ease: the push itself is already eased; a steep one here
+    // made the middle of the gathering snap)
+    var e = 0.5 - Math.cos(Math.PI * gatherK) / 2, w0 = a.offsetWidth || 1;
+    var lx = wr.left + c.offsetLeft, ly = wr.top + c.offsetTop;   // its place without a transform
+    var p0 = { x: parseFloat(c.dataset.rx) || 0, y: parseFloat(c.dataset.ry) || 0 };
+    gsap.set(c, { x: p0.x + (t.left - lx - p0.x) * e, y: p0.y + (t.top - ly - p0.y) * e,
+                  scale: 1 + (t.width / w0 - 1) * e, rotation: 0, rotationX: 0, transformOrigin: "0% 0%" });
+    c.style.opacity = "1";
+    c.style.filter = "";
+    c.style.zIndex = String(300 - j);
   }
   // another page (About, Contact): what shows rolls away first; the menu stays
   function goPage(href) {
     if (gone) return;
     gone = true;
-    Roll.leave(href, [contact, title, capList].concat(homeText), [seal].concat(marks, cards));
+    var toStack = href.split("?")[0] === CONTACT && phase === 1 && !reduce;
+    function go() {
+      var keep = toStack && picks ? picks : [];
+      if (toStack) {
+        try { sessionStorage.setItem("dz-stack", JSON.stringify({ srcs: keep.map(function (c) { return c.querySelector("img").getAttribute("src"); }), t: Date.now() })); } catch (e) {}
+      }
+      // (gathered: the rest has rolled away with the push already, so the
+      // page changes at once instead of standing still for the roll-away)
+      Roll.leave(href, [contact, title, capList].concat(homeText),
+                 [seal].concat(marks, cards.filter(function (c) { return keep.indexOf(c) < 0; })), toStack ? 0.12 : undefined);
+    }
+    if (toStack && gatherK < 1) {
+      // (from the menu: gathered first, then the page changes)
+      var o = { k: gatherK };
+      gatherTween = gsap.to(o, { k: 1, duration: 0.7 * (1 - gatherK), ease: "none", onUpdate: function () { setGather(o.k); }, onComplete: go });
+    } else go();
   }
   var ABOUT = new URL("about/", location.href).href, CONTACT = new URL("contact/", location.href).href;
   // the order going down: Home → About (scrolled through) → Work → Contact
@@ -671,12 +788,20 @@
     // (only what makes way: the mark, the seal and the contact block stay
     // where they are; the next page's mark comes out of the seal)
     push: function () {
-      return phase === 1 ? [list, caption]
+      // (desktop Work: the pictures stay where they are, they are gathered
+      // up into Contact's stack / roll away as the page changes)
+      return phase === 1 ? [caption]
                          : [".line-design", ".line-studio", ".line-est", ".line-year"].map(q).filter(Boolean);
     },
     settle: function () { lastKey = ""; capKey = ""; }, // pictures and names placed again next frame
+    // pushing on to Contact: the pictures gather into its stack,
+    // over most of the push (done at 85%), before the page changes
+    onPull: function (p, dir) {
+      if (phase !== 1 || reduce || gone) return;
+      setGather(dir > 0 ? p / 0.85 : 0);
+    },
     pieces: function () {
-      return phase === 1 ? { texts: [title, capList], boxes: cards }
+      return phase === 1 ? { texts: [title, capList], boxes: [] }
                          : { texts: homeText, boxes: [] };
     },
     ignore: function (e) {
@@ -957,12 +1082,32 @@
         .map(function (el) { var r = Roll.text(el, "in"); r.set(0); return r; })
         .concat(keepMark ? [] : marks.map(function (m) { var r = Roll.box(m, "in"); r.set(0); return r; }));
       if (keepMark) Roll.flip(marks);
-      // the pictures fly in from every side (placeCards, flyIn)
+      // the pictures fly in from every side (placeCards, flyIn) — or, back
+      // from Contact, spread out of its stack to their places
       gsap.set(q(".work-list"), { autoAlpha: 1 });
-      if (!reduce) {
-        flyIn = 0;
-        gsap.to({ v: 0 }, { v: 1, duration: 2.6, ease: "none", delay: 0.15 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0),
-                            onUpdate: function () { flyIn = this.targets()[0].v; } });
+      var spread = null;
+      try { spread = JSON.parse(sessionStorage.getItem("dz-spread") || "null"); sessionStorage.removeItem("dz-spread"); } catch (e) {}
+      if (spread && Date.now() - spread.t < 8000 && !reduce) {
+        active = placeCards(1, listS);                  // laid out at rest, to measure
+        onScreenCards().slice(0, 3).forEach(function (c, j) {
+          var from = spread.rects[j]; if (!from) return;
+          var a = c.querySelector("a"), r = a.getBoundingClientRect(), d = cloneAt(c.querySelector("img"), from, 60 - j);
+          var hidden = c.style.opacity === "0" || !c.classList.contains("is-on");
+          if (hidden) {
+            // (resting off the screen in Work, e.g. the third on a phone: it
+            // goes the list's way, out past the edge, fading)
+            var prev = onScreenCards()[j - 1], pr = prev ? prev.querySelector("a").getBoundingClientRect() : r;
+            var tx = G.axis === "y" ? pr.left : pr.right + 8, ty = G.axis === "y" ? pr.bottom + 8 : pr.top;
+            gsap.to(d, { x: tx, y: ty, width: pr.width, height: pr.height, opacity: 0, duration: 0.75, delay: 0.05 + j * 0.06, ease: "power2.inOut",
+                         onComplete: function () { d.remove(); } });
+            return;
+          }
+          c.style.visibility = "hidden";
+          gsap.to(d, { x: r.left, y: r.top, width: r.width, height: r.height, duration: 0.75, delay: 0.05 + j * 0.06, ease: "power2.inOut",
+                       onComplete: function () { c.style.visibility = ""; d.remove(); } });
+        });
+      } else if (!reduce) {
+        startFly(0.15 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0));
       }
       (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
         inWork.forEach(function (r, i) {

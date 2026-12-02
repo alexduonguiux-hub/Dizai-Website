@@ -8,14 +8,14 @@
    italic font (dizai-serif v0.935, AnNam Golden: AnNamGolden[slnt,wght]) */
 @font-face {
   font-family: "AnNam Golden";
-  src: url("../fonts/AnNamGolden-VF.woff2?v=0.935m") format("woff2");
+  src: url("../fonts/AnNamGolden-VF.woff2?v=0.935n") format("woff2");
   font-weight: 400 700;
   font-style: normal;
   font-display: block; /* no fallback-font flash on the loader count */
 }
 @font-face {
   font-family: "AnNam Golden";
-  src: url("../fonts/AnNamGolden-Italic-VF.woff2?v=0.935m") format("woff2");
+  src: url("../fonts/AnNamGolden-Italic-VF.woff2?v=0.935n") format("woff2");
   font-weight: 400 700;
   font-style: italic;
   font-display: block; /* no fallback-font flash on the loader count */
@@ -732,6 +732,18 @@ body::after {
   text-align: left;
 }
 .cp-kicker { position: absolute; left: 0; top: 0; } /* its caps level with HELLO@'s */
+/* the stack of three projects, 130 under the email's top (Figma 197:4801:
+   170.6 × 128 each, 16.7 apart, the front one on the left) */
+.cp-stack { position: absolute; left: calc(var(--u) * 1); top: calc(var(--u) * 130.5); width: calc(var(--u) * 204); height: calc(var(--u) * 128); }
+.cp-stack span { position: absolute; top: 0; width: calc(var(--u) * 170.6); aspect-ratio: 573 / 430; overflow: hidden; }
+.cp-stack span:nth-child(1) { left: calc(var(--u) * 33.4); }
+.cp-stack span:nth-child(2) { left: calc(var(--u) * 16.7); }
+.cp-stack span:nth-child(3) { left: 0; }
+.cp-stack img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cp-stack { display: block; cursor: pointer; }
+.cp-stack span { transition: translate 0.35s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.cp-stack:hover span:nth-child(1), .cp-stack:focus-visible span:nth-child(1) { translate: 8px -4px; } /* a hint it opens: the pile fans out a little */
+.cp-stack:hover span:nth-child(2), .cp-stack:focus-visible span:nth-child(2) { translate: 4px -2px; }
 .cp-big {
   font-size: var(--fs);
   font-weight: 400;
@@ -868,17 +880,25 @@ body::after {
      the contact block, the seal (232 × 269) in the middle of the screen,
      100% (160) at the bottom right */
 
-  /* Contact on a phone (Figma "Improved" 194:12023, 390 × 844): the mark
-     under the menu, no small contact block; in the middle, 12 apart: SEND
-     US YOUR PROBLEMS, HELLO@ / DIZAI. / STUDIO on three lines (Regular 70,
-     line height 0.8: 0.1em between), centred; the foot as on About */
-  .cp { --fs: calc(100cqi * 70 / 358); }
+  /* Contact on a phone (Figma "Improved" 194:12023, 390 × 844; units of
+     358): the mark under the menu, no small contact block; SHARE US / YOUR
+     PROBLEMS from 188 under the margin, HELLO@ / DIZAI. / STUDIO 8 under it
+     (Regular 70, line height 0.8: 0.1em between), both from the left; the
+     stack of projects bottom right, 23 over the foot, whatever the
+     screen's height; the foot as on About */
+  .cp { --u: calc(100cqi / 358); --fs: calc(100cqi * 70 / 358); }
   .cp-mark { top: 44px; left: calc(50% - 100cqi * 24.7 / 358); height: calc(100cqi * 64 / 358); }
   .page-contact .cp-info { display: none; }
-  .cp-center { gap: max(12px, calc(100cqi * 8 / 358)); margin-top: 0; padding-left: 0; align-items: center; text-align: center; } /* 12 on a phone, growing with the big type (an upright tablet) */
+  .cp-center { top: calc(var(--u) * 188); bottom: 0; transform: none; margin-top: 0; padding-left: 0; gap: calc(var(--u) * 8); justify-content: flex-start; }
   .cp-kicker { position: static; }
-  .cp-email a { align-items: center; }
-  .cp-email .cp-l { text-align: center; }
+  /* each picture half the screen's width on a phone, 30% on a tablet
+     held upright; the stack's offsets in proportion (Figma: 170.6 wide,
+     16.7 apart, 204 in all) */
+  .cp-stack { --cw: 50vw; top: auto; left: auto; right: 0; bottom: calc(var(--text-sm) * 1.72 + var(--u) * 23); width: calc(var(--cw) * 204 / 170.6); height: calc(var(--cw) * 430 / 573); }
+  .cp-stack span { width: var(--cw); }
+  @media (min-width: 721px) { .cp-stack { --cw: 30vw; } }
+  .cp-stack span:nth-child(1) { left: calc(var(--cw) * 33.4 / 170.6); }
+  .cp-stack span:nth-child(2) { left: calc(var(--cw) * 16.7 / 170.6); }
   .cp-email a { gap: 0.1em; }
   .cp-email .cp-p { display: block; }
   .cp-email .cp-p + .cp-p { margin-top: 0.1em; }
