@@ -152,7 +152,15 @@ img.seal.is-ringing { --ring: 0; } /* (at once: the copy in the ring takes over,
 *::before,
 *::after { box-sizing: border-box; }
 
+/* page to page: the browser holds the page left on screen until the next
+   one has its first frame (no empty frame between them — iPhones showed
+   one); the swap itself is at once (the root's transition: none, below) */
+@view-transition { navigation: auto; }
+
 html {
+  /* no grey / blue flash over a link as a finger taps it (the stack on
+     Contact, the menu): the pages answer a tap with their own motion */
+  -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   /* Give html its own background so body paints its own too (no propagation):
