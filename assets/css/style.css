@@ -364,7 +364,8 @@ body::after {
    - the leaves unfurl from where they meet the stem, one after another,
      turning in from the stem and opening a touch past their size;
    - the plant gives one small sway as the last leaf opens;
-   - the oval is drawn from the seed up both sides and closes at the top. */
+   - the oval is drawn from the seed up both sides and closes at the top
+     (the two strokes overlap past the top: no seam where they meet). */
 .sprout path, .sprout g { transform-box: fill-box; }
 .loader:not(.is-growing) .sprout { visibility: hidden; } /* the paper stays empty until the seed pops */
 .sp-plant { transform-origin: 50% 100%; }
@@ -381,8 +382,8 @@ body::after {
   /* butt ends: a round cap would show a dot of the oval at the top (where
      the hidden dash sits) before the drawing starts */
   stroke-linecap: butt;
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
+  stroke-dasharray: 1 1.2;   /* (offset a little past the dash: no hairline at the far end before it draws) */
+  stroke-dashoffset: 1.05;
   visibility: hidden; /* nothing of the oval before the growth */
 }
 .is-growing .sp-draw { visibility: visible; }
@@ -424,7 +425,7 @@ body::after {
   70% { transform: rotate(1.2deg); }
 }
 @keyframes sp-draw {
-  from { stroke-dashoffset: 1; }
+  from { stroke-dashoffset: 1.05; }
   to   { stroke-dashoffset: 0; }
 }
 
