@@ -238,6 +238,7 @@ body::after {
      Figma one (paper #f0efee, ink #1c1c1c) instead of the whole page
      going a shade darker */
   mix-blend-mode: overlay;
+  opacity: 0.4; /* (softer than the tile: 40%) */
   animation: grain 0.9s steps(1) infinite;
 }
 /* WebKit (Safari, and every browser on an iPhone / iPad) at times draws
