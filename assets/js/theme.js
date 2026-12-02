@@ -13,17 +13,10 @@
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var LOGOS = ".type-row .seal, .work-mark:not(.work-mark--tint), .cp-mark:not(.is-tint)";
 
-  // the ring: the words on a circle, and the line that runs round as it is held
+  // the ring of words (the line that runs round as it is held is .hold-load)
   var ring = document.createElement("div");
   ring.className = "hold-ring";
   ring.setAttribute("aria-hidden", "true");
-  // a mark: the words on a circle round it, turning slowly
-  var CIRCLE =
-    '<svg viewBox="0 0 100 100">' +
-      '<defs><path id="hold-path" d="M50 50m-41 0a41 41 0 1 1 82 0a41 41 0 1 1 -82 0"/></defs>' +
-      '<g class="hold-grow"><g class="hold-spin"><text><textPath href="#hold-path" textLength="257" lengthAdjust="spacing">HOLD IT \u2022 HOLD IT \u2022 HOLD IT \u2022 HOLD IT \u2022</textPath></text></g></g>' +
-      '<circle class="hold-arc" cx="50" cy="50" r="47.5" pathLength="1"/>' +
-    "</svg>";
   // Home's seal: its own lettering (ĐÌZAI STUDIO * SAIGON-VIETNAM) gives
   // way, and HOLD IT takes its place, the same size on the same oval
   // (dizai-studio-seal.svg, 195.432 × 231: the letters' feet on an oval
@@ -32,10 +25,16 @@
     '<svg viewBox="0 0 195.432 231">' +
       '<defs><path id="hold-oval" d="M24.816 115.5a72.9 90.7 0 1 1 145.8 0a72.9 90.7 0 1 1 -145.8 0"/></defs>' +
       '<g class="hold-grow"><text class="hold-seal-text"><textPath href="#hold-oval" startOffset="0" textLength="515" lengthAdjust="spacing">HOLD IT * HOLD IT * HOLD IT * </textPath></text></g>' +
-      '<path class="hold-arc" d="M97.716 -7a104.7 122.5 0 1 1 0 245a104.7 122.5 0 1 1 0 -245" pathLength="1"/>' +
     "</svg>";
   var kind = "";
   document.body.appendChild(ring);
+  // the line that runs round while it is held: its own ring a little
+  // further out than the words, thicker, fading in from where it started
+  // to its head (a conic gradient, cut to a band; style.css)
+  var load = document.createElement("div");
+  load.className = "hold-load";
+  load.setAttribute("aria-hidden", "true");
+  document.body.appendChild(load);
 
   var cur = null, raf = 0, hideT = 0, holdT = 0, start = null;
 
@@ -50,51 +49,58 @@
     var m = "radial-gradient(" + rx.toFixed(1) + "px " + ry.toFixed(1) + "px at 50% 50%, transparent 97%, #000 100%)";
     ring.style.webkitMaskImage = m; ring.style.maskImage = m;
   }
+  function fit(cx, cy, rx, ry) {
+    load.style.width = (2 * rx).toFixed(1) + "px"; load.style.height = (2 * ry).toFixed(1) + "px";
+    load.style.transform = "translate(" + (cx - rx).toFixed(1) + "px," + (cy - ry).toFixed(1) + "px)";
+  }
   function place() {
     raf = 0;
     if (!cur) return;
     var r = cur.getBoundingClientRect();
     if (!r.width || getComputedStyle(cur).visibility === "hidden") { hide(true); return; }
-    if (kind === "oval") {
-      // (exactly over the seal)
-      ring.style.width = r.width.toFixed(1) + "px"; ring.style.height = r.height.toFixed(1) + "px";
-      ring.style.transform = "translate(" + r.left.toFixed(1) + "px," + r.top.toFixed(1) + "px)";
-      hole(r.width * 59.8 / 195.432, r.height * 77.4 / 231); // (the mark's oval inside the seal)
-    } else {
-      var d = Math.max(r.width, r.height) * 1.5;
-      ring.style.width = ring.style.height = d.toFixed(1) + "px";
-      ring.style.transform = "translate(" + (r.left + r.width / 2 - d / 2).toFixed(1) + "px," + (r.top + r.height / 2 - d / 2).toFixed(1) + "px)";
-      hole(r.width / 2, r.height / 2);
+    // the seal's box: Home's seal itself, or for a mark, the seal it would
+    // sit in (the mark is the seal's inner oval: 38.06 in, 154.79 tall)
+    var sx = r.left, sy = r.top, sw = r.width, sh = r.height;
+    if (!cur.matches(".seal")) {
+      var k = r.height / 154.79;
+      sx = r.left - 38.06 * k; sy = r.top - 38.06 * k; sw = 195.432 * k; sh = 231 * k;
     }
+    ring.style.width = sw.toFixed(1) + "px"; ring.style.height = sh.toFixed(1) + "px";
+    ring.style.transform = "translate(" + sx.toFixed(1) + "px," + sy.toFixed(1) + "px)";
+    hole(sw * 59.8 / 195.432, sh * 77.4 / 231); // (the mark's oval)
+    var gap = sh * 0.06; // (the running line a little outside the words)
+    fit(sx + sw / 2, sy + sh / 2, sw / 2 + gap, sh / 2 + gap);
     raf = requestAnimationFrame(place); // (the logo may move: Work's mark, Home's seal)
   }
   function show(el) {
     clearTimeout(hideT);
     if (cur && cur !== el) cur.classList.remove("is-ringing");
     cur = el;
-    var k = el.matches(".seal") ? "oval" : "circle";
-    if (k !== kind) { kind = k; ring.innerHTML = k === "oval" ? OVAL : CIRCLE; ring.classList.toggle("is-oval", k === "oval"); }
+    // (every logo the same: HOLD IT on the seal's oval, as large as its
+    // own lettering — round Home's seal in its place, round a mark where
+    // the seal's would be)
+    if (!kind) { kind = "oval"; ring.innerHTML = OVAL; ring.classList.add("is-oval"); }
     el.classList.add("is-ringing"); // (the seal's own lettering gives way: style.css)
     if (!raf) place();
-    ring.classList.add("is-on");
+    ring.classList.add("is-on"); load.classList.add("is-on");
   }
   function hide(now) {
     clearTimeout(hideT);
-    var off = function () { ring.classList.remove("is-on", "is-holding"); if (cur) cur.classList.remove("is-ringing"); cur = null; cancelAnimationFrame(raf); raf = 0; };
+    var off = function () { ring.classList.remove("is-on", "is-holding"); load.classList.remove("is-on", "is-holding"); if (cur) cur.classList.remove("is-ringing"); cur = null; cancelAnimationFrame(raf); raf = 0; };
     if (now) off(); else hideT = setTimeout(off, 500);
   }
 
   function release() {
     clearTimeout(holdT);
     start = null;
-    ring.classList.remove("is-holding");
+    ring.classList.remove("is-holding"); load.classList.remove("is-holding");
   }
   function press(el, e) {
     show(el);
     start = { x: e.clientX, y: e.clientY, id: e.pointerId };
-    ring.classList.remove("is-holding");
-    void ring.offsetWidth; // (the line starts again from nothing)
-    ring.classList.add("is-holding");
+    ring.classList.remove("is-holding"); load.classList.remove("is-holding");
+    void load.offsetWidth; // (the line starts again from nothing)
+    ring.classList.add("is-holding"); load.classList.add("is-holding");
     holdT = setTimeout(function () { release(); turn(el); }, HOLD);
   }
 
