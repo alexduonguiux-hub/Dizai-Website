@@ -408,6 +408,15 @@
     return { set: start, revert: function () {}, resplit: function () {} };
   }
 
+  // texts and pictures going away, in the order they come in the page
+  // (each rolls at its turn: a picture keeps pace with the words around it)
+  function inOrder(texts, pics) {
+    return texts.map(function (el) { return { el: el, pic: false }; })
+      .concat(pics.map(function (el) { return { el: el, pic: true }; }))
+      .sort(function (a, b) { return a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1; })
+      .map(function (it) { return it.pic ? box(it.el, "out") : text(it.el, "out"); });
+  }
+
   function leave(href, pieces, boxes, dur) { // (dur: seconds for the roll-away; 0.5 unless the page has gone already)
     href = stamped(href);
     // the contact block goes along to the next page: it stays put here
@@ -436,10 +445,9 @@
       }
     }
     if (!gsap || reduce) { location.href = href; return; }
-    var rs = pieces.filter(function (el) { return shown(el) && !el.classList.contains("is-rolling") && !el.classList.contains("is-fading"); })
-                   .map(function (el) { return text(el, "out"); })
-      .concat((boxes || []).filter(function (el) { return shown(el) && el.style.visibility !== "hidden"; }) // (not one a push has taken away already)
-                           .map(function (el) { return box(el, "out"); }));
+    // (in the page's order, pictures among the words, as with a push)
+    var rs = inOrder(pieces.filter(function (el) { return shown(el) && !el.classList.contains("is-rolling") && !el.classList.contains("is-fading"); }),
+                     (boxes || []).filter(function (el) { return shown(el) && el.style.visibility !== "hidden"; })); // (not one a push has taken away already)
     var o = { v: 0 }, gone = false;
     function go() { if (!gone) { gone = true; location.href = href; } }
     gsap.to(o, { v: 1, duration: dur == null ? 0.5 : dur, ease: "none", onComplete: go,
@@ -547,8 +555,9 @@
         var pc = o.pieces() || {};
         // (not the ones still waiting to come in, or moving already)
         var free = function (el) { return el && shown(el) && !el.classList.contains("is-fading") && !el.classList.contains("is-rolling"); };
-        rolls = (pc.texts || []).filter(free).map(function (el) { return text(el, "out"); })
-          .concat((pc.boxes || []).filter(free).map(function (el) { return box(el, "out"); }));
+        // (in the page's order, pictures among the words: each goes at the
+        // same pace as the text beside it — Home's seal with EST 2024)
+        rolls = inOrder((pc.texts || []).filter(free), (pc.boxes || []).filter(free));
       }
       if (rolls) {
         // (over the whole push: barely at first, gone just as the page
