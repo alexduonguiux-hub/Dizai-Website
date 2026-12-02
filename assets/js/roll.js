@@ -759,5 +759,33 @@
     return { atStart: atStart, atEnd: atEnd };
   }
 
+  /* The menu across a page change: the arrow folds away from the page left
+     and opens at the new one (style.css, the menu's arrow), as it does
+     between Home and Work. Leaving, the current item is noted; arriving,
+     the menu first shows that one (html[data-nav-from]), and once it is
+     on screen lets go, the arrows easing over. */
+  function navItems() { return [].slice.call(document.querySelectorAll(".site-nav:not(.is-tint) .nav-list a")); }
+  window.addEventListener("pagehide", function () {
+    var i = navItems().findIndex(function (a) { return a.getAttribute("aria-current") === "page"; });
+    try { sessionStorage.setItem("dz-nav", JSON.stringify({ i: i, t: Date.now() })); } catch (e) {}
+  });
+  (function () {
+    // (the menu set as it was by the page's head, before it is first drawn)
+    try { sessionStorage.removeItem("dz-nav"); } catch (e) {}
+    if (!document.documentElement.hasAttribute("data-nav-from")) return;
+    var root = document.documentElement, nav = document.querySelector(".site-nav");
+    if (!nav) { root.removeAttribute("data-nav-from"); return; }
+    var t0 = performance.now(), seenAt = 0;
+    (function wait() {
+      var now = performance.now();
+      var on = nav.getClientRects().length && getComputedStyle(nav).visibility === "visible" &&
+               !root.classList.contains("is-loading");
+      if (on && !seenAt) seenAt = now;
+      // (a moment on screen as it was, then over to this page)
+      if ((seenAt && now - seenAt > 150) || now - t0 > 4000) { root.removeAttribute("data-nav-from"); return; }
+      requestAnimationFrame(wait);
+    })();
+  })();
+
   window.DzRoll = { PHONE: PHONE, text: text, box: box, leave: leave, flip: flip, spin: spin, sealMarkRect: sealMarkRect, takeFlip: takeFlip, wait: wait, swiping: swiping, gate: gate };
 })();

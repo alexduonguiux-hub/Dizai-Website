@@ -182,29 +182,55 @@ body::after {
   z-index: 1;
 }
 .nav-list { text-align: right; }
+.nav-list a { transition: color 0.4s; } /* (the grey comes and goes with the arrow) */
 .nav-list a[aria-current="page"] { color: var(--grey); } /* the page you are on: grey (Figma "Improved") */
+/* arriving from another page (roll.js): for a moment the menu is as it was
+   there — that page's arrow open, this one's folded — then eases over */
+html[data-nav-from] .site-nav .nav-list a[aria-current="page"]::after,
+html[data-nav-from] .site-nav .nav-list a[aria-current="page"]::before { width: 0; margin-left: 0; margin-right: 0; }
+html[data-nav-from] .site-nav:not(.is-invert):not(.is-tint) .nav-list a[aria-current="page"] { color: inherit; }
+html[data-nav-from="0"] .site-nav .nav-list li:nth-child(1) a::after { width: 0.68em; margin-left: 0.2em; margin-right: 0.16em; }
+html[data-nav-from="0"] .site-nav .nav-list li:nth-child(1) a::before { width: 0.68em; margin-left: 0.16em; margin-right: 0.2em; }
+html[data-nav-from="0"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth-child(1) a:not([aria-current]) { color: var(--grey); }
+html[data-nav-from="1"] .site-nav .nav-list li:nth-child(2) a::after { width: 0.68em; margin-left: 0.2em; margin-right: 0.16em; }
+html[data-nav-from="1"] .site-nav .nav-list li:nth-child(2) a::before { width: 0.68em; margin-left: 0.16em; margin-right: 0.2em; }
+html[data-nav-from="1"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth-child(2) a:not([aria-current]) { color: var(--grey); }
+html[data-nav-from="2"] .site-nav .nav-list li:nth-child(3) a::after { width: 0.68em; margin-left: 0.2em; margin-right: 0.16em; }
+html[data-nav-from="2"] .site-nav .nav-list li:nth-child(3) a::before { width: 0.68em; margin-left: 0.16em; margin-right: 0.2em; }
+html[data-nav-from="2"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth-child(3) a:not([aria-current]) { color: var(--grey); }
+html[data-nav-from="3"] .site-nav .nav-list li:nth-child(4) a::after { width: 0.68em; margin-left: 0.2em; margin-right: 0.16em; }
+html[data-nav-from="3"] .site-nav .nav-list li:nth-child(4) a::before { width: 0.68em; margin-left: 0.16em; margin-right: 0.2em; }
+html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth-child(4) a:not([aria-current]) { color: var(--grey); }
 /* the inverting twins (About, project pages): white in "difference" makes
    ink, so 94 93 92 makes the grey over the paper; the tint twin adds none */
 .site-nav.is-invert .nav-list a[aria-current="page"] { color: rgb(94 93 92); }
 .site-nav.is-tint .nav-list a[aria-current="page"] { color: rgb(0 0 0); }
+/* the arrow (Figma 37:29794): AnNam Golden has no arrow glyph yet, so it is
+   drawn, to the Figma one's measure: 0.68em long, a 0.28em head, a 0.07em
+   line, 0.2em after the word (and the glyph's 0.16em side bearing after
+   it), centred on the capitals; in the text's own colour (the inverting
+   twins too). It is always there, folded to nothing: on the page you are
+   on, or under the pointer, it opens — sliding in from the edge, its head
+   pushing the word along — and folds away again the same way */
+.nav-list a::after {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0.3em;
+  margin-left: 0;
+  margin-right: 0;
+  vertical-align: 0.21em;
+  background: currentColor;
+  -webkit-mask: var(--arrow-left) left center / 0.68em 100% no-repeat;
+  mask: var(--arrow-left) left center / 0.68em 100% no-repeat;
+  transition: width 0.4s cubic-bezier(0.3, 0, 0, 1), margin 0.4s cubic-bezier(0.3, 0, 0, 1);
+}
 .nav-list a[aria-current="page"]::after,
 .nav-list a:hover::after,
 .nav-list a.is-hover::after {
-  /* the arrow (Figma 37:29794): AnNam Golden has no arrow glyph yet, so it
-     is drawn, to the Figma one's measure: 0.68em long, a 0.28em head, a
-     0.07em line, 0.2em after the word (and the glyph's 0.16em side
-     bearing after it), centred on the capitals; in the text's own colour
-     (the inverting twins too) */
-  content: "";
-  display: inline-block;
   width: 0.68em;
-  height: 0.3em;
   margin-left: 0.2em;
   margin-right: 0.16em;
-  vertical-align: 0.21em;
-  background: currentColor;
-  -webkit-mask: var(--arrow-left) center / 100% 100% no-repeat;
-  mask: var(--arrow-left) center / 100% 100% no-repeat;
 }
 :root {
   --arrow-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 30'%3E%3Cpath d='M4 15H72M16.5 2.5L4 15l12.5 12.5' fill='none' stroke='%23000' stroke-width='7.2'/%3E%3C/svg%3E");
@@ -794,23 +820,27 @@ body::after {
   .site-nav { left: var(--gutter); }
   .nav-list { display: flex; justify-content: space-between; }
   .nav-list li { flex: none; }
-  .nav-list a[aria-current="page"]::after,
-  .nav-list a:hover::after,
-  .nav-list a.is-hover::after { content: none; }
+  .nav-list a::after { content: none; }
+  .nav-list a::before {
+    /* the same drawn arrow, pointing at the word, coming in from the left */
+    content: "";
+    display: inline-block;
+    width: 0;
+    height: 0.3em;
+    margin-left: 0;
+    margin-right: 0;
+    vertical-align: 0.21em;
+    background: currentColor;
+    -webkit-mask: var(--arrow-right) right center / 0.68em 100% no-repeat;
+    mask: var(--arrow-right) right center / 0.68em 100% no-repeat;
+    transition: width 0.4s cubic-bezier(0.3, 0, 0, 1), margin 0.4s cubic-bezier(0.3, 0, 0, 1);
+  }
   .nav-list a[aria-current="page"]::before,
   .nav-list a:hover::before,
   .nav-list a.is-hover::before {
-    /* the same drawn arrow, pointing at the word */
-    content: "";
-    display: inline-block;
     width: 0.68em;
-    height: 0.3em;
     margin-left: 0.16em;
     margin-right: 0.2em;
-    vertical-align: 0.21em;
-    background: currentColor;
-    -webkit-mask: var(--arrow-right) center / 100% 100% no-repeat;
-    mask: var(--arrow-right) center / 100% 100% no-repeat;
   }
 
   /* type block (DESIGN … the services) in the middle of the room between
