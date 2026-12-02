@@ -732,6 +732,14 @@ body::after {
   text-align: left;
 }
 .cp-kicker { position: absolute; left: 0; top: 0; } /* its caps level with HELLO@'s */
+/* the stack of three projects, 130 under the email's top (Figma 197:4801:
+   170.6 × 128 each, 16.7 apart, the front one on the left) */
+.cp-stack { position: absolute; left: calc(var(--u) * 1); top: calc(var(--u) * 130.5); width: calc(var(--u) * 204); height: calc(var(--u) * 128); }
+.cp-stack span { position: absolute; top: 0; width: calc(var(--u) * 170.6); aspect-ratio: 573 / 430; overflow: hidden; }
+.cp-stack span:nth-child(1) { left: calc(var(--u) * 33.4); }
+.cp-stack span:nth-child(2) { left: calc(var(--u) * 16.7); }
+.cp-stack span:nth-child(3) { left: 0; }
+.cp-stack img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cp-big {
   font-size: var(--fs);
   font-weight: 400;
@@ -877,6 +885,8 @@ body::after {
   .page-contact .cp-info { display: none; }
   .cp-center { gap: max(12px, calc(100cqi * 8 / 358)); margin-top: 0; padding-left: 0; align-items: center; text-align: center; } /* 12 on a phone, growing with the big type (an upright tablet) */
   .cp-kicker { position: static; }
+  .cp-stack { display: none; }
+  .cp-br { display: none; } /* one line on a phone */
   .cp-email a { align-items: center; }
   .cp-email .cp-l { text-align: center; }
   .cp-email a { gap: 0.1em; }

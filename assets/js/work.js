@@ -649,11 +649,60 @@
     busy = gsap.to(tl, { time: to, duration: 0.5 + 1.1 * dist, ease: "power1.inOut",
                          onComplete: function () { busy = null; } });
   }
+  /* Work → Contact (desktop): the pictures on screen are gathered up into
+     the little stack Contact has in its corner (Figma 194:11996): the
+     current one in front, the next two behind; Contact opens with the stack
+     already there. Contact → Work plays it back (spreadFrom, below). */
+  function gutterPx() {
+    var probe = document.createElement("div");
+    probe.style.cssText = "position:absolute;visibility:hidden;padding-top:var(--gutter)";
+    document.documentElement.appendChild(probe);
+    var g = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+    probe.remove();
+    return g;
+  }
+  // where Contact's stack sits on this screen (as Contact lays it out)
+  function stackRects() {
+    var g = gutterPx(), vh = innerHeight, u = (innerWidth - 2 * g) / 1432;
+    var top = g + (vh - 2 * g) / 2 - 129 * u + 7 * u + 130.5 * u, w = 170.6 * u, h = w * 430 / 573;
+    return [0, 16.7, 33.4].map(function (x) { return { left: g + u * (1 + x), top: top, width: w, height: h }; });
+  }
+  // the pictures in Work's order from the current one (by where they rest)
+  function onScreenCards() {
+    var PIT = G.pitch * cs, span = PIT * N, o = listS * PIT;
+    return cards.map(function (c, k) { return { c: c, pw: ((k * PIT - o + PIT) % span + span) % span - PIT }; })
+      .filter(function (x) { return x.pw > -PIT * 0.5; })
+      .sort(function (a, b) { return a.pw - b.pw; })
+      .map(function (x) { return x.c; });
+  }
+  function cloneAt(img, r, z) {
+    var d = document.createElement("div");
+    d.className = "dz-fly";
+    d.style.cssText = "position:fixed;z-index:" + z + ";left:0;top:0;overflow:hidden;pointer-events:none;will-change:transform,width,height";
+    d.innerHTML = "<img alt='' style='display:block;width:100%;height:100%;object-fit:cover'>";
+    d.firstChild.src = img.currentSrc || img.src;
+    gsap.set(d, { x: r.left, y: r.top, width: r.width, height: r.height });
+    document.body.appendChild(d);
+    return d;
+  }
+  function gatherTo(href) {
+    var picks = onScreenCards().slice(0, 3), to = stackRects();
+    try { sessionStorage.setItem("dz-stack", JSON.stringify({ srcs: picks.map(function (c) { return c.querySelector("img").getAttribute("src"); }), t: Date.now() })); } catch (e) {}
+    picks.forEach(function (c, j) {
+      var a = c.querySelector("a"), r = a.getBoundingClientRect(), d = cloneAt(c.querySelector("img"), r, 60 - j);
+      c.style.visibility = "hidden";
+      gsap.to(d, { x: to[j].left, y: to[j].top, width: to[j].width, height: to[j].height, duration: 0.5, delay: j * 0.04, ease: "power2.inOut" });
+    });
+    return picks;
+  }
   // another page (About, Contact): what shows rolls away first; the menu stays
   function goPage(href) {
     if (gone) return;
     gone = true;
-    Roll.leave(href, [contact, title, capList].concat(homeText), [seal].concat(marks, cards));
+    var keep = [];
+    if (href.split("?")[0] === CONTACT && phase === 1 && G === DESK && !reduce) keep = gatherTo(href);
+    Roll.leave(href, [contact, title, capList].concat(homeText),
+               [seal].concat(marks, cards.filter(function (c) { return keep.indexOf(c) < 0; })));
   }
   var ABOUT = new URL("about/", location.href).href, CONTACT = new URL("contact/", location.href).href;
   // the order going down: Home → About (scrolled through) → Work → Contact
@@ -671,12 +720,14 @@
     // (only what makes way: the mark, the seal and the contact block stay
     // where they are; the next page's mark comes out of the seal)
     push: function () {
-      return phase === 1 ? [list, caption]
+      // (desktop Work: the pictures stay where they are, they are gathered
+      // up into Contact's stack / roll away as the page changes)
+      return phase === 1 ? (G === DESK ? [caption] : [list, caption])
                          : [".line-design", ".line-studio", ".line-est", ".line-year"].map(q).filter(Boolean);
     },
     settle: function () { lastKey = ""; capKey = ""; }, // pictures and names placed again next frame
     pieces: function () {
-      return phase === 1 ? { texts: [title, capList], boxes: cards }
+      return phase === 1 ? { texts: [title, capList], boxes: G === DESK ? [] : cards }
                          : { texts: homeText, boxes: [] };
     },
     ignore: function (e) {
@@ -957,9 +1008,21 @@
         .map(function (el) { var r = Roll.text(el, "in"); r.set(0); return r; })
         .concat(keepMark ? [] : marks.map(function (m) { var r = Roll.box(m, "in"); r.set(0); return r; }));
       if (keepMark) Roll.flip(marks);
-      // the pictures fly in from every side (placeCards, flyIn)
+      // the pictures fly in from every side (placeCards, flyIn) — or, back
+      // from Contact, spread out of its stack to their places
       gsap.set(q(".work-list"), { autoAlpha: 1 });
-      if (!reduce) {
+      var spread = null;
+      try { spread = JSON.parse(sessionStorage.getItem("dz-spread") || "null"); sessionStorage.removeItem("dz-spread"); } catch (e) {}
+      if (spread && Date.now() - spread.t < 8000 && G === DESK && !reduce) {
+        active = placeCards(1, listS);                  // laid out at rest, to measure
+        onScreenCards().slice(0, 3).forEach(function (c, j) {
+          var from = spread.rects[j]; if (!from) return;
+          var a = c.querySelector("a"), r = a.getBoundingClientRect(), d = cloneAt(c.querySelector("img"), from, 60 - j);
+          c.style.visibility = "hidden";
+          gsap.to(d, { x: r.left, y: r.top, width: r.width, height: r.height, duration: 0.75, delay: 0.05 + j * 0.06, ease: "power2.inOut",
+                       onComplete: function () { c.style.visibility = ""; d.remove(); } });
+        });
+      } else if (!reduce) {
         flyIn = 0;
         gsap.to({ v: 0 }, { v: 1, duration: 2.6, ease: "none", delay: 0.15 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0),
                             onUpdate: function () { flyIn = this.targets()[0].v; } });
