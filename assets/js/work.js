@@ -564,6 +564,7 @@
       }
       // while travelling in, not the picture that rests above the first
       var show = f > 0 && (piled || (p > -LEN && p < max)) && (f >= 1 || pw > -LEN * 0.5);
+      if (gatherK > 0 && picks && picks.indexOf(c) >= 0) show = true; // (gathering: the third may come from below the screen)
       c.classList.toggle("is-on", show);
       if (show) {
         var pos = p, sc = 1, dim = 0, op = 1;
@@ -573,10 +574,13 @@
           dim = -d * 0.22;                  // and darkens
           op = Math.max(0, 1 + d * 1.15);   // gone once the next one covers it (none peeks out at rest)
         } else if (piled) { op = 0; }
-        c.style.opacity = String(op);
+        c.style.opacity = String(op * (1 - gatherK));  // (gathering: the others fade)
         c.style.zIndex = String(100 + Math.round(d * 10)); // the next one always on top
         c.style.filter = dim > 0.005 ? "brightness(" + (1 - dim).toFixed(3) + ")" : "";
-        if (G.axis === "y") gsap.set(c, { x: 0, y: pos * unit, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "50% 0%" });
+        c.dataset.rest = (pos * unit).toFixed(2);
+        var gj = gatherK > 0 && picks ? picks.indexOf(c) : -1;
+        if (gj >= 0) gatherCard(c, gj);
+        else if (G.axis === "y") gsap.set(c, { x: 0, y: pos * unit, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "50% 0%" });
         else gsap.set(c, { x: pos * unit, y: cardTop * unit, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "0% 50%" });
       } else c.style.opacity = "0";
       // the current project is the picture level with its name: desktop,
@@ -607,7 +611,7 @@
     prevS = listS;
     var t = tl ? tl.time() : 0;
     var f = Math.max(0, Math.min(1, (t - ENTER_AT) / (PHASE_T - ENTER_AT)));
-    var key = f.toFixed(4) + "|" + listS.toFixed(4) + "|" + flyIn.toFixed(4);
+    var key = f.toFixed(4) + "|" + listS.toFixed(4) + "|" + flyIn.toFixed(4) + "|" + gatherK.toFixed(4);
     if (key !== lastKey) { active = placeCards(f, listS); lastKey = key; }
     // the names follow the picture level with them, a step at a time
     showCaption(phase === 1 && t >= CAPTION_AT ? active : -1, listS);
@@ -685,24 +689,46 @@
     document.body.appendChild(d);
     return d;
   }
-  function gatherTo(href) {
-    var picks = onScreenCards().slice(0, 3), to = stackRects();
-    try { sessionStorage.setItem("dz-stack", JSON.stringify({ srcs: picks.map(function (c) { return c.querySelector("img").getAttribute("src"); }), t: Date.now() })); } catch (e) {}
-    picks.forEach(function (c, j) {
-      var a = c.querySelector("a"), r = a.getBoundingClientRect(), d = cloneAt(c.querySelector("img"), r, 60 - j);
-      c.style.visibility = "hidden";
-      gsap.to(d, { x: to[j].left, y: to[j].top, width: to[j].width, height: to[j].height, duration: 0.5, delay: j * 0.04, ease: "power2.inOut" });
-    });
-    return picks;
+  /* The gathering runs with the push towards Contact (gatherK 0 … 1, done
+     well before the page changes), or by itself from the menu: the three
+     pictures shrink and travel to the stack, the rest fade. */
+  var gatherK = 0, picks = null, gatherTo = null, gatherTween = null;
+  function setGather(k) {
+    k = Math.max(0, Math.min(1, k));
+    if (k > 0 && !picks) { picks = onScreenCards().slice(0, 3); gatherTo = stackRects(); }
+    gatherK = k;
+    lastKey = "";               // placed again next frame
+    if (k <= 0) { picks = null; gatherTo = null; }
+  }
+  function gatherCard(c, j) {
+    var t = gatherTo[j], a = c.querySelector("a"), wr = work.getBoundingClientRect();
+    var e = MOVE(gatherK), w0 = a.offsetWidth || 1;
+    var lx = wr.left + c.offsetLeft, ly = wr.top + c.offsetTop;   // its place without a transform
+    var p0 = { x: 0, y: (parseFloat(c.dataset.rest) || 0) };
+    gsap.set(c, { x: p0.x + (t.left - lx - p0.x) * e, y: p0.y + (t.top - ly - p0.y) * e,
+                  scale: 1 + (t.width / w0 - 1) * e, rotation: 0, rotationX: 0, transformOrigin: "0% 0%" });
+    c.style.opacity = "1";
+    c.style.filter = "";
+    c.style.zIndex = String(300 - j);
   }
   // another page (About, Contact): what shows rolls away first; the menu stays
   function goPage(href) {
     if (gone) return;
     gone = true;
-    var keep = [];
-    if (href.split("?")[0] === CONTACT && phase === 1 && G === DESK && !reduce) keep = gatherTo(href);
-    Roll.leave(href, [contact, title, capList].concat(homeText),
-               [seal].concat(marks, cards.filter(function (c) { return keep.indexOf(c) < 0; })));
+    var toStack = href.split("?")[0] === CONTACT && phase === 1 && G === DESK && !reduce;
+    function go() {
+      var keep = toStack && picks ? picks : [];
+      if (toStack) {
+        try { sessionStorage.setItem("dz-stack", JSON.stringify({ srcs: keep.map(function (c) { return c.querySelector("img").getAttribute("src"); }), t: Date.now() })); } catch (e) {}
+      }
+      Roll.leave(href, [contact, title, capList].concat(homeText),
+                 [seal].concat(marks, cards.filter(function (c) { return keep.indexOf(c) < 0; })));
+    }
+    if (toStack && gatherK < 1) {
+      // (from the menu: gathered first, then the page changes)
+      var o = { k: gatherK };
+      gatherTween = gsap.to(o, { k: 1, duration: 0.7 * (1 - gatherK), ease: "none", onUpdate: function () { setGather(o.k); }, onComplete: go });
+    } else go();
   }
   var ABOUT = new URL("about/", location.href).href, CONTACT = new URL("contact/", location.href).href;
   // the order going down: Home → About (scrolled through) → Work → Contact
@@ -726,6 +752,12 @@
                          : [".line-design", ".line-studio", ".line-est", ".line-year"].map(q).filter(Boolean);
     },
     settle: function () { lastKey = ""; capKey = ""; }, // pictures and names placed again next frame
+    // pushing on to Contact (desktop): the pictures gather into its stack,
+    // done by just past half the push, before the page changes
+    onPull: function (p, dir) {
+      if (phase !== 1 || G !== DESK || reduce || gone) return;
+      setGather(dir > 0 ? p / 0.55 : 0);
+    },
     pieces: function () {
       return phase === 1 ? { texts: [title, capList], boxes: G === DESK ? [] : cards }
                          : { texts: homeText, boxes: [] };

@@ -530,6 +530,7 @@
       root.style.setProperty("--pull", p.toFixed(3));
       root.classList.toggle("is-pulling-next", p > 0 && dir > 0);
       root.classList.toggle("is-pulling-prev", p > 0 && dir < 0);
+      if (o.onPull) o.onPull(p, dir); // (the page may move its own pieces with the push)
       // the content, pushed away (up for the next page, down for the one before)
       var els = p > 0 && o.push ? o.push() : pushed;
       // (as far as the name travels and more, so the name has the room)
