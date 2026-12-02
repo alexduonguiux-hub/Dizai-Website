@@ -996,12 +996,11 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 /* IMPACTFUL in grey, upright (Figma 76:29099: Regular, #929292, one space after INTO) */
 .ab-em { font-style: normal; color: var(--grey); }
 .ab-photo-box { display: block; position: relative; margin-top: calc(var(--u) * 39); } /* the gap is outside the box: the sheet covers the box */
-/* the photo hangs like a sheet of paper pinned at its top edge, as the
-   Work pictures do (about.js; the arch is cut into the picture itself, so
-   it keeps its shape as the paper bends) */
-.ab-photo-box.has-sheet { perspective: 1100px; }
-.ab-photo-box.has-sheet .ab-photo { visibility: hidden; }
-.ab-photo-box.is-flat .ab-photo { transform-origin: 50% 0; will-change: transform; }
+/* the photo grows with the scroll (about.js: the box's scale, and on
+   phones its move): the picture on its own GPU layer, as it was while it
+   swayed like paper, so it is only scaled and moved, never drawn again,
+   every frame (phones stuttered without it) */
+.ab-photo { transform-origin: 50% 0; will-change: transform; }
 .ab-photo {
   display: block;
   width: calc(var(--u) * 696); /* Figma 195:12146: 696 × 464, warmed (#cdc2b0 multiplied in the file) */
