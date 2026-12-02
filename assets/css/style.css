@@ -740,6 +740,10 @@ body::after {
 .cp-stack span:nth-child(2) { left: calc(var(--u) * 16.7); }
 .cp-stack span:nth-child(3) { left: 0; }
 .cp-stack img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cp-stack { display: block; cursor: pointer; }
+.cp-stack span { transition: translate 0.35s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.cp-stack:hover span:nth-child(1), .cp-stack:focus-visible span:nth-child(1) { translate: 8px -4px; } /* a hint it opens: the pile fans out a little */
+.cp-stack:hover span:nth-child(2), .cp-stack:focus-visible span:nth-child(2) { translate: 4px -2px; }
 .cp-big {
   font-size: var(--fs);
   font-weight: 400;
