@@ -337,20 +337,6 @@
      row's place, colour, blur and line follow how far it is from the
      current spot (u, in rows), so the move is as smooth as the pictures'. */
   var GAP = 16;                  // px between the names
-  var INK = [28, 28, 28], PALE = [205, 205, 205];
-  // (the theme's: light or dark, theme.js)
-  function themeCols() {
-    var cs = getComputedStyle(root);
-    function rgb(v, d) {
-      var t = (cs.getPropertyValue(v) || "").trim(), m = /^#?([0-9a-f]{6})$/i.exec(t);
-      if (m) return [0, 2, 4].map(function (i) { return parseInt(m[1].substr(i, 2), 16); });
-      m = /^rgb\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(t); // (rgb(r g b) too)
-      return m ? [+m[1], +m[2], +m[3]] : d;
-    }
-    INK = rgb("--ink", INK); PALE = rgb("--pale", PALE);
-  }
-  themeCols();
-  window.addEventListener("dz-theme", function () { themeCols(); capKey = ""; lastKey = ""; });
   var slots = [], capShown = -1, capOn = false, slotsFor = null, capKey = "", capOff = null;
   // no single word alone on the last line: the last two words are tied
   // with a no-break space (text-wrap: pretty in the CSS evens the rest)
@@ -420,7 +406,9 @@
       sl.li.style.transform = "translateY(" + ys[i].toFixed(2) + "px)";
       sl.li.style.opacity = Math.max(0, Math.min(1, edge)).toFixed(3);
       sl.li.style.filter = blur > 0.02 ? "blur(" + blur.toFixed(2) + "px)" : "";
-      sl.name.style.color = "rgb(" + [0, 1, 2].map(function (j) { return Math.round(INK[j] + (PALE[j] - INK[j]) * t); }).join(",") + ")";
+      // (a mix of the theme's own colours, not a fixed one: turning the
+      // theme over changes them at once, with nothing left behind)
+      sl.name.style.color = t <= 0.001 ? "" : "color-mix(in srgb, var(--pale) " + (Math.min(1, t) * 100).toFixed(1) + "%, var(--ink))";
       // the line and the kind: only the current one; the line unfolds
       // with its space (clipped to it, never over the next name)
       var g = open(u);
@@ -1005,7 +993,7 @@
     else drive(contactOut.set, 0, 1, 0.06, 0.3);
     // Work: WORK rolls in where it stays (desktop on the foot, mobile under
     // the mark), the mark slides in
-    drive(function (v) { gsap.set(title, { y: G.titleY2() * unit, color: "rgb(" + INK.join(",") + ")" }); showTitle(v); }, 0, 1, 0.4, 0.45);
+    drive(function (v) { gsap.set(title, { y: G.titleY2() * unit }); showTitle(v); }, 0, 1, 0.4, 0.45);
     // the mark: out of the seal and over to its place, then the turn;
     // no seal (phones): it slides in turning
     if (markFrom) drive(travelMark, 0, 1, 0.08, 0.62);
