@@ -227,8 +227,20 @@
     var flow = document.querySelector(".ab-flow"), title = document.querySelector(".ab-title");
     var easeIO = function (x) { return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
     var PIN = 0.6;
+    // the photo grows on a value that glides after a wheel's notches (a
+    // little every frame), so it grows evenly; straight under a finger
+    var smTop = sc.scrollTop, wheelin = false;
+    sc.addEventListener("wheel", function () { wheelin = true; }, { passive: true });
+    window.addEventListener("touchstart", function () { wheelin = false; }, { passive: true });
+    gsap.ticker.add(function (time, dt) {
+      var t = sc.scrollTop;
+      if (smTop === t) return;
+      if (!wheelin || Math.abs(t - smTop) > sc.clientHeight * 2) smTop = t;
+      else { smTop += (t - smTop) * (1 - Math.pow(1 - 0.22, Math.min(3, dt / 16.67))); if (Math.abs(t - smTop) < 0.5) smTop = t; }
+      stage();
+    });
     var stage = function () {
-      var vh = sc.clientHeight, top = sc.scrollTop;
+      var vh = sc.clientHeight, top = wheelin ? smTop : sc.scrollTop;
       var phone = matchMedia(Roll.PHONE).matches;
       if (flow) {
         var D = phone ? vh * PIN : 0;
