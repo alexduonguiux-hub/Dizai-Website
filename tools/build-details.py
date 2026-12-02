@@ -141,7 +141,6 @@ def build(stamp):
   <script src="../../assets/js/detail.js?v={stamp}"></script>
   <script src="../../assets/js/cursor.js?v={stamp}"></script>
   <script src="../../assets/js/theme.js?v={stamp}"></script>
-  <script src="../../assets/js/distort.js?v={stamp}"></script>
 </body>
 </html>
 '''
