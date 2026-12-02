@@ -24,16 +24,18 @@
   var OVAL =
     '<img class="hold-old" alt="">' +
     '<svg viewBox="0 0 195.432 231">' +
-      // (the oval twice round, from the left: so the words can sit about
-      // any point of it, the start included, without being cut)
-      '<defs><path id="hold-oval" d="M24.816 115.5a72.9 90.7 0 1 1 145.8 0a72.9 90.7 0 1 1 -145.8 0a72.9 90.7 0 1 1 145.8 0a72.9 90.7 0 1 1 -145.8 0"/></defs>' +
-      // HOLD IT twice, at the top and at the bottom, a star at each side
-      // (as the seal's own lettering: no third one to crowd the round)
+      // (the oval three times round, from the left, the words on the middle
+      // round: so none is ever cut at either end)
+      '<defs><path id="hold-oval" d="M24.816 115.5a72.9 90.7 0 1 1 145.8 0a72.9 90.7 0 1 1 -145.8 0a72.9 90.7 0 1 1 145.8 0a72.9 90.7 0 1 1 -145.8 0a72.9 90.7 0 1 1 145.8 0a72.9 90.7 0 1 1 -145.8 0"/></defs>' +
+      // HOLD IT three times, one at the top, evenly round the oval (a
+      // third of the way apart, by length), a star halfway between each
       '<g class="hold-grow"><text class="hold-seal-text" text-anchor="middle">' +
-        '<textPath href="#hold-oval" startOffset="50%">*</textPath>' +
-        '<textPath href="#hold-oval" startOffset="62.5%">HOLD IT</textPath>' +
-        '<textPath href="#hold-oval" startOffset="75%">*</textPath>' +
-        '<textPath href="#hold-oval" startOffset="87.5%">HOLD IT</textPath>' +
+        '<textPath href="#hold-oval" startOffset="41.667%">HOLD IT</textPath>' +
+        '<textPath href="#hold-oval" startOffset="47.222%">*</textPath>' +
+        '<textPath href="#hold-oval" startOffset="52.778%">HOLD IT</textPath>' +
+        '<textPath href="#hold-oval" startOffset="58.333%">*</textPath>' +
+        '<textPath href="#hold-oval" startOffset="63.889%">HOLD IT</textPath>' +
+        '<textPath href="#hold-oval" startOffset="36.111%">*</textPath>' +
       '</text></g>' +
     "</svg>";
   var kind = "", old = null;
