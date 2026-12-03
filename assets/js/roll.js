@@ -18,6 +18,7 @@
 
   // the phone layout (style.css): phones, and tablets held upright
   var PHONE = "(max-width: 720px), (orientation: portrait) and (max-width: 1100px)";
+  var TAB = "(orientation: portrait) and (min-width: 721px) and (max-width: 1100px)"; // (uses the phone layout, but keeps the contact block everywhere)
   var RISE = 0.45;  // em: how far a letter travels…
   var RISE_MAX = 18; // …but never more than this many px: big type only
                      // shifts a little while it blurs into focus
@@ -425,13 +426,13 @@
      page. Going to another page of the site it does not roll away and
      back: its place is noted, and on the next page it glides from there
      to its own place (on the same spot it just stays). A phone shows it
-     only on Home / Work. */
+     only on Home / Work; a tablet shows it everywhere, as a desktop does. */
   var CONTACT = "address.contact";
   function keepsContact(href) {
     var u = new URL(href, location.href);
     if (u.origin !== location.origin) return false;
     var home = !/\/(about|contact|work\/[^/]+)\/?$/.test(u.pathname);
-    return home || !matchMedia(PHONE).matches;
+    return home || !matchMedia(PHONE).matches || matchMedia(TAB).matches;
   }
   var arrival, leadUntil = 0;
   var GLIDE = 0.6; // s: the block's move; the new page's own pieces come in once it is under way
