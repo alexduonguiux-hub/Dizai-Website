@@ -68,13 +68,13 @@ def build(stamp):
   <link rel="icon" type="image/svg+xml" href="../../favicon.svg?v=7">
   <link rel="shortcut icon" href="../../favicon.ico?v=7">
   <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png?v=7">
-  <meta name="theme-color" content="#f0efee">
+  <meta name="theme-color" content="#1c1c1c">
   <meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
   <link rel="preload" href="../../assets/fonts/AnNamGolden-VF.woff2?v=0.935n" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/img/detail/{key}-01.jpg?v={stamp}" as="image">
   <link rel="prefetch" href="../{nxt["slug"]}/?v={stamp}">
   <script>/* WebKit: Safari, any iPhone / iPad browser (the grain, style.css) */ if (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Android/.test(navigator.userAgent)) document.documentElement.classList.add("is-webkit");</script>
-  <script>/* dark, if chosen, or else if the system is (theme.js) */ try {{ var t = localStorage.getItem("dz-theme"); if (t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)) {{ document.documentElement.classList.add("is-dark"); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = "#1c1c1c"; }} }} catch (e) {{}}</script>
+  <script>/* dark by default; light only once chosen (theme.js) */ try {{ var t = localStorage.getItem("dz-theme"); if (t !== "light") document.documentElement.classList.add("is-dark"); else {{ var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = "#f0efee"; }} }} catch (e) {{ document.documentElement.classList.add("is-dark"); }}</script>
   <script>/* the menu as it was on the page before, for a moment (roll.js) */ (function () {{ try {{ var n = JSON.parse(sessionStorage.getItem("dz-nav") || "null"); if (n && n.i >= 0 && Date.now() - n.t < 10000 && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.setAttribute("data-nav-from", n.i); }} catch (e) {{}} }})();</script>
   <!-- from page to page: the browser shows this page as soon as it can,
        often before it has all come in and its fonts are on (a blank sheet

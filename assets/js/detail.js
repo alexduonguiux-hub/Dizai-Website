@@ -166,20 +166,35 @@
   /* ---------- coming in ---------- */
   function play(r, delay, then) {
     var o = { v: 0 };
-    gsap.to(o, { v: 1, duration: reduce ? 0.01 : 0.85, delay: reduce ? 0 : delay + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
+    gsap.to(o, { v: 1, duration: reduce ? 0.01 : r.dur || 0.85, delay: reduce ? 0 : delay + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
                  onUpdate: function () { r.set(o.v); }, onComplete: then });
   }
   function enter() {
     titleFoot();
     layout();
     place();
-    var ins = [title].concat(info, facts).map(function (el) { var r = Roll.text(el, "in"); r.set(0); return r; });
+    /* In turn: the title and the contact block as on every page; then the
+       scope of work comes out of a blur as one block; once it is in, the
+       description and the launch line are typed out together; once they
+       are, Visit project (and the scroll hint) come out of a blur */
+    function roll(el, opts) { var r = Roll.text(el, "in", opts); r.set(0); return r; }
+    function pick(sel) { return facts.filter(function (el) { return el.matches(sel); }); }
+    var heads = [title].concat(info).map(function (el) { return roll(el); });
+    var scope = pick(".dt-services").map(function (el) { return roll(el, { whole: true }); });
+    var typed = pick(".dt-desc, .dt-meta").map(function (el) { return roll(el, { type: true }); });
+    var after = pick(".dt-visit, .dt-hint").map(function (el) { return roll(el, { whole: true }); });
     var pic = Roll.box(first, "in"); pic.set(0);
     done();
-    var n = ins.length;
-    ins.forEach(function (r, i) {
-      play(r, 0.05 + i * 0.14, i === n - 1 ? function () { entered = true; place(); } : null);
-    });
+    var BLOCK = 0.85;
+    heads.forEach(function (r, i) { play(r, 0.05 + i * 0.14); });
+    var t = 0.05 + heads.length * 0.14;
+    scope.forEach(function (r) { play(r, t); });
+    if (scope.length) t += BLOCK;
+    var typing = 0;
+    typed.forEach(function (r) { play(r, t); typing = Math.max(typing, r.dur || BLOCK); });
+    t += typing;
+    if (!after.length) after = [{ set: function () {} }];
+    after.forEach(function (r, i) { play(r, t + i * 0.14, i === after.length - 1 ? function () { entered = true; place(); } : null); });
     play(pic, 0.25);
   }
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(enter);

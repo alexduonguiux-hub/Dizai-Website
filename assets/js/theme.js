@@ -4,7 +4,8 @@
    round the ring meanwhile), the whole design turns over to the other
    theme, in a circle spreading from the logo (a view transition; at once
    where there is none). The choice is kept (localStorage "dz-theme"); the
-   page's head puts html.is-dark on before it is first drawn. */
+   page's head puts html.is-dark on before it is first drawn (dark is the
+   default: light only once chosen). */
 (function () {
   "use strict";
 
@@ -164,16 +165,14 @@
     try { localStorage.setItem("dz-theme", dark ? "dark" : "light"); } catch (e) {}
     paint(dark);
   }
-  /* Not chosen here (nothing kept): the theme follows the system's, also
-     when that changes while the page is open. Chosen in another tab, or
-     the page shown again from the back / forward cache: as it is kept. */
-  var sys = matchMedia("(prefers-color-scheme: dark)");
+  /* Dark unless light has been chosen (whatever the system's). Chosen in
+     another tab, or the page shown again from the back / forward cache:
+     as it is kept. */
   function kept() { try { return localStorage.getItem("dz-theme"); } catch (e) { return null; } }
   function sync() {
-    var t = kept(), dark = t === "dark" || (t !== "light" && sys.matches);
+    var dark = kept() !== "light";
     if (dark !== root.classList.contains("is-dark")) paint(dark);
   }
-  if (sys.addEventListener) sys.addEventListener("change", sync); else if (sys.addListener) sys.addListener(sync);
   window.addEventListener("storage", function (e) { if (e.key === "dz-theme" || e.key === null) sync(); });
   window.addEventListener("pageshow", function (e) { if (e.persisted) sync(); });
   function turn(el) {
