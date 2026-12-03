@@ -824,7 +824,7 @@
      Work → About above, Contact below. Over the projects the wheel runs
      the list instead. */
   Roll.gate({
-    canNext: function () { return !busy && !gone && !root.classList.contains("is-loading"); },
+    canNext: function () { return !busy && !gone && (!root.classList.contains("is-loading") || root.classList.contains("is-emerging")); }, // (open once Home shows through the loader's hand-off)
     canPrev: function () { return phase === 1 && !busy && !gone; },
     next: function () { goPage(phase === 0 ? ABOUT : CONTACT, true); },
     prev: function () { goPage(ABOUT, true); }, // About opens at its top

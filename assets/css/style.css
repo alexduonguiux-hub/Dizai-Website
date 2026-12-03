@@ -1685,14 +1685,14 @@ html:has(body.page-contact), body.page-contact { overscroll-behavior-y: none; }
   .ab-more-text { flex-direction: column; justify-content: space-between; gap: 0; }
   .ab-shot { width: calc(var(--u) * 252); height: calc(var(--u) * 336); }
   .ab-p { width: calc(var(--u) * 252); }
-  .ab-end { margin-top: 0; padding-top: calc(var(--u) * 357); }
+  .ab-end { margin-top: 0; padding-top: calc(var(--u) * 295); min-height: 0; } /* (Figma 230:23537: spaced by its own measures, not stretched to a screen) */
   .ab-svcs { gap: calc(var(--u) * 13); }
   .ab-svc-name { font-size: calc(var(--u) * 134); gap: calc(var(--u) * 13); }
   .ab-svc--2 .ab-svc-name { width: auto; padding-left: calc(var(--u) * 61); }
-  .ab-svc--1 .ab-num { left: calc(var(--u) * 281); }
+  .ab-svc--1 .ab-num { left: calc(var(--u) * 281); top: calc(var(--u) * -55); } /* (above its first line, Figma 230:23593) */
   .ab-svc--2 .ab-num { left: auto; right: calc(100% - var(--u) * 233); }
   .ab-svc--3 .ab-num { left: auto; right: calc(100% - var(--u) * 296); }
-  .ab-foot { margin-top: calc(var(--u) * 175); }
+  .ab-foot { margin-top: calc(var(--u) * 120); }
 
   /* Contact (230:28795): the mark top centre, the contact block top left;
      SHARE US / YOUR PROBLEMS 160 down, HELLO@ / DIZAI. / STUDIO (134) 8

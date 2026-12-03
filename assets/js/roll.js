@@ -813,6 +813,10 @@
     window.addEventListener("touchmove", function (e) {
       if (!t || t.off || done) return;
       var dx = e.touches[0].clientX - t.x, dy = t.y - e.touches[0].clientY; // dy > 0: pulling up, on to the next
+      // (a page that does not scroll, like Home: a finger put down a moment
+      // too early — the loader still handing over, the page just opened —
+      // is not a dead swipe: the way opens as soon as it can)
+      if (!sc) { var nw = performance.now(); if (!t.next) t.next = can(1) && resting(nw); if (!t.prev) t.prev = can(-1) && resting(nw); }
       if (!t.dir) {
         if (Math.abs(dy) < 10 || Math.abs(dx) > Math.abs(dy)) return;  // sideways: not ours
         t.dir = dy > 0 ? 1 : -1;
