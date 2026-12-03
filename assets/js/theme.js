@@ -9,7 +9,7 @@
   "use strict";
 
   var root = document.documentElement;
-  var HOLD = 1000, SPREAD_MS = 900;
+  var HOLD = 1000, SPREAD_MS = 900, TAP_SHOW = 3000;
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var LOGOS = ".type-row .seal, .work-mark:not(.work-mark--tint), .cp-mark:not(.is-tint)";
 
@@ -127,7 +127,7 @@
     void ring.offsetWidth; // (shown as it was, then the change runs)
     ring.classList.add("is-on"); load.classList.add("is-on");
   }
-  function hide(now) {
+  function hide(now, wait) {
     clearTimeout(hideT);
     // (back the other way: HOLD IT goes in behind the mark, then the
     // seal's own lettering comes back out; only then is the ring put away)
@@ -136,7 +136,7 @@
       ring.classList.remove("is-on", "is-holding"); load.classList.remove("is-on", "is-holding");
       if (now) gone(); else hideT = setTimeout(gone, 900);
     };
-    if (now) off(); else hideT = setTimeout(off, 250);
+    if (now) off(); else hideT = setTimeout(off, wait || 250);
   }
 
   function release() {
@@ -153,11 +153,29 @@
     holdT = setTimeout(function () { release(); turn(el); }, HOLD);
   }
 
-  function setTheme(dark) {
+  // the browser's bar takes the paper's colour too
+  var meta = document.querySelector('meta[name="theme-color"]'), META = { light: "#f0efee", dark: "#1c1c1c" }; // (as in the head: the light one is in the page, the dark one put there by its script)
+  function paint(dark) {
     root.classList.toggle("is-dark", dark);
-    try { localStorage.setItem("dz-theme", dark ? "dark" : "light"); } catch (e) {}
+    if (meta) meta.content = dark ? META.dark : META.light;
     window.dispatchEvent(new Event("dz-theme"));
   }
+  function setTheme(dark) {
+    try { localStorage.setItem("dz-theme", dark ? "dark" : "light"); } catch (e) {}
+    paint(dark);
+  }
+  /* Not chosen here (nothing kept): the theme follows the system's, also
+     when that changes while the page is open. Chosen in another tab, or
+     the page shown again from the back / forward cache: as it is kept. */
+  var sys = matchMedia("(prefers-color-scheme: dark)");
+  function kept() { try { return localStorage.getItem("dz-theme"); } catch (e) { return null; } }
+  function sync() {
+    var t = kept(), dark = t === "dark" || (t !== "light" && sys.matches);
+    if (dark !== root.classList.contains("is-dark")) paint(dark);
+  }
+  if (sys.addEventListener) sys.addEventListener("change", sync); else if (sys.addListener) sys.addListener(sync);
+  window.addEventListener("storage", function (e) { if (e.key === "dz-theme" || e.key === null) sync(); });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) sync(); });
   function turn(el) {
     var dark = !root.classList.contains("is-dark");
     var r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -198,8 +216,13 @@
   window.addEventListener("pointerup", function (e) {
     if (!start || e.pointerId !== start.id) return;
     release();
-    if (e.pointerType !== "mouse") hide();
+    // (a finger: a tap leaves HOLD IT up a while to be read, the way the
+    // pointer's hover keeps it; a touch anywhere else puts it away)
+    if (e.pointerType !== "mouse") hide(false, TAP_SHOW);
   });
+  window.addEventListener("pointerdown", function (e) {
+    if (e.pointerType !== "mouse" && cur && !start && !(e.target.closest && e.target.closest(".dz-holdable"))) hide();
+  }, true);
   window.addEventListener("pointercancel", function (e) {
     if (!start || e.pointerId !== start.id) return;
     release(); hide();
