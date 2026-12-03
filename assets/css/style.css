@@ -45,6 +45,7 @@
 
   --gutter: max(16px, calc(100vw * 40 / 1512));
   --text-sm: max(14px, calc(100vw * 18 / 1512)); /* Dinh Tuong SemiBold 18 (Figma "Improved") */
+  color-scheme: only light; /* (its own dark below: no browser's forced darkening over it) */
 }
 
 /* Dark (theme.js: hold the logo): paper and ink trade places. The blend
