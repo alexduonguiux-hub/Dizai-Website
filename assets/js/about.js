@@ -66,7 +66,7 @@
   var marks = q(".ab-mark");
   var texts = q(".ab-line, .ab-roll, " +
                 ".dt-title, .dt-desc, .dt-meta li, .dt-next-kicker, .dt-next-title").filter(shown); // About + project pages
-  var photos = q(".ab-photo-box, .dt-shot");
+  var photos = q(".ab-photo-box, .ab-shot, .dt-shot");
   // the content scrolls in its own frame under the menu and mark
   var sc = document.querySelector(".ab-scroll") || document.scrollingElement;
   if (sc.focus) { sc.setAttribute("tabindex", "-1"); try { sc.focus({ preventScroll: true }); } catch (e) {} } // arrow keys scroll it
@@ -88,9 +88,10 @@
 
   /* ---------- rolling in ---------- */
   // (rising into view without a blur)
-  var pieces = texts.filter(function (el) { return !el.closest(".ab-svc"); }) // (the services slide in instead, below)
+  var say = document.querySelector(".ab .ab-say");
+  var pieces = texts.filter(function (el) { return !el.closest(".ab-svc") && !(say && !reduce && el.closest(".ab-text")); }) // (the services slide in instead, below; the statement and the words under it come in with the scroll)
     .map(function (el) { return { el: el, r: Roll.text(el, "in", { blur: false }), on: false, after: !!el.closest(".ab-text") }; })
-    .concat(photos.map(function (el) { return { el: el, r: Roll.box(el, "in", { blur: false }), on: false, box: true }; }));
+    .concat(photos.filter(function (el) { return !(el.classList.contains("ab-shot") && !reduce); }).map(function (el) { return { el: el, r: Roll.box(el, "in", { blur: false }), on: false, box: true }; }));
   pieces.forEach(function (p) { p.r.set(0); });
 
   var queued = 0, queueT = 0;
@@ -246,6 +247,91 @@
     stage();
   }
 
+  /* ---------- words that come in with the scroll ----------
+     Tied to the scroll (a little behind it, so a wheel's notches glide),
+     the words come in one after another, left to right and line by line,
+     from when the text's top is FROM of the screen down to when its foot
+     is TO; going back up they go again. Each takes the time of SPAN words.
+     - The statement (Rooted in… / —crafting…) sits pale (16%) and its
+       words darken as it is read.
+     - Under it the paragraph and WHAT WE SERVE ↓ are hidden, and each
+       word comes out of a blur, sharpening as it shows. */
+  function wordScroll(box, paras, o) {
+    var words = [];
+    paras.forEach(function (pp) {
+      var ws = pp.textContent.trim().split(/\s+/);
+      pp.textContent = "";
+      ws.forEach(function (w, i) {
+        var sp = document.createElement("span");
+        sp.className = "ab-word";
+        sp.textContent = w + (i < ws.length - 1 ? " " : "");
+        pp.appendChild(sp);
+        words.push(sp);
+      });
+    });
+    var want = 0, now = -1, N = words.length, SPAN = o.span || 3;
+    var aim = function () {
+      var vh = sc.clientHeight, r = box.getBoundingClientRect(), top0 = sc.getBoundingClientRect().top;
+      var phone = matchMedia(Roll.PHONE).matches;
+      var from = vh * (phone ? o.from[1] : o.from[0]), to = vh * (phone ? o.to[1] : o.to[0]);
+      var a = from - (r.top - top0), b = (r.bottom - top0) - to; // (gone so far, still to go)
+      want = atEnd() ? 1 : Math.max(0, Math.min(1, a / Math.max(1, a + b)));
+    };
+    var paint = function (v) {
+      var x = v * (N + SPAN);
+      words.forEach(function (w, i) {
+        var k = Math.max(0, Math.min(1, (x - i) / SPAN));
+        w.style.opacity = k >= 1 ? "" : (o.lo + (1 - o.lo) * k).toFixed(3);
+        if (o.blur) w.style.filter = k >= 1 ? "" : "blur(" + (o.blur * (1 - k)).toFixed(2) + "px)";
+      });
+    };
+    gsap.ticker.add(function (time, dt) {
+      if (now === want) return;
+      var f = 1 - Math.pow(1 - 0.12, Math.min(3, dt / 16.67));
+      now = now < 0 ? want : now + (want - now) * f;
+      if (Math.abs(want - now) < 0.0005) now = want;
+      paint(now);
+    });
+    paint(0);
+    sc.addEventListener("scroll", aim, { passive: true });
+    window.addEventListener("resize", aim);
+    aim();
+  }
+  if (say && !reduce) {
+    wordScroll(say, [].slice.call(say.querySelectorAll("p")), { lo: 0.16, from: [0.85, 0.8], to: [0.5, 0.6] });
+    var more = document.querySelector(".ab .ab-more-text");
+    if (more) wordScroll(more, [].slice.call(more.querySelectorAll(".ab-p, .ab-serve")), { lo: 0, blur: 10, span: 4, from: [0.95, 0.92], to: [0.6, 0.7] });
+  }
+
+  /* ---------- the picture under the statement opens with the scroll ----------
+     (Figma 221:14363: the NUFF laptop) Coming up the screen it is
+     uncovered from its foot upwards in its frame, the picture inside
+     settling from a little larger (SHOT_Z) to its size; tied to the
+     scroll, a little behind it, and closing again going back up. */
+  var shot = document.querySelector(".ab .ab-shot");
+  if (shot && !reduce) {
+    var shotImg = shot.querySelector("img"), SHOT_Z = 0.25;
+    var shotWant = 0, shotNow = -1;
+    var shotAim = function () {
+      var vh = sc.clientHeight, r = shot.getBoundingClientRect(), top0 = sc.getBoundingClientRect().top;
+      // (from its top at the screen's foot to its top 40% of the screen higher)
+      shotWant = atEnd() ? 1 : Math.max(0, Math.min(1, (vh - (r.top - top0)) / (vh * 0.55)));
+    };
+    var ease = function (x) { return 1 - Math.pow(1 - x, 3); };
+    gsap.ticker.add(function (time, dt) {
+      if (shotNow === shotWant) return;
+      var f = 1 - Math.pow(1 - 0.1, Math.min(3, dt / 16.67));
+      shotNow = shotNow < 0 ? shotWant : shotNow + (shotWant - shotNow) * f;
+      if (Math.abs(shotWant - shotNow) < 0.0005) shotNow = shotWant;
+      var e = ease(shotNow);
+      shot.style.clipPath = shotNow >= 1 ? "" : "inset(" + ((1 - e) * 100).toFixed(2) + "% 0 0 0)";
+      shotImg.style.scale = shotNow >= 1 ? "" : (1 + SHOT_Z * (1 - e)).toFixed(4);
+    });
+    sc.addEventListener("scroll", shotAim, { passive: true });
+    window.addEventListener("resize", shotAim);
+    shotAim();
+  }
+
   // pieces still waiting below: measured again when the width changes
   // (their letters keep the line breaks of the width they were split at)
   var rw = innerWidth, rT = 0;
@@ -273,6 +359,11 @@
     var url = new URL(a.href, location.href);
     if (url.origin !== location.origin || a.target) return;           // other sites, mail, phone
     if (url.pathname === location.pathname && !url.hash) return;      // this page
+    if (url.pathname === location.pathname) {                         // WHAT WE SERVE ↓: down to the services, the last screen
+      e.preventDefault();
+      sc.scrollTo({ top: sc.scrollHeight, behavior: reduce ? "auto" : "smooth" });
+      return;
+    }
     e.preventDefault();
     leave(url.href);
   });
