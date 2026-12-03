@@ -208,7 +208,7 @@ a:hover, a.is-hover { --slnt: -10; } /* is-hover: a twin following a real link (
 a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 /* the big titles: AnNam Golden */
-.display, .cp-big, .ab-title, .ab-svc-name, .dt-title, .dt-next-title, .pull-cue {
+.display, .cp-big, .ab-title, .ab-say, .ab-svc-name, .dt-title, .dt-next-title, .pull-cue {
   font-family: "AnNam Golden", Georgia, serif;
 }
 /* the small links (Dinh Tuong has no slant axis): underlined on hover */
@@ -1124,9 +1124,10 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 .ab-photo { transform-origin: 50% 0; will-change: transform; }
 .ab-photo {
   display: block;
-  width: calc(var(--u) * 696); /* Figma 195:12146: 696 × 464, warmed (#cdc2b0 multiplied in the file) */
-  height: calc(var(--u) * 464);
+  width: calc(var(--u) * 448); /* Figma 213:13599: 448 × 598, the picture's top in it */
+  height: calc(var(--u) * 598);
   object-fit: cover;
+  object-position: 50% 0;
 }
 /* Small type (Figma "Improved" 172:10843): Dinh Tuong, SemiBold 18 in caps
    for labels and links, 16 at line height 1.2 for paragraphs. Trimmed to
@@ -1144,25 +1145,36 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   text-transform: uppercase;
 }
 .ab-num, .ab-cta, .ab-foot > * { display: block; margin: -0.2em 0; }
-.ab-text p {
-  margin: -0.25em 0;
+/* Figma 213:13589: under the photo (40), the statement in caps across the
+   page (AnNam Golden Medium 52, line height 1), its last part carried on
+   from the photo's left edge (531 on the page: 491 in) in 941; 40 under it
+   the paragraph (Dinh Tuong 16, line height 1.2) in the photo's 450 */
+.ab-text {
+  align-self: stretch;
+  margin-top: calc(var(--u) * 40);
+  text-align: left;
+}
+.ab-say {
+  margin: -0.15em 0;         /* (line height 1, the caps 0.7: trimmed to cap top / baseline) */
+  font-size: calc(var(--u) * 52);
+  font-weight: 500;
+  line-height: 1;
+  text-transform: uppercase;
+  text-wrap: pretty;
+}
+.ab-say p { margin: 0; }
+.ab-say .ab-say-on { margin-left: calc(var(--u) * 491); width: calc(var(--u) * 941); }
+.ab-p {
+  width: calc(var(--u) * 450);
+  margin: calc(var(--u) * 40 - 0.25em) 0 -0.25em calc(var(--u) * 491);
   font-family: "Dinh Tuong", "AnNam Golden", Georgia, serif;
   font-variation-settings: normal;
   font-style: normal;
   font-weight: 400;
   font-size: var(--dt-p);
   line-height: 1.2;
-  text-align: center;
   text-transform: none;
   text-wrap: pretty;
-}
-/* the two paragraphs, centred on every screen, 20 apart (Figma 172:10855 / 172:10875) */
-.ab-text {
-  width: calc(var(--u) * 450);
-  margin-top: calc(var(--u) * 40);
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--u) * 20);
 }
 /* the last screen: the services in the room above the foot, a touch under
    its middle (Figma 172:10843: the screen from 1677, the rows 209 → 609,
@@ -1254,8 +1266,12 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
      EXPERIENCE centred in 336, DESIGN / SYSTEM to the right; each number
      beside the first word; the foot: LINKEDIN over FACEBOOK, © 2024 right */
   .ab-photo-box { margin-top: calc(var(--u) * 40); }
-  .ab-photo { width: calc(var(--u) * 358); height: calc(var(--u) * 238); } /* Figma 195:12147 */
-  .ab-text { width: 100%; margin-top: calc(var(--u) * 40); }
+  .ab-photo { width: calc(var(--u) * 358); height: calc(var(--u) * 478); } /* Figma 213:13711 */
+  /* (Figma 213:13686: the statement 30, its last part from 93 in, in 265;
+     the paragraph across the page) */
+  .ab-say { font-size: calc(var(--u) * 30); }
+  .ab-say .ab-say-on { margin-left: calc(var(--u) * 93); width: calc(var(--u) * 265); }
+  .ab-p { width: auto; margin-left: 0; }
   .ab-end { margin-top: calc(var(--u) * 40); padding-top: calc(var(--u) * 225); } /* (40 above: nothing of the paragraph peeks in over the last screen) */ /* the services 241 down the last screen, under the mark */
   .ab-svcs { gap: calc(var(--u) * 7); }
   .ab-svc { display: block; }

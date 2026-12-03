@@ -138,9 +138,9 @@
 
   /* ---------- About: the photo grows, the services come together ----------
      (Figma "Improved" About-viewport 195:12154 → About 195:12050)
-     The first screen shows the photo small (215 × 143 under the title; on
-     phones 169 × 112 on the screen's foot, 195:12226); as
-     the page scrolls it grows to its full 696 × 464 (a scale on the box,
+     The first screen shows the photo small (107 × 143 under the title; on
+     phones 169 wide on the screen's foot, 195:12226); as
+     the page scrolls it grows to its full 448 × 598 (a scale on the box,
      the layout keeps the full size), and only then do the two paragraphs
      under it come in. Further down, the three services slide in from
      outside the screen, from both sides (USER INTERFACE from the left,
@@ -150,8 +150,10 @@
   var growBox = document.querySelector(".ab .ab-photo-box");
   var svcs = q(".ab-svc");
   if ((growBox || svcs.length) && !reduce) {
-    // small on the first screen: 215 of 696 wide (desktop), 169 of 358 (phones, Figma 195:12226)
-    var S0 = function () { return matchMedia(Roll.PHONE).matches ? 169 / 358 : 215 / 696; };
+    // small on the first screen: 143 of its 598 tall on a desktop (under
+    // the title, within the first screen, as the landscape photo was), 169
+    // of 358 wide on phones (Figma 195:12226)
+    var S0 = function () { return matchMedia(Roll.PHONE).matches ? 169 / 358 : 143 / 598; };
     grown = !growBox;
     var easeOut = function (x) { return 1 - Math.pow(1 - x, 3); };
     /* Phones (Figma 210:12863): the first screen has the title in its
