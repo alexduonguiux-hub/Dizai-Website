@@ -70,6 +70,21 @@ def build(stamp):
   <script>/* WebKit: Safari, any iPhone / iPad browser (the grain, style.css) */ if (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Android/.test(navigator.userAgent)) document.documentElement.classList.add("is-webkit");</script>
   <script>/* dark, if chosen (theme.js) */ try {{ if (localStorage.getItem("dz-theme") === "dark") document.documentElement.classList.add("is-dark"); }} catch (e) {{}}</script>
   <script>/* the menu as it was on the page before, for a moment (roll.js) */ (function () {{ try {{ var n = JSON.parse(sessionStorage.getItem("dz-nav") || "null"); if (n && n.i >= 0 && Date.now() - n.t < 10000 && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.setAttribute("data-nav-from", n.i); }} catch (e) {{}} }})();</script>
+  <!-- from page to page: the browser shows this page as soon as it can,
+       often before it has all come in and its fonts are on (a blank sheet
+       for a few frames). Until then the last page stays on the screen. -->
+  <!-- (and the snapshot of the last page, taken as it goes, came out blank
+       now and then while its grain was moving: the grain holds still for it) -->
+  <script>addEventListener("pageswap", function (e) {{ if (e.viewTransition) document.documentElement.classList.add("dz-swap"); }});
+    addEventListener("pageshow", function () {{ document.documentElement.classList.remove("dz-swap"); }});
+    addEventListener("pagereveal", function (e) {{ var vt = e.viewTransition, d = document, r = d.documentElement; if (!vt) return;
+    var ready = function () {{ return d.readyState !== "loading" && (!d.fonts || d.fonts.status === "loaded"); }};
+    vt.ready.then(function () {{
+      var o = {{ duration: 2000, fill: "both" }}, a = [r.animate({{ opacity: [1, 1] }}, Object.assign({{ pseudoElement: "::view-transition-old(root)" }}, o)), r.animate({{ opacity: [0, 0] }}, Object.assign({{ pseudoElement: "::view-transition-new(root)" }}, o))];
+      var done = function () {{ a.forEach(function (x) {{ x.finish(); }}); }}, t = setTimeout(done, 1200), frame = function () {{ return new Promise(function (f) {{ requestAnimationFrame(f); }}); }};
+      (d.readyState === "loading" ? new Promise(function (f) {{ d.addEventListener("DOMContentLoaded", f); }}) : Promise.resolve()).then(frame)
+        .then(function () {{ return d.fonts ? d.fonts.ready : 0; }}).then(frame).then(function () {{ if (ready()) {{ clearTimeout(t); done(); }} }});
+    }}).catch(function () {{}}); }});</script>
   <link rel="stylesheet" href="../../assets/css/style.css?v={stamp}">
   <!-- an old copy of this page (held in the browser's cache) loads the
        current one: version.json is always fetched fresh -->

@@ -273,6 +273,12 @@ body::after {
   background-image: url("../img/noise-webkit.png?v=1");
   mix-blend-mode: normal;
 }
+/* leaving for the next page: the grain goes out of the way (the next page
+   has its own), and the cursor with it. Both are blended into the page,
+   and with them on, the browser's picture of this page (taken as it goes,
+   and shown until the next one is in) now and then came out blank */
+html.dz-swap body::after,
+html.dz-swap .cursor { display: none; } /* (at once: anything still fading as the picture is taken spoils it too) */
 @keyframes grain {
   0%   { transform: translate(0, 0); }
   11%  { transform: translate(-37px, 52px); }
