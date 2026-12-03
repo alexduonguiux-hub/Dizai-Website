@@ -178,7 +178,7 @@
     done();
     var n = ins.length;
     ins.forEach(function (r, i) {
-      play(r, 0.05 + i * 0.07, i === n - 1 ? function () { entered = true; place(); } : null);
+      play(r, 0.05 + i * 0.14, i === n - 1 ? function () { entered = true; place(); } : null);
     });
     play(pic, 0.25);
   }

@@ -45,6 +45,7 @@
   // opts.blur false: the letters only rise (and fade), no blur
   function text(el, dir, opts) {
     if (dir === "in" && isArrival(el)) return glideIn();
+    if (dir === "in" && !(opts && opts.whole)) return words(el, opts);
     if (!RUN) return whole(el, dir, opts);
     var split = null, last = -1;
 
@@ -179,6 +180,69 @@
       },
       revert: doRevert,
       resplit: function () { if (split) { var v = last; doRevert(); last = -1; api.set(v); } }
+    };
+    return api;
+  }
+
+  /* Coming in, word by word (the way About's small paragraph comes in
+     with the scroll): each word out of a blur and into focus, one after
+     another along the text, so the eye is led through it in order. The
+     progress v (0 … 1) sweeps over the words, each taking WORD_SPAN words'
+     worth of it. The text is split into word spans while it moves (the
+     line breaks stay as they are: the spaces are kept as text) and put
+     back as plain text once it is in. While it moves it carries
+     .is-fading, like the others. */
+  var WORD_SPAN = 3;
+  function words(el, opts) {
+    var noBlur = !!(opts && opts.blur === false) || !!(el.closest && el.closest(".site-nav"));
+    var last = -1, ws = null, held = null;
+    function doSplit() {
+      ws = [];
+      textNodes(el).forEach(function (tn) {
+        var frag = document.createDocumentFragment();
+        tn.nodeValue.split(/(\s+)/).forEach(function (w) {
+          if (!w) return;
+          if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+          var sp = document.createElement("span");
+          sp.className = "rw";
+          sp.textContent = w;
+          frag.appendChild(sp);
+          ws.push(sp);
+        });
+        tn.parentNode.replaceChild(frag, tn);
+      });
+      if (!ws.length) { ws = null; held = whole(el, "in", opts); return; } // (no words: the element as one)
+      var fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+      ws.blur = noBlur ? 0 : Math.min(24, fs * 0.12 + 6); // (px: 8 for small type, a soft 24 at most for the big titles)
+      el.classList.add("is-fading");
+    }
+    function doRevert() {
+      if (held) { held.revert(); held = null; }
+      if (!ws) return;
+      ws.forEach(function (w) { if (w.parentNode) w.parentNode.replaceChild(document.createTextNode(w.textContent), w); });
+      el.normalize();
+      el.classList.remove("is-fading");
+      ws = null;
+    }
+    var api = {
+      set: function (v) {
+        v = clamp01(v);
+        if (v === last) return;
+        last = v;
+        if (v >= 1) { doRevert(); el.style.visibility = ""; return; } // (at rest the real text is back)
+        if (!ws && !held) doSplit();
+        if (held) return held.set(v);
+        var n = ws.length, x = v * (n - 1 + WORD_SPAN);
+        for (var i = 0; i < n; i++) {
+          var k = clamp01((x - i) / WORD_SPAN);
+          k = 1 - (1 - k) * (1 - k); // (a soft landing)
+          var st = ws[i].style;
+          st.opacity = k >= 1 ? "" : k.toFixed(3);
+          st.filter = k >= 1 || k <= 0 || !ws.blur ? "" : "blur(" + (ws.blur * (1 - k)).toFixed(2) + "px)";
+        }
+      },
+      revert: doRevert,
+      resplit: function () { if (ws) { var v = last; doRevert(); last = -1; api.set(v); } }
     };
     return api;
   }
@@ -324,7 +388,7 @@
       var r = els[0].getBoundingClientRect();
       if (r.height) {
         gsap.fromTo(els, { x: from.x - r.left, y: from.y - r.top, scale: from.h / r.height, transformOrigin: "0 0" },
-                         { x: 0, y: 0, scale: 1, duration: 0.8, ease: "power3.inOut",
+                         { x: 0, y: 0, scale: 1, duration: 0.6, ease: "power3.inOut",
                            onComplete: function () { gsap.set(els, { clearProps: "transform,transformOrigin" }); turn(); } });
         return;
       }
@@ -367,7 +431,7 @@
     return home || !matchMedia(PHONE).matches;
   }
   var arrival, leadUntil = 0;
-  var GLIDE = 0.75; // s: the block's move; the new page's own pieces come in after it
+  var GLIDE = 0.6; // s: the block's move; the new page's own pieces come in once it is under way
   function loadArrival() {
     if (arrival === undefined) {
       arrival = null;
@@ -391,7 +455,7 @@
       var el = [].slice.call(document.querySelectorAll(CONTACT)).filter(function (e) { return e.getClientRects().length; })[0];
       var r = el && el.getBoundingClientRect();
       if (!r || (Math.abs(a.x - r.left) < 1 && Math.abs(a.y - r.top) < 1)) { leadUntil = -1; return 0; }
-      leadUntil = performance.now() + (GLIDE - 0.1) * 1000;
+      leadUntil = performance.now() + GLIDE * 0.45 * 1000; // (not the whole glide: an empty screen meanwhile read as a stall)
     }
     return leadUntil < 0 ? 0 : Math.max(0, (leadUntil - performance.now()) / 1000);
   }
@@ -461,7 +525,7 @@
                      (boxes || []).filter(function (el) { return shown(el) && el.style.visibility !== "hidden"; })); // (not one a push has taken away already)
     var o = { v: 0 }, gone = false;
     function go() { if (!gone) { gone = true; location.href = href; } }
-    gsap.to(o, { v: 1, duration: dur == null ? 0.5 : dur, ease: "none", onComplete: go,
+    gsap.to(o, { v: 1, duration: dur == null ? 0.38 : dur, ease: "none", onComplete: go,
                  onUpdate: function () { rs.forEach(function (r, i) { r.set(o.v * 1.25 - i * 0.03); }); } });
     setTimeout(go, 1200); // never get stuck here
   }
@@ -645,7 +709,7 @@
        DOWN_S to go back out), and the page changes only once it is there
        (going: the push is locked at full, nothing can call it back). */
     var target = 0, tdir = 1, going = false, raf = 0, lastT = 0;
-    var UP_S = 0.75, DOWN_S = 0.4;
+    var UP_S = 0.55, DOWN_S = 0.4;
     function loop(now) {
       raf = 0;
       var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 1 / 60;
@@ -661,7 +725,7 @@
         // away into a blur), as the page changes
         if (cue) {
           var out = text(cue, "out"), ov = { v: 0 };
-          if (window.gsap) window.gsap.to(ov, { v: 1, duration: 0.45, ease: "none", onUpdate: function () { out.set(ov.v); } });
+          if (window.gsap) window.gsap.to(ov, { v: 1, duration: 0.35, ease: "none", onUpdate: function () { out.set(ov.v); } });
           else out.set(1);
         }
         (tdir > 0 ? o.next : o.prev)();

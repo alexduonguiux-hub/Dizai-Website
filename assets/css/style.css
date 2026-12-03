@@ -433,6 +433,19 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   top: calc(100cqi * 231 / 1432 - 0.7em);
   color: var(--grey);
 }
+/* …with a small beat once Home is in: a short dip down and back, twice,
+   then a rest (a hint that scrolling on is the way to go). transform:
+   Roll's way in and out moves it with translate, which this leaves be */
+@keyframes hint-nudge {
+  0%, 44%, 100% { transform: none; color: var(--grey); }
+  8%  { transform: translateY(0.28em); color: var(--ink); }
+  16% { transform: none; }
+  24% { transform: translateY(0.28em); color: var(--ink); }
+  34% { transform: none; color: var(--grey); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.is-loading):not(.is-emerging) .scroll-hint { animation: hint-nudge 3.2s cubic-bezier(0.45, 0, 0.35, 1) 1.2s infinite; }
+}
 
 /* ---------- Scrolling on to the next page (DzRoll.gate) ----------
    A deliberate push past the end shows as it builds (--pull 0 … 1): the
@@ -638,8 +651,9 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 /* letters in their own boxes may not wrap apart (the phone menu's narrow
    columns broke "WORK" into "WOR / K"); the real line breaks are <br>s */
 .is-rolling { white-space: nowrap; }
-/* the big lines clip what overshoots their cap box; not while letters rise */
-.display.is-rolling { overflow: visible; }
+/* the big lines clip what overshoots their cap box; not while letters rise
+   or words come in out of their blur (the blur reaches past the box) */
+.display.is-rolling, .display.is-fading { overflow: visible; }
 /* decorations that are not letters (the ✱ between LinkedIn and Facebook)
    fade while their text rolls */
 .is-rolling li + li::before { opacity: 0; transition: opacity 0.25s; }
@@ -1100,6 +1114,23 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   padding: var(--gutter);
 }
 .ab-scroll::-webkit-scrollbar { display: none; }
+/* the content fades as it goes up under the menu, the mark and the
+   contact block, down to 20% at the head (about.js measures the band:
+   --ab-fade-a … -b; eased: many stops, so no edge shows) */
+.ab .ab-scroll {
+  --ab-fade: linear-gradient(to bottom,
+    rgb(0 0 0 / 0.2) 0,
+    rgb(0 0 0 / 0.2) var(--ab-fade-a, 0px),
+    rgb(0 0 0 / 0.232) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.15),
+    rgb(0 0 0 / 0.328) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.3),
+    rgb(0 0 0 / 0.488) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.45),
+    rgb(0 0 0 / 0.68) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.6),
+    rgb(0 0 0 / 0.856) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.78),
+    rgb(0 0 0 / 0.96) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.9),
+    #000 var(--ab-fade-b, 0px));
+  -webkit-mask-image: var(--ab-fade);
+          mask-image: var(--ab-fade);
+}
 .page-about .is-invert, .page-detail .is-invert { color: var(--twin-w); mix-blend-mode: difference; }
 .page-about .is-tint, .page-detail .is-tint { color: var(--twin-t); mix-blend-mode: plus-lighter; pointer-events: none; }
 .ab-flow {
@@ -1131,16 +1162,30 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 .ab-br-m { display: none; } /* a line break only on phones */
 /* IMPACTFUL in grey, upright (Figma 76:29099: Regular, #929292, one space after INTO) */
 .ab-em { font-style: normal; color: var(--grey); }
-.ab-photo-box { display: block; position: relative; margin-top: calc(var(--u) * 79); overflow: hidden; } /* (Figma 221:14363: 80 under the title) */ /* the gap is outside the box: the sheet covers the box */
-/* the photo grows with the scroll (about.js: the box's scale, and on
-   phones its move): the picture on its own GPU layer, as it was while it
-   swayed like paper, so it is only scaled and moved, never drawn again,
-   every frame (phones stuttered without it) */
-.ab-photo { will-change: transform; }
-.ab-photo {
+/* Figma 221:14363 (214:13770): the photo across the whole screen, edge to
+   edge (1512 × 851; phones 390 × 260), 80 under the title, warmed
+   (#cdc2b0 multiplied in the file). It zooms up to that from a smaller
+   size with the scroll (about.js: the box's scale, and on phones its
+   move), and the picture inside it is taller than the frame and slides
+   up in it a little as the frame goes up the screen (about.js, translate) */
+.ab-photo-box {
   display: block;
-  width: calc(var(--u) * 696); /* Figma 214:13771: 696 × 464, warmed (#cdc2b0 multiplied in the file) */
-  height: calc(var(--u) * 464);
+  position: relative;
+  align-self: stretch;
+  margin: calc(var(--u) * 79) calc(var(--gutter) * -1) 0;
+  aspect-ratio: 1512 / 851;
+  overflow: hidden;
+}
+/* (its own GPU layer: only scaled and moved, never drawn again, every
+   frame — phones stuttered without it) */
+.ab-photo, .ab-shot img { will-change: translate, scale; }
+.ab-photo {
+  position: absolute;
+  left: 0;
+  top: -8%;
+  display: block;
+  width: 100%;
+  height: 116%;              /* the room it slides in: 8% above and below */
   object-fit: cover;
 }
 /* Small type (Figma "Improved" 172:10843): Dinh Tuong, SemiBold 18 in caps
@@ -1186,18 +1231,21 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   gap: calc(var(--u) * 99);
   margin: calc(var(--u) * 80) 0 0 calc(var(--u) * 368);
 }
-.ab-shot { flex: none; position: relative; overflow: hidden; } /* (the picture settles inside it: about.js) */
-.ab-shot img { will-change: scale; }
-/* hovered, a picture zooms in a little within its frame (a transform: the
-   scroll's own moves are on scale, about.js) */
-.ab-photo, .ab-shot img { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.ab-shot { flex: none; position: relative; overflow: hidden; width: calc(var(--u) * 308); height: calc(var(--u) * 410); } /* (the picture settles and slides inside it: about.js) */
+/* hovered, the picture under the statement zooms in a little within its
+   frame (a transform: the scroll's own moves are on scale and translate,
+   about.js); the big photo has no hover */
+.ab-shot img { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
 @media (hover: hover) {
-  .ab-photo-box:hover .ab-photo, .ab-shot:hover img { transform: scale(1.06); }
+  .ab-shot:hover img { transform: scale(1.06); }
 }
 .ab-shot img {
+  position: absolute;
+  left: 0;
+  top: -8%;
   display: block;
-  width: calc(var(--u) * 308);
-  height: calc(var(--u) * 410);
+  width: 100%;
+  height: 116%;
   object-fit: cover;
 }
 .ab-more-text { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
@@ -1306,7 +1354,11 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   .ab-pin { display: block; width: 100%; }
   .ab-pin::after { content: ""; display: block; height: var(--pin, 0px); } /* (room in its content: a sticky box keeps within that, not the padding) */
   .ab-head { display: flex; flex-direction: column; align-items: center; position: sticky; top: calc(44px + var(--u) * 104); } /* (from the frame's padding edge: its natural place) */
-  .ab-mark { top: 44px; }
+  .ab-mark { --ab-mark-top: 44px; top: var(--ab-mark-top); }
+  /* going down the page the mark goes away up out of the screen, and
+     comes back going up (about.js: html.ab-mark-away) */
+  .ab-mark-hides .ab-mark { transition: top 0.45s cubic-bezier(0.45, 0, 0.25, 1), opacity 0.3s ease; }
+  .ab-mark-away .ab-mark { top: calc(var(--u) * -64 - 12px); opacity: 0; pointer-events: none; }
   .page-about .cp-info { display: none; }
   .ab-title { font-size: calc(var(--u) * 70); gap: calc(var(--u) * 7); align-self: auto; align-items: center; margin-left: 0; }
   .ab-line--into { align-self: auto; }
@@ -1319,7 +1371,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
      beside the first word; the foot: LINKEDIN over FACEBOOK, © 2024 right */
   .ab-photo-box { margin-top: calc(var(--u) * 40); }
   .ab-text { margin-top: calc(var(--u) * 40); }
-  .ab-photo { width: calc(var(--u) * 358); height: calc(var(--u) * 238); } /* Figma 214:13774 */
+  .ab-photo-box { aspect-ratio: 390 / 260; } /* Figma 214:13774: edge to edge */
   /* (Figma 221:14363: the statement 30, its last part from 47 in, in 311;
      the paragraph across the page) */
   .ab-say { font-size: calc(var(--u) * 30); }
@@ -1328,7 +1380,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   .ab-more { margin: calc(var(--u) * 40) 0 0; }
   .ab-more-text { align-items: flex-start; }
   .ab-p { width: auto; }
-  .ab-shot img { width: 100%; height: calc(var(--u) * 476); } /* Figma 221:14353: 358 × 476 */
+  .ab-shot { width: 100%; height: calc(var(--u) * 476); } /* Figma 221:14353: 358 × 476 */
   .ab-end { margin-top: calc(var(--u) * 15); padding-top: calc(var(--u) * 225); } /* (Figma 221:14363: the services 240 under WHAT WE SERVE) */ /* the services 241 down the last screen, under the mark */
   .ab-svcs { gap: calc(var(--u) * 7); }
   .ab-svc { display: block; }

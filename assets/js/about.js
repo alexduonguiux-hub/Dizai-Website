@@ -59,6 +59,87 @@
     });
   }
 
+  /* ---------- the content fades under the top frame ----------
+     Scrolled up, the words ran into the menu, the mark and the contact
+     block (text over text, hard to read). The scrolling frame fades over a
+     long soft band round the lowest of them, down to 20% at the head
+     (style.css: .ab-scroll mask, --ab-fade-a / --ab-fade-b). As the page
+     opens (not scrolled yet) the band ends above the title, which shows
+     whole; the first stretch of scrolling takes it down to its place. */
+  var fadeFrame = document.querySelector(".ab .ab-scroll"), fadeRest = null, fadeFull = null;
+  var footBar = 0, footMark = 0, markVis = 1; // (phones: the mark goes away going down, markVis 0 … 1)
+  function fadeBand() {
+    if (!fadeFrame) return;
+    footBar = 0; footMark = 0;
+    q(".page-about .site-nav, .ab-info, .ab-mark").forEach(function (el) {
+      if (el.classList.contains("is-tint") || !shown(el)) return;
+      var r = el.getBoundingClientRect();
+      if (!r.height || r.top >= innerHeight / 3) return;
+      if (el.classList.contains("ab-mark")) {
+        // (where it is when shown: measured without its going away)
+        var h = el.offsetHeight, top = parseFloat(getComputedStyle(el).getPropertyValue("--ab-mark-top")) || 0;
+        footMark = Math.max(footMark, root.classList.contains("ab-mark-away") && top ? top + h : r.bottom);
+      } else footBar = Math.max(footBar, r.bottom);
+    });
+    footMark = Math.max(footMark, footBar);
+    if (!footMark) return;
+    fadeFull = null;
+    var foot = footBar + (footMark - footBar) * markVis;
+    fadeFull = [Math.max(0, foot - 40), foot + 90];
+    var title = document.querySelector(".ab-title"), tr = title && title.getBoundingClientRect();
+    var end = tr && tr.height ? Math.min(fadeFull[1], tr.top + fadeFrame.scrollTop - 6) : fadeFull[1];
+    fadeRest = [Math.max(0, Math.min(fadeFull[0], end - 120)), end];
+    fadeAt();
+  }
+  function fadeAt() {
+    if (!fadeRest) return;
+    var k = Math.min(1, fadeFrame.scrollTop / 150);
+    fadeFrame.style.setProperty("--ab-fade-a", (fadeRest[0] + (fadeFull[0] - fadeRest[0]) * k).toFixed(0) + "px");
+    fadeFrame.style.setProperty("--ab-fade-b", (fadeRest[1] + (fadeFull[1] - fadeRest[1]) * k).toFixed(0) + "px");
+  }
+  /* Phones: going down the page the mark goes away up out of the screen
+     (the band under the top frame then only covers the menu, and is that
+     much smaller); going back up, or near the top, it comes back */
+  function markFoot() {
+    if (!fadeFull) return;
+    var foot = footBar + (footMark - footBar) * markVis;
+    fadeFull = [Math.max(0, foot - 40), foot + 90];
+    fadeAt();
+  }
+  function pinRoom() { // (phones: the scroll the pin takes, style.css --pin; none on desktop)
+    var pin = document.querySelector(".ab-pin");
+    return pin ? parseFloat(getComputedStyle(pin).getPropertyValue("--pin")) || 0 : 0;
+  }
+  if (fadeFrame && !reduce) {
+    var lastY = fadeFrame.scrollTop, travel = 0, away = false, visTween = null;
+    var setAway = function (on) {
+      if (on === away) return;
+      away = on;
+      root.classList.add("ab-mark-hides"); // (from now on its moves are eased, style.css)
+      root.classList.toggle("ab-mark-away", on);
+      if (visTween) visTween.kill();
+      var o = { v: markVis };
+      visTween = gsap.to(o, { v: on ? 0 : 1, duration: 0.45, ease: "power2.inOut", onUpdate: function () { markVis = o.v; markFoot(); } });
+    };
+    fadeFrame.addEventListener("scroll", function () {
+      var y = fadeFrame.scrollTop, d = y - lastY;
+      lastY = y;
+      if (!matchMedia(Roll.PHONE).matches) { setAway(false); return; }
+      // (shown while the page holds still at the top — the pin, while the
+      // photo grows — and only goes once the content starts moving up)
+      var still = pinRoom() + 40;
+      if (y < still) { travel = 0; setAway(false); return; }
+      travel = (travel > 0) === (d > 0) ? travel + d : d;           // (one way at a time)
+      if (travel > 24) setAway(true);                               // a little way down: away
+      else if (travel < -24) setAway(false);                        // a little way back up: back
+    }, { passive: true });
+  }
+
+  fadeBand();
+  if (fadeFrame) fadeFrame.addEventListener("scroll", fadeAt, { passive: true });
+  window.addEventListener("resize", fadeBand);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fadeBand);
+
   /* the photo is a plain picture (no paper flutter on About either) */
 
   // the pieces, in page order: text rolls, pictures rise
@@ -89,25 +170,73 @@
   /* ---------- rolling in ---------- */
   // (rising into view without a blur)
   var say = document.querySelector(".ab .ab-say");
-  var pieces = texts.filter(function (el) { return !el.closest(".ab-svc") && !(say && !reduce && el.closest(".ab-text")); }) // (the services slide in instead, below; the statement and the words under it come in with the scroll)
+  /* The title comes in word by word, each word out of a blur and into
+     focus one after another — the same way the small paragraph further
+     down does with the scroll (wordScroll, below), here on a clock as the
+     page opens (titleIn) */
+  var titleWords = [];
+  if (!reduce) q(".ab .ab-title .ab-line").forEach(function (ln) {
+    [].slice.call(ln.childNodes).forEach(function (nd) {
+      if (nd.nodeType === 1) { titleWords.push(nd); return; } // (IMPACTFUL: one word, in its own grey)
+      if (nd.nodeType !== 3 || !nd.textContent.trim()) return;
+      var frag = document.createDocumentFragment();
+      nd.textContent.split(/(\s+)/).forEach(function (w) {
+        if (!w) return;
+        if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+        var sp = document.createElement("span");
+        sp.className = "ab-word";
+        sp.textContent = w;
+        frag.appendChild(sp);
+        titleWords.push(sp);
+      });
+      ln.replaceChild(frag, nd);
+    });
+  });
+  titleWords.forEach(function (w) { w.style.opacity = "0"; });
+  var WORD_GAP = 0.09, WORD_S = 0.6, WORD_BLUR = 0.12; // (s apart, s each, em of blur at the start)
+  function titleIn(delay) {
+    if (!titleWords.length) return;
+    var o = { t: 0 }, total = delay + (titleWords.length - 1) * WORD_GAP + WORD_S;
+    gsap.to(o, { t: total, duration: total, ease: "none", onUpdate: function () {
+      titleWords.forEach(function (w, i) {
+        var k = Math.max(0, Math.min(1, (o.t - delay - i * WORD_GAP) / WORD_S));
+        k = 1 - Math.pow(1 - k, 2); // (easing out, as the scroll's lag does)
+        w.style.opacity = k >= 1 ? "" : k.toFixed(3);
+        w.style.filter = k >= 1 || k <= 0 ? "" : "blur(" + (WORD_BLUR * (1 - k)).toFixed(3) + "em)";
+      });
+    } });
+  }
+  var pieces = texts.filter(function (el) { return !el.closest(".ab-svc") && !(say && !reduce && el.closest(".ab-text")) && !(titleWords.length && el.closest(".ab-title")); }) // (the services slide in instead, below; the statement and the words under it come in with the scroll; the title word by word)
     .map(function (el) { return { el: el, r: Roll.text(el, "in", { blur: false }), on: false, after: !!el.closest(".ab-text") }; })
     .concat(photos.filter(function (el) { return !(el.classList.contains("ab-shot") && !reduce); }).map(function (el) { return { el: el, r: Roll.box(el, "in", { blur: false }), on: false, box: true }; }));
   pieces.forEach(function (p) { p.r.set(0); });
 
   var queued = 0, queueT = 0;
-  function play(r, delay) {
+  function play(r, delay, own) { // (own: the delay is from now, not after the contact block's glide)
     var o = { v: 0 };
-    gsap.to(o, { v: 1, duration: reduce ? 0.01 : 0.9, delay: reduce ? 0 : delay + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
+    gsap.to(o, { v: 1, duration: reduce ? 0.01 : 0.9, delay: reduce ? 0 : delay + (!own && window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
                  onUpdate: function () { r.set(o.v); } });
   }
+  /* Coming in, the title follows the mark: the mark goes to its place at
+     the head (out of Home's seal, or rolling in), and as it gets there the
+     title's lines come in one after another from the top down (T0, then
+     LINE_GAP apart), leading the eye down the page; what else shows on
+     the first screen comes after them */
+  var T0 = 0, LINE_GAP = 0.15, arriving = 0;
+  var titleLines = q(".ab-title .ab-line");
+  try { T0 = sessionStorage.getItem("dz-mark") ? 0.42 : 0.3; } catch (e) { T0 = 0.3; } // (out of the seal: its glide takes 0.6 s)
   function reveal(p) {
     if (p.on) return;
     p.on = true;
+    var now = performance.now(), li = titleLines.indexOf(p.el);
+    if (!reduce && arriving && now < arriving) {
+      if (li >= 0) return play(p.r, T0 + li * LINE_GAP, true);
+      return play(p.r, T0 + Math.max(titleLines.length * LINE_GAP, titleWords.length * WORD_GAP + 0.15) + 0.14 * queued++, true);
+    }
     // pieces coming into view together go one after another
-    var now = performance.now();
     if (now - queueT > 250) queued = 0;
     queueT = now;
-    play(p.r, 0.08 * queued++);
+    play(p.r, 0.14 * queued++); // (one after another: the eye is led from one to the next)
   }
 
   // from Work / Contact the mark was already here: it stays and turns over
@@ -116,8 +245,10 @@
     var top = frame.map(function (el) { var r = Roll.text(el, "in"); r.set(0); return r; })
       .concat(keepMark ? [] : marks.map(function (el) { var r = Roll.box(el, "in"); r.set(0); return r; }));
     done();
+    arriving = performance.now() + 600; // (what comes into view now is the first screen)
+    titleIn(T0);
     if (keepMark) Roll.flip(marks);
-    top.forEach(function (r, i) { play(r, 0.1 + i * 0.07); });
+    top.forEach(function (r, i) { play(r, 0.1 + i * 0.14); });
     if ("IntersectionObserver" in window) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {
@@ -138,11 +269,11 @@
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(enter);
 
   /* ---------- About: the photo grows, the services come together ----------
-     (Figma "Improved" About-viewport 195:12154 → About 195:12050)
-     The first screen shows the photo small (215 × 143 under the title; on
-     phones 169 × 112 on the screen's foot, 195:12226); as
-     the page scrolls it grows to its full 696 × 464 (a scale on the box,
-     the layout keeps the full size), and only then do the two paragraphs
+     (Figma 221:14363) The first screen shows the photo smaller (696 of
+     the 1512 width under the title; on phones 169 of 390 on the screen's
+     foot, 195:12226); as the page scrolls it zooms up to the whole width
+     of the screen (a scale on the box, the layout keeps the full size),
+     and only then do the two paragraphs
      under it come in. Further down, the three services slide in from
      outside the screen, from both sides (USER INTERFACE from the left,
      USER EXPERIENCE from the right, DESIGN SYSTEM from the left), and meet
@@ -151,8 +282,10 @@
   var growBox = document.querySelector(".ab .ab-photo-box");
   var svcs = q(".ab-svc");
   if ((growBox || svcs.length) && !reduce) {
-    // small on the first screen: 215 of 696 wide (desktop), 169 of 358 (phones, Figma 195:12226)
-    var S0 = function () { return matchMedia(Roll.PHONE).matches ? 169 / 358 : 215 / 696; };
+    // smaller on the first screen: 696 of the screen's 1512 (the size it
+    // used to have; desktop), 169 of 390 (phones, Figma 195:12226); it
+    // zooms up to the whole width (Figma 221:14363)
+    var S0 = function () { return matchMedia(Roll.PHONE).matches ? 169 / 390 : 696 / 1512; };
     grown = !growBox;
     var easeOut = function (x) { return 1 - Math.pow(1 - x, 3); };
     /* Phones (Figma 210:12863): the first screen has the title in its
@@ -190,7 +323,14 @@
       // (phones: the room the pin takes; the head is sticky, style.css)
       if (pin) pin.style.setProperty("--pin", phone ? (vh * PIN).toFixed(0) + "px" : "0px");
       if (growBox) {
-        var k = Math.max(0, Math.min(1, top / (vh * (phone ? PIN : 0.45))));
+        // (desktop: full width by the time its top is near the screen's
+        // top — 12% down; phones: over the pin)
+        var k;
+        if (phone) k = Math.max(0, Math.min(1, top / (vh * PIN)));
+        else {
+          var boxAt = growBox.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; // (its top in the page: the scale is from the top, it does not move it)
+          k = Math.max(0, Math.min(1, top / Math.max(1, boxAt - vh * 0.12)));
+        }
         growBox.style.transformOrigin = "50% 0";
         var s0 = S0();
         growBox.style.scale = k >= 1 ? "" : (s0 + (1 - s0) * easeOut(k)).toFixed(4);
@@ -352,6 +492,31 @@
     sc.addEventListener("scroll", shotAim, { passive: true });
     window.addEventListener("resize", shotAim);
     shotAim();
+  }
+
+  /* ---------- the pictures slide up a little in their frames ----------
+     Each picture is taller than its frame (style.css: 8% more above and
+     below) and, as its frame goes up the screen with the page, slides up
+     inside it: from 8% low as the frame comes in at the foot to 8% high as
+     it leaves at the head, so it seems to go up a touch faster than the
+     page (a depth). Straight on the scroll, so it never lags behind it. */
+  var drifts = q(".ab .ab-photo-box, .ab .ab-shot").map(function (box) { return { box: box, img: box.querySelector("img"), at: null }; })
+    .filter(function (d) { return d.img; });
+  if (drifts.length && !reduce) {
+    var DRIFT = 0.08;
+    var drift = function () {
+      var vh = sc.clientHeight, top0 = sc.getBoundingClientRect().top;
+      drifts.forEach(function (d) {
+        var r = d.box.getBoundingClientRect(), h = d.box.offsetHeight;
+        var p = Math.max(0, Math.min(1, (vh - (r.top - top0)) / (vh + r.height)));
+        var y = Math.round((0.5 - p) * 2 * DRIFT * h * 10) / 10;
+        if (d.at === y) return;
+        d.at = y;
+        d.img.style.translate = "0 " + y + "px";
+      });
+    };
+    gsap.ticker.add(drift); // (every frame: the box also moves with its zoom and its way in)
+    drift();
   }
 
   // pieces still waiting below: measured again when the width changes
