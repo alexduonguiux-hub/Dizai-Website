@@ -242,10 +242,10 @@ a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
   margin-bottom: -0.14em;
 }
 
-/* Phone layout: phones, and tablets held upright (an iPad in portrait,
-   up to 1100 wide) — the desktop layout is drawn for a wide screen and
-   leaves an upright tablet half empty. Every "phone" rule below uses
-   @media (max-width: 720px), (orientation: portrait) and (max-width: 1100px)
+/* Phone layout: phones only (up to 720 wide). Tablets, upright too, keep
+   the desktop layout: the phone one's type was overwhelming on an iPad
+   held upright. Every "phone" rule below uses
+   @media (max-width: 720px)
    and the desktop-only ones its opposite; the scripts use the same test
    (DzRoll.PHONE). */
 
@@ -693,7 +693,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   color: var(--ink);
 }
 .wc-item:not(.is-active) .wc-cat { display: none; }
-@media (max-width: 720px), (orientation: portrait) and (max-width: 1100px) { .wc-cat { display: none; } }
+@media (max-width: 720px) { .wc-cat { display: none; } }
 .wc-item:not(.is-active) .wc-desc { display: none; }
 /* work.js places every row itself as the list runs (each row on its own
    spot; the line and the kind fade in and out instead of popping) */
@@ -702,7 +702,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 .wc-list.is-free .wc-item .wc-desc { display: block; }
 .wc-list.is-free .wc-item .wc-cat { display: block; }
 .wc-list.is-free .wc-name { transition: none; }
-@media (max-width: 720px), (orientation: portrait) and (max-width: 1100px) { .wc-list.is-free .wc-item .wc-cat { display: none; } }
+@media (max-width: 720px) { .wc-list.is-free .wc-item .wc-cat { display: none; } }
 /* the line under the name: AnNam Golden Regular 16 (Figma 23:22526), line
    height 1.1, trimmed to cap height / baseline like the rest (half-leading
    0.05em) */
@@ -733,6 +733,10 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 .work-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* the extra sheets blown in with the pictures as Work opens (work.js) */
 .work-ghost { pointer-events: none; visibility: hidden; }
+/* a picture not on screen is hidden outright, not only see-through: iPad
+   Safari let the 3D bands of the sheet inside show through opacity 0
+   (pink strips of the Zen picture by the scroll hint) */
+.work-card.is-gone { visibility: hidden; }
 .work-ghost span { display: block; aspect-ratio: 573 / 430; background-size: cover; background-position: center; transform-origin: 50% 0; will-change: transform; }
 /* the fluttering sheet (work.js) draws the image in nested bands; the <img>
    stays underneath for its size and alt text */
@@ -833,7 +837,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 /* Desktop layout on a tall screen (an iPad held upright): Home's type block
    is sized by the width, so it sits in the middle of the height instead of
    leaving the bottom half empty (on a 1512 × 813 screen this is 0) */
-@media (min-width: 721px) and (orientation: landscape), (min-width: 1101px) {
+@media (min-width: 721px) {
   /* the big lines' ink on the margins, left and right alike: the letters'
      own side room (D's on the left, O's and 4's on the right) is taken
      back, so DESIGN starts and STUDIO / 2024 end on the 40 margins like
@@ -860,7 +864,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
    under the mark, the projects (350 × 262) run right to left 8 apart under
    it; under them the current project's name and line, then the next four
    names (Figma 29:24528) */
-@media (max-width: 720px), (orientation: portrait) and (max-width: 1100px) {
+@media (max-width: 720px) {
   .work { --fs: calc(100cqi * 70 / 358); --u: calc(100cqi / 358); } /* WORK 70 (Figma 37:31645) */
   .work-mark { height: calc(var(--u) * 64); }
   .work-list { grid-template-columns: 1fr; }
@@ -951,7 +955,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 .is-return:not(.is-back) .hero { visibility: hidden; } /* (the menu stays shown: it stays put from page to page) */
 
 /* ---------- Mobile (Figma Home 13:8, 390 × 844) ---------- */
-@media (max-width: 720px), (orientation: portrait) and (max-width: 1100px) {
+@media (max-width: 720px) {
   :root { --text-sm: clamp(18px, calc(18px + (100vw - 430px) * 0.022), 28px); } /* 18 on phones, growing on a tablet held upright (26 at 820), with the big type */
 
   body {
@@ -1342,7 +1346,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 .is-entering .ab { visibility: hidden; }
 /* coming from a page with the mark in the same place: it is there at once */
 .dz-keep-mark .cp-mark, .dz-keep-mark .ab-mark { visibility: visible; }
-@media (max-width: 720px), (orientation: portrait) and (max-width: 1100px) {
+@media (max-width: 720px) {
   /* phone (units of 358): the title on four lines (70, 7 apart), the
      photo 171 × 228, everything 24 apart; the email on three lines (70) */
   .ab { --u: calc(100cqi / 358); }
@@ -1560,7 +1564,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 .dt-thumbs button.is-on, .dt-thumbs button:hover { opacity: 1; }
 .dt-thumbs img { display: block; width: calc(var(--u) * 53); height: calc(var(--u) * 33); object-fit: cover; }
 .is-entering .dt, .is-entering .page-detail .site-nav { visibility: hidden; }
-@media (max-width: 720px), (orientation: portrait) and (max-width: 1100px) {
+@media (max-width: 720px) {
   /* phone (Figma Work-Detail-00 mobile 41:5180, units of 358): the title
      (Regular 70) 54 down; 20 under it LAUNCH · CLIENT side by side, the
      services, the description (all 20 apart, centred); the small picture

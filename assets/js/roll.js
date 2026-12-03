@@ -17,7 +17,7 @@
   "use strict";
 
   // the phone layout (style.css): phones, and tablets held upright
-  var PHONE = "(max-width: 720px), (orientation: portrait) and (max-width: 1100px)";
+  var PHONE = "(max-width: 720px)";
   var RISE = 0.45;  // em: how far a letter travels…
   var RISE_MAX = 18; // …but never more than this many px: big type only
                      // shifts a little while it blurs into focus

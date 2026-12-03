@@ -579,6 +579,7 @@
         var ek = Math.max(0, Math.min(1, j ? (E - 0.32 - (j - 1) * 0.18) / 0.5 : E / 0.5)), on = rest && ek > 0;
         c.classList.toggle("is-on", on && ek >= 1);
         c.style.opacity = on ? (j && Y0 ? String(Math.min(1, ek * 6)) : "1") : "0";
+        c.classList.toggle("is-gone", !on);
         c.style.zIndex = String(130 - j); // (the one above covers the next until it is let down)
         c.style.filter = "";
         if (sheets[k]) sheets[k].fly = on ? (1 - ek) * 0.35 : 0;
@@ -609,6 +610,7 @@
         // the {About} name has come all the way in)
         var fa = fadeK * fadeK;
         c.style.opacity = String(op * (1 - gatherK) * (1 - fa));
+        c.classList.toggle("is-gone", !(op * (1 - gatherK) * (1 - fa) > 0.001));
         c.style.zIndex = String(100 + Math.round(d * 10)); // the next one always on top
         c.style.filter = (dim > 0.005 ? "brightness(" + (1 - dim).toFixed(3) + ") " : "") + (fa > 0.001 ? "blur(" + (fa * 14).toFixed(2) + "px)" : "");
         var lift = fa * 60;
@@ -618,7 +620,7 @@
         if (gj >= 0) gatherCard(c, gj);
         else if (G.axis === "y") gsap.set(c, { x: 0, y: pos * unit - lift, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "50% 0%" });
         else gsap.set(c, { x: pos * unit, y: cardTop * unit - lift, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "0% 50%" });
-      } else c.style.opacity = "0";
+      } else { c.style.opacity = "0"; c.classList.add("is-gone"); }
       // the current project is the picture level with its name: desktop,
       // the one spanning the current name's line (y 324: the list's foot is
       // the first picture's, Figma 309 + half a line);
@@ -764,7 +766,7 @@
     var p0 = { x: parseFloat(c.dataset.rx) || 0, y: parseFloat(c.dataset.ry) || 0 };
     gsap.set(c, { x: p0.x + (t.left - lx - p0.x) * e, y: p0.y + (t.top - ly - p0.y) * e,
                   scale: 1 + (t.width / w0 - 1) * e, rotation: 0, rotationX: 0, transformOrigin: "0% 0%" });
-    c.style.opacity = "1";
+    c.style.opacity = "1"; c.classList.remove("is-gone");
     c.style.filter = "";
     c.style.zIndex = String(300 - j);
   }
@@ -960,7 +962,7 @@
   /* ---------- GSAP: the Home → Work timeline ---------- */
 
   var mm = gsap.matchMedia();
-  mm.add({ mob: Roll.PHONE, desk: "(min-width: 721px) and (orientation: landscape), (min-width: 1101px)" }, function (ctx) {
+  mm.add({ mob: Roll.PHONE, desk: "(min-width: 721px)" }, function (ctx) {
     G = ctx.conditions.desk ? DESK : MOB;
     slots = []; // the names list is rebuilt for this layout
     on = true;
