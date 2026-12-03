@@ -1123,14 +1123,14 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
    --ab-fade-a … -b; eased: many stops, so no edge shows) */
 .ab .ab-scroll {
   --ab-fade: linear-gradient(to bottom,
-    rgb(0 0 0 / 0.2) 0,
-    rgb(0 0 0 / 0.2) var(--ab-fade-a, 0px),
-    rgb(0 0 0 / 0.232) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.15),
-    rgb(0 0 0 / 0.328) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.3),
-    rgb(0 0 0 / 0.488) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.45),
-    rgb(0 0 0 / 0.68) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.6),
-    rgb(0 0 0 / 0.856) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.78),
-    rgb(0 0 0 / 0.96) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.9),
+    rgb(0 0 0 / 0.1) 0,
+    rgb(0 0 0 / 0.1) var(--ab-fade-a, 0px),
+    rgb(0 0 0 / 0.136) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.15),
+    rgb(0 0 0 / 0.244) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.3),
+    rgb(0 0 0 / 0.424) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.45),
+    rgb(0 0 0 / 0.64) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.6),
+    rgb(0 0 0 / 0.838) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.78),
+    rgb(0 0 0 / 0.955) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.9),
     #000 var(--ab-fade-b, 0px));
   -webkit-mask-image: var(--ab-fade);
           mask-image: var(--ab-fade);

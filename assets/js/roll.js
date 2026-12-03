@@ -45,7 +45,9 @@
   // opts.blur false: the letters only rise (and fade), no blur
   function text(el, dir, opts) {
     if (dir === "in" && isArrival(el)) return glideIn();
-    if (dir === "in" && !(opts && opts.whole)) return words(el, opts);
+    // (Home's big lines keep their letters rolling up through the window:
+    // one word each, the word blur made one heavy smudge of them)
+    if (dir === "in" && !(opts && opts.whole) && !(el.closest && el.closest(".hero .type"))) return words(el, opts);
     if (!RUN) return whole(el, dir, opts);
     var split = null, last = -1;
 
