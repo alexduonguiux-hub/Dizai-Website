@@ -1650,6 +1650,7 @@ html:has(body.page-contact), body.page-contact { overscroll-behavior-y: none; }
   .services li:nth-child(n + 4) { display: none; } /* (three, as in Figma: the row has room for three) */
   .contact { top: var(--gutter); left: var(--gutter); right: auto; text-align: left; }
   .social { top: auto; bottom: var(--gutter); left: var(--gutter); right: auto; display: block; text-align: left; }
+  .cp-info { left: 0; } /* (the other pages' block sits in the content box already: on the margin like Home's) */
   .social li { display: block; }
   .social li + li::before { content: none; }
   .scroll-hint { top: auto; left: auto; right: var(--gutter); bottom: var(--gutter); text-align: right; }
