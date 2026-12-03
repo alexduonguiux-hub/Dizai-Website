@@ -1113,13 +1113,19 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   padding: var(--gutter);
 }
 .ab-scroll::-webkit-scrollbar { display: none; }
-/* under the menu, the mark and the contact block the content shows at
-   20% only — one even band down to just under the lowest of them, then a
-   short soft edge (about.js measures it: --ab-fade-a … -b) */
+/* the content fades as it goes up under the menu, the mark and the
+   contact block, down to 20% at the head (about.js measures the band:
+   --ab-fade-a … -b; eased: many stops, so no edge shows) */
 .ab .ab-scroll {
   --ab-fade: linear-gradient(to bottom,
     rgb(0 0 0 / 0.2) 0,
     rgb(0 0 0 / 0.2) var(--ab-fade-a, 0px),
+    rgb(0 0 0 / 0.232) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.15),
+    rgb(0 0 0 / 0.328) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.3),
+    rgb(0 0 0 / 0.488) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.45),
+    rgb(0 0 0 / 0.68) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.6),
+    rgb(0 0 0 / 0.856) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.78),
+    rgb(0 0 0 / 0.96) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.9),
     #000 var(--ab-fade-b, 0px));
   -webkit-mask-image: var(--ab-fade);
           mask-image: var(--ab-fade);

@@ -59,14 +59,14 @@
     });
   }
 
-  /* ---------- the content dims under the top frame ----------
+  /* ---------- the content fades under the top frame ----------
      Scrolled up, the words ran into the menu, the mark and the contact
-     block (text over text, hard to read). Under them the scrolling frame
-     shows at 20% only: one even band down to just under the lowest of
-     them, then a short soft edge (style.css: .ab-scroll mask, --ab-fade-a
-     / --ab-fade-b) — ending above the title as the page opens, so the
-     first screen shows whole. */
-  var fadeFrame = document.querySelector(".ab .ab-scroll");
+     block (text over text, hard to read). The scrolling frame fades over a
+     long soft band round the lowest of them, down to 20% at the head
+     (style.css: .ab-scroll mask, --ab-fade-a / --ab-fade-b). As the page
+     opens (not scrolled yet) the band ends above the title, which shows
+     whole; the first stretch of scrolling takes it down to its place. */
+  var fadeFrame = document.querySelector(".ab .ab-scroll"), fadeRest = null, fadeFull = null;
   function fadeBand() {
     if (!fadeFrame) return;
     var foot = 0;
@@ -76,13 +76,20 @@
       if (r.height && r.top < innerHeight / 3) foot = Math.max(foot, r.bottom);
     });
     if (!foot) return;
-    var a = foot + 8, b = a + 16;
+    fadeFull = [Math.max(0, foot - 40), foot + 90];
     var title = document.querySelector(".ab-title"), tr = title && title.getBoundingClientRect();
-    if (tr && tr.height) { b = Math.min(b, tr.top + fadeFrame.scrollTop - 4); a = Math.min(a, b - 8); }
-    fadeFrame.style.setProperty("--ab-fade-a", a.toFixed(0) + "px");
-    fadeFrame.style.setProperty("--ab-fade-b", b.toFixed(0) + "px");
+    var end = tr && tr.height ? Math.min(fadeFull[1], tr.top + fadeFrame.scrollTop - 6) : fadeFull[1];
+    fadeRest = [Math.max(0, Math.min(fadeFull[0], end - 120)), end];
+    fadeAt();
+  }
+  function fadeAt() {
+    if (!fadeRest) return;
+    var k = Math.min(1, fadeFrame.scrollTop / 150);
+    fadeFrame.style.setProperty("--ab-fade-a", (fadeRest[0] + (fadeFull[0] - fadeRest[0]) * k).toFixed(0) + "px");
+    fadeFrame.style.setProperty("--ab-fade-b", (fadeRest[1] + (fadeFull[1] - fadeRest[1]) * k).toFixed(0) + "px");
   }
   fadeBand();
+  if (fadeFrame) fadeFrame.addEventListener("scroll", fadeAt, { passive: true });
   window.addEventListener("resize", fadeBand);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fadeBand);
 
