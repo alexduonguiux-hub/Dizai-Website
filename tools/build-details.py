@@ -31,6 +31,12 @@ PROJECTS = [
 ]
 
 def esc(s): return html.escape(s, quote=False)
+# no single word alone on the last line: the last two words tied with a
+# no-break space (as Work's names, work.js noWidow), when there are 3 or more
+def nw(s):
+    if "<br>" in s or len(s.split()) < 3: return s
+    a, b = s.rsplit(" ", 1)
+    return a + "\u00a0" + b
 
 def build(stamp):
     for i, p in enumerate(PROJECTS):
@@ -132,12 +138,12 @@ def build(stamp):
       Saigon, Vietnam
     </address>
 
-    <h1 class="dt-title" style="--tw: {p["width"]}">{p["title"]}</h1>
+    <h1 class="dt-title" style="--tw: {p["width"]}">{nw(p["title"])}</h1>
     <div class="dt-facts">
       <p class="dt-hint trim" aria-hidden="true">{{Scroll to view}}</p>
       <p class="dt-services trim">{services}</p>
-      <p class="dt-desc">{esc(p["desc"])}</p>
-      <p class="dt-meta">Launch: {p["launch"]} • Client: {esc(p["client"])}</p>
+      <p class="dt-desc">{nw(esc(p["desc"]))}</p>
+      <p class="dt-meta">{nw("Launch: " + str(p["launch"]) + " • Client: " + esc(p["client"]))}</p>
       {visit}
       <div class="dt-ph" aria-hidden="true"></div>
     </div>

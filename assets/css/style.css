@@ -654,7 +654,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 /* words coming in out of a blur (roll.js words()): each its own box. A
    filter on a plain inline span tore on iPad Safari (broken coloured
    strips along the line while the text came in) */
-.rw { display: inline-block; }
+.rw { display: inline-block; text-decoration: inherit; } /* (an underline does not reach into a box of its own: carried on, so a link's line does not pop on once the words are in) */
 /* the big lines clip what overshoots their cap box; not while letters rise
    or words come in out of their blur (the blur reaches past the box) */
 .display.is-fading { overflow: visible; }
@@ -1689,7 +1689,7 @@ html:has(body.page-contact), body.page-contact { overscroll-behavior-y: none; }
   .ab-svcs { gap: calc(var(--u) * 13); }
   .ab-svc-name { font-size: calc(var(--u) * 134); gap: calc(var(--u) * 13); }
   .ab-svc--2 .ab-svc-name { width: auto; padding-left: calc(var(--u) * 61); }
-  .ab-svc--1 .ab-num { left: calc(var(--u) * 281); top: calc(var(--u) * -55); } /* (above its first line, Figma 230:23593) */
+  .ab-svc--1 .ab-num { left: calc(var(--u) * 281); } /* (level with USER, after it: Figma 230:23593) */
   .ab-svc--2 .ab-num { left: auto; right: calc(100% - var(--u) * 233); }
   .ab-svc--3 .ab-num { left: auto; right: calc(100% - var(--u) * 296); }
   .ab-foot { margin-top: calc(var(--u) * 120); }
