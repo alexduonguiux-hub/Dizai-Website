@@ -651,6 +651,10 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 /* letters in their own boxes may not wrap apart (the phone menu's narrow
    columns broke "WORK" into "WOR / K"); the real line breaks are <br>s */
 .is-rolling { white-space: nowrap; }
+/* words coming in out of a blur (roll.js words()): each its own box. A
+   filter on a plain inline span tore on iPad Safari (broken coloured
+   strips along the line while the text came in) */
+.rw { display: inline-block; }
 /* the big lines clip what overshoots their cap box; not while letters rise
    or words come in out of their blur (the blur reaches past the box) */
 .display.is-fading { overflow: visible; }
