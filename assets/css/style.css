@@ -653,7 +653,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 .is-rolling { white-space: nowrap; }
 /* the big lines clip what overshoots their cap box; not while letters rise
    or words come in out of their blur (the blur reaches past the box) */
-.display.is-rolling, .display.is-fading { overflow: visible; }
+.display.is-fading { overflow: visible; }
 /* decorations that are not letters (the ✱ between LinkedIn and Facebook)
    fade while their text rolls */
 .is-rolling li + li::before { opacity: 0; transition: opacity 0.25s; }
