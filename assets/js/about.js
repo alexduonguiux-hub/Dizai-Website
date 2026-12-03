@@ -421,6 +421,44 @@
        words darken as it is read.
      - Under it the paragraph and WHAT WE SERVE ↓ are hidden, and each
        word comes out of a blur, sharpening as it shows. */
+  /* typed with the scroll instead (o.type): the paragraphs' letters show
+     one after another as the box comes up the screen (Roll.text, type),
+     each paragraph in its share of the way by its length — no blur on
+     word spans (iPad Safari tore those into coloured strips) */
+  function typeScroll(box, paras, o) {
+    // (o.whole: those come out of a blur as one block instead, after the typing, in a share of 60 letters' worth)
+    var isWhole = paras.map(function (pp) { return !!(o.whole && pp.matches(o.whole)); });
+    var rs = paras.map(function (pp, i) { var r = Roll.text(pp, "in", isWhole[i] ? { whole: true } : { type: true }); r.set(0); return r; });
+    var len = paras.map(function (pp, i) { return isWhole[i] ? 60 : Math.max(1, pp.textContent.replace(/\s+/g, " ").trim().length); });
+    var total = len.reduce(function (a, b) { return a + b; }, 0);
+    var want = 0, now = -1;
+    var aim = function () {
+      var vh = sc.clientHeight, r = box.getBoundingClientRect(), top0 = sc.getBoundingClientRect().top;
+      var phone = matchMedia(Roll.PHONE).matches;
+      var from = vh * (phone ? o.from[1] : o.from[0]), to = vh * (phone ? o.to[1] : o.to[0]);
+      var a = from - (r.top - top0), b = (r.bottom - top0) - to;
+      want = atEnd() ? 1 : Math.max(0, Math.min(1, a / Math.max(1, a + b)));
+    };
+    var paint = function (v) {
+      var at = 0;
+      rs.forEach(function (r, i) {
+        var s0 = at / total, s1 = (at + len[i]) / total;
+        r.set(Math.max(0, Math.min(1, (v - s0) / (s1 - s0))));
+        at += len[i];
+      });
+    };
+    gsap.ticker.add(function (time, dt) {
+      if (now === want) return;
+      var f = 1 - Math.pow(1 - 0.12, Math.min(3, dt / 16.67));
+      now = now < 0 ? want : now + (want - now) * f;
+      if (Math.abs(want - now) < 0.0005) now = want;
+      paint(now);
+    });
+    paint(0);
+    sc.addEventListener("scroll", aim, { passive: true });
+    window.addEventListener("resize", aim);
+    aim();
+  }
   function wordScroll(box, paras, o) {
     var words = [];
     paras.forEach(function (pp) {
@@ -465,7 +503,7 @@
   if (say && !reduce) {
     wordScroll(say, [].slice.call(say.querySelectorAll("p")), { lo: 0.16, from: [0.85, 0.8], to: [0.5, 0.6] });
     var more = document.querySelector(".ab .ab-more-text");
-    if (more) wordScroll(more, [].slice.call(more.querySelectorAll(".ab-p, .ab-serve")), { lo: 0, blur: 10, span: 4, from: [0.95, 0.92], to: [0.6, 0.7] });
+    if (more) typeScroll(more, [].slice.call(more.querySelectorAll(".ab-p, .ab-serve")), { whole: ".ab-serve", from: [0.95, 0.92], to: [0.6, 0.7] }); // (the paragraph typed; WHAT WE SERVE then out of a blur, as one)
   }
 
   /* ---------- the picture under the statement opens with the scroll ----------
