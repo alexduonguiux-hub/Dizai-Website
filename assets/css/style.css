@@ -1353,7 +1353,11 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   .ab-pin { display: block; width: 100%; }
   .ab-pin::after { content: ""; display: block; height: var(--pin, 0px); } /* (room in its content: a sticky box keeps within that, not the padding) */
   .ab-head { display: flex; flex-direction: column; align-items: center; position: sticky; top: calc(44px + var(--u) * 104); } /* (from the frame's padding edge: its natural place) */
-  .ab-mark { top: 44px; }
+  .ab-mark { --ab-mark-top: 44px; top: var(--ab-mark-top); }
+  /* going down the page the mark goes away up out of the screen, and
+     comes back going up (about.js: html.ab-mark-away) */
+  .ab-mark-hides .ab-mark { transition: top 0.45s cubic-bezier(0.45, 0, 0.25, 1), opacity 0.3s ease; }
+  .ab-mark-away .ab-mark { top: calc(var(--u) * -64 - 12px); opacity: 0; pointer-events: none; }
   .page-about .cp-info { display: none; }
   .ab-title { font-size: calc(var(--u) * 70); gap: calc(var(--u) * 7); align-self: auto; align-items: center; margin-left: 0; }
   .ab-line--into { align-self: auto; }

@@ -67,15 +67,24 @@
      opens (not scrolled yet) the band ends above the title, which shows
      whole; the first stretch of scrolling takes it down to its place. */
   var fadeFrame = document.querySelector(".ab .ab-scroll"), fadeRest = null, fadeFull = null;
+  var footBar = 0, footMark = 0, markVis = 1; // (phones: the mark goes away going down, markVis 0 … 1)
   function fadeBand() {
     if (!fadeFrame) return;
-    var foot = 0;
+    footBar = 0; footMark = 0;
     q(".page-about .site-nav, .ab-info, .ab-mark").forEach(function (el) {
       if (el.classList.contains("is-tint") || !shown(el)) return;
       var r = el.getBoundingClientRect();
-      if (r.height && r.top < innerHeight / 3) foot = Math.max(foot, r.bottom);
+      if (!r.height || r.top >= innerHeight / 3) return;
+      if (el.classList.contains("ab-mark")) {
+        // (where it is when shown: measured without its going away)
+        var h = el.offsetHeight, top = parseFloat(getComputedStyle(el).getPropertyValue("--ab-mark-top")) || 0;
+        footMark = Math.max(footMark, root.classList.contains("ab-mark-away") && top ? top + h : r.bottom);
+      } else footBar = Math.max(footBar, r.bottom);
     });
-    if (!foot) return;
+    footMark = Math.max(footMark, footBar);
+    if (!footMark) return;
+    fadeFull = null;
+    var foot = footBar + (footMark - footBar) * markVis;
     fadeFull = [Math.max(0, foot - 40), foot + 90];
     var title = document.querySelector(".ab-title"), tr = title && title.getBoundingClientRect();
     var end = tr && tr.height ? Math.min(fadeFull[1], tr.top + fadeFrame.scrollTop - 6) : fadeFull[1];
@@ -88,6 +97,37 @@
     fadeFrame.style.setProperty("--ab-fade-a", (fadeRest[0] + (fadeFull[0] - fadeRest[0]) * k).toFixed(0) + "px");
     fadeFrame.style.setProperty("--ab-fade-b", (fadeRest[1] + (fadeFull[1] - fadeRest[1]) * k).toFixed(0) + "px");
   }
+  /* Phones: going down the page the mark goes away up out of the screen
+     (the band under the top frame then only covers the menu, and is that
+     much smaller); going back up, or near the top, it comes back */
+  function markFoot() {
+    if (!fadeFull) return;
+    var foot = footBar + (footMark - footBar) * markVis;
+    fadeFull = [Math.max(0, foot - 40), foot + 90];
+    fadeAt();
+  }
+  if (fadeFrame && !reduce) {
+    var lastY = fadeFrame.scrollTop, travel = 0, away = false, visTween = null;
+    var setAway = function (on) {
+      if (on === away) return;
+      away = on;
+      root.classList.add("ab-mark-hides"); // (from now on its moves are eased, style.css)
+      root.classList.toggle("ab-mark-away", on);
+      if (visTween) visTween.kill();
+      var o = { v: markVis };
+      visTween = gsap.to(o, { v: on ? 0 : 1, duration: 0.45, ease: "power2.inOut", onUpdate: function () { markVis = o.v; markFoot(); } });
+    };
+    fadeFrame.addEventListener("scroll", function () {
+      var y = fadeFrame.scrollTop, d = y - lastY;
+      lastY = y;
+      if (!matchMedia(Roll.PHONE).matches) { setAway(false); return; }
+      if (y < 120) { travel = 0; setAway(false); return; }       // near the top: always shown
+      travel = (travel > 0) === (d > 0) ? travel + d : d;           // (one way at a time)
+      if (travel > 24) setAway(true);                               // a little way down: away
+      else if (travel < -24) setAway(false);                        // a little way back up: back
+    }, { passive: true });
+  }
+
   fadeBand();
   if (fadeFrame) fadeFrame.addEventListener("scroll", fadeAt, { passive: true });
   window.addEventListener("resize", fadeBand);
