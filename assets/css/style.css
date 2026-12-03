@@ -651,9 +651,13 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 /* letters in their own boxes may not wrap apart (the phone menu's narrow
    columns broke "WORK" into "WOR / K"); the real line breaks are <br>s */
 .is-rolling { white-space: nowrap; }
+/* words coming in out of a blur (roll.js words()): each its own box. A
+   filter on a plain inline span tore on iPad Safari (broken coloured
+   strips along the line while the text came in) */
+.rw { display: inline-block; }
 /* the big lines clip what overshoots their cap box; not while letters rise
    or words come in out of their blur (the blur reaches past the box) */
-.display.is-rolling, .display.is-fading { overflow: visible; }
+.display.is-fading { overflow: visible; }
 /* decorations that are not letters (the ✱ between LinkedIn and Facebook)
    fade while their text rolls */
 .is-rolling li + li::before { opacity: 0; transition: opacity 0.25s; }
@@ -1123,14 +1127,14 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
    --ab-fade-a … -b; eased: many stops, so no edge shows) */
 .ab .ab-scroll {
   --ab-fade: linear-gradient(to bottom,
-    rgb(0 0 0 / 0.2) 0,
-    rgb(0 0 0 / 0.2) var(--ab-fade-a, 0px),
-    rgb(0 0 0 / 0.232) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.15),
-    rgb(0 0 0 / 0.328) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.3),
-    rgb(0 0 0 / 0.488) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.45),
-    rgb(0 0 0 / 0.68) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.6),
-    rgb(0 0 0 / 0.856) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.78),
-    rgb(0 0 0 / 0.96) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.9),
+    rgb(0 0 0 / 0.1) 0,
+    rgb(0 0 0 / 0.1) var(--ab-fade-a, 0px),
+    rgb(0 0 0 / 0.136) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.15),
+    rgb(0 0 0 / 0.244) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.3),
+    rgb(0 0 0 / 0.424) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.45),
+    rgb(0 0 0 / 0.64) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.6),
+    rgb(0 0 0 / 0.838) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.78),
+    rgb(0 0 0 / 0.955) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.9),
     #000 var(--ab-fade-b, 0px));
   -webkit-mask-image: var(--ab-fade);
           mask-image: var(--ab-fade);
@@ -1650,6 +1654,7 @@ html:has(body.page-contact), body.page-contact { overscroll-behavior-y: none; }
   .services li:nth-child(n + 4) { display: none; } /* (three, as in Figma: the row has room for three) */
   .contact { top: var(--gutter); left: var(--gutter); right: auto; text-align: left; }
   .social { top: auto; bottom: var(--gutter); left: var(--gutter); right: auto; display: block; text-align: left; }
+  .cp-info { left: 0; } /* (the other pages' block sits in the content box already: on the margin like Home's) */
   .social li { display: block; }
   .social li + li::before { content: none; }
   .scroll-hint { top: auto; left: auto; right: var(--gutter); bottom: var(--gutter); text-align: right; }
@@ -1658,7 +1663,7 @@ html:has(body.page-contact), body.page-contact { overscroll-behavior-y: none; }
      names (18 / 16) under them (work.js places them) */
   .work { --fs: calc(100cqi * 134 / 704); --u: calc(100cqi / 704); }
   .work-mark { height: calc(var(--u) * 80); }
-  .has-scrub .work-mark { top: var(--gutter); left: calc(50% - var(--u) * 31); }
+  .has-scrub .work-mark { top: 0; left: calc(50% - var(--u) * 31); } /* (in the content box: on the top margin, level with the menu) */
   .has-scrub .work-hint { bottom: var(--gutter); }
 
   /* About (230:23537): the title (134, 18 apart) 40 under the mark, the
@@ -1667,9 +1672,9 @@ html:has(body.page-contact), body.page-contact { overscroll-behavior-y: none; }
      side from 90; the services (134) two lines each */
   .ab { --u: calc(100cqi / 704); }
   .page-about .cp-info { display: block; }
-  .ab-mark { --ab-mark-top: var(--gutter); height: calc(var(--u) * 80); width: auto; left: calc(50% - var(--u) * 31); }
-  .ab-flow { padding-top: calc(var(--gutter) + var(--u) * 120); }
-  .ab-head { top: calc(var(--gutter) + var(--u) * 120); }
+  .ab-mark { --ab-mark-top: 0px; height: calc(var(--u) * 80); width: auto; left: calc(50% - var(--u) * 31); }
+  .ab-flow { padding-top: calc(var(--u) * 120); }
+  .ab-head { top: calc(var(--u) * 120); }
   .ab-title { font-size: calc(var(--u) * 134); gap: calc(var(--u) * 18); }
   .ab-em { margin-top: calc(var(--u) * 18); }
   .ab-photo-box { aspect-ratio: 744 / 419; margin-top: calc(var(--u) * 40); }
@@ -1693,7 +1698,7 @@ html:has(body.page-contact), body.page-contact { overscroll-behavior-y: none; }
      SHARE US / YOUR PROBLEMS 160 down, HELLO@ / DIZAI. / STUDIO (134) 8
      under it; the stack (286 wide each) bottom right over the foot */
   .cp { --u: calc(100cqi / 704); --fs: calc(var(--u) * 134); }
-  .cp-mark { top: var(--gutter); left: calc(50% - var(--u) * 31); height: calc(var(--u) * 80); }
+  .cp-mark { top: 0; left: calc(50% - var(--u) * 31); height: calc(var(--u) * 80); }
   .page-contact .cp-info { display: block; }
   .cp-center { top: calc(var(--u) * 160); }
   .cp-stack { --cw: calc(var(--u) * 286); bottom: calc(var(--text-sm) * 1.72 + var(--u) * 32); }
@@ -1708,4 +1713,6 @@ html:has(body.page-contact), body.page-contact { overscroll-behavior-y: none; }
   .dt-facts { top: calc(var(--dt-title-bottom, 300px) + 20px); bottom: auto; justify-content: flex-start; gap: 20px; }
   .dt-facts > .dt-ph { left: calc(50% - var(--u) * 170); width: calc(var(--u) * 340); height: calc(var(--u) * 212); }
   .dt-facts > .dt-hint { left: 0; width: 100%; bottom: calc(var(--gutter) + var(--u) * 212 + 20px); }
+  /* the caption as wide as the picture above it (Figma 230:23600: 523, centred) */
+  .has-scrub .work-caption { --cw: calc(var(--u) * 523); left: calc(50% - var(--cw) / 2); width: var(--cw); }
 }

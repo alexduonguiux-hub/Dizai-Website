@@ -95,10 +95,11 @@
               titleY: function () { return (H - 49) * 402 / 743; }, titleY2: function () { return 140; },
               contactY: 0 };
   // a tablet held upright (Figma 230:23600, 744 × 1133; units of the 704
-  // content width): the phone's row of 350 × 262 pictures, WORK (134, 94
+  // content width): a row of 523 × 392 pictures, WORK (134, 94
   // tall) 120 down, the contact block staying top left
   var TAB_Q = "(orientation: portrait) and (min-width: 721px) and (max-width: 1100px)";
-  var TABG = { W: 704, axis: "x", pitch: 358, len: 350, pitchV: 0.35, tab: true,
+  var TABG = { W: 704, axis: "x", pitch: 531 * 350 / 523, len: 350, // (× cs: 531 and 523)
+               pitchV: 0.35, tab: true,
                titleY: function () { return (H - 94) / 2; }, titleY2: function () { return 120; },
                contactY: -1 };
   var G = DESK, unit = 1, H = 733, cardTop = 249, cs = 1; // cs: picture scale (mobile)
@@ -133,9 +134,10 @@
     unit = r.width / G.W;
     H = r.height / unit;
     if (G.tab) {
-      // Figma: the pictures from 416 and the names from 863 of 1093
-      cardTop = H * 416 / 1093; cs = 1;
-      list.style.setProperty("--cs", "1");
+      // Figma 230:23600: the pictures 523 × 392 (8 apart) from 351, the
+      // names from 863 of 1093 (cs: the phone's 350 × 262 grown to 523)
+      cardTop = H * 351 / 1093; cs = 523 / 350;
+      list.style.setProperty("--cs", cs.toFixed(4));
       work.style.setProperty("--cap-top", (H * 863 / 1093 * unit).toFixed(1) + "px");
     } else if (G.axis === "x") {
       // Figma Work-02 22:66 (content units, 16 in from the screen): WORK 140–189, pictures from 249 (60 under it), the names (~151) 40
@@ -570,15 +572,23 @@
     var shift = start * (1 - MOVE(f));
     var max = G.axis === "y" ? H : G.W + 16 / unit; // past the content edge, into the gutter
     var at = G.axis === "y" ? 324 : G.W / 2;
+    // an upright tablet: the current picture in the middle of the row, a
+    // part of the one before and the one after showing either side (CX:
+    // how far in from the left it rests; the list lands on whole steps, so
+    // the current one always comes to rest there)
+    // the desktop's column the same way, the current one in the middle of
+    // the height, a part of the one above and the one below showing
+    var CX = G.tab ? (G.W - LEN) / 2 : Y0 ? (H - LEN) / 2 : 0, centred = G.tab || Y0;
+    if (centred) at = LEN / 2;
     var best = 1e9, act = -1;
     cards.forEach(function (c, k) {
       var pw = ((k * PIT - o + PIT) % span + span) % span - PIT; // where it rests in Work
-      var p = pw + shift;
+      var p = pw + shift + CX;
       /* A pile of paper (in Work): the picture going past does not leave; it
          stays on the pile, settling back a little (smaller, darker, fading)
          while the next one slides up over it and covers it.
          d: steps from the resting spot (0 the current one, < 0 gone past). */
-      var d = pw / PIT, piled = E >= 1 && d < 0 && d > -1;
+      var d = pw / PIT, piled = E >= 1 && d < 0 && d > -1 && !centred; // (centred: the one before stays in view, beside / above it)
       if (!flying && sheets[k] && sheets[k].fly) sheets[k].fly = Math.max(0, sheets[k].fly - 0.04); // settling, not stopping dead
       if (flying) {
         /* a long strip of all the projects' pictures is let out and runs
@@ -591,9 +601,9 @@
         // (running in from the right, the pictures resting off the screen
         // on the right ride in the strip ahead of the current one, so they
         // go by on screen too, ending off it on the left)
-        var pf = !Y0 && pw > max ? pw - span : pw;
+        var pf = !Y0 && pw + CX > max ? pw - span : pw;
         var pp = Y0 ? pw - D * go : pf + D * go;              // where it is now along the list's axis
-        var on = pp > -LEN && pp < max + (Y0 ? 0 : LEN);
+        var on = pp + CX > -LEN && pp + CX < max + (Y0 ? 0 : LEN);
         c.classList.toggle("is-on", on && go <= 0);
         c.style.opacity = on ? "1" : "0";
         c.classList.toggle("is-gone", !on);
@@ -602,7 +612,7 @@
         if (sheets[k]) sheets[k].fly = on ? Math.min(1, go * 1.6) * 0.5 : 0; // (the paper flutters while it runs)
         if (on) {
           var lean = Math.sin(go * Math.PI) * go * (Y0 ? 2 : -2.4);  // a little lean with the speed, gone as it stops
-          gsap.set(c, { x: (Y0 ? 0 : pp) * unit, y: (Y0 ? pp : cardTop) * unit,
+          gsap.set(c, { x: (Y0 ? 0 : pp + CX) * unit, y: (Y0 ? pp + CX : cardTop) * unit,
                         scale: 1, rotation: lean, rotationX: 0, rotationY: 0, transformOrigin: "50% 0%" });
         }
         var gap0 = at < pw ? pw - at : at > pw + LEN ? at - pw - LEN : 0;

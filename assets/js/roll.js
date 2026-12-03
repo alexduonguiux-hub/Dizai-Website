@@ -45,12 +45,15 @@
   // opts.blur false: the letters only rise (and fade), no blur
   function text(el, dir, opts) {
     if (dir === "in" && isArrival(el)) return glideIn();
-    if (dir === "in" && !(opts && opts.whole)) return words(el, opts);
-    if (!RUN) return whole(el, dir, opts);
+    // (Home's big lines keep their letters rolling up through the window:
+    // one word each, the word blur made one heavy smudge of them)
+    var bigHome = dir === "in" && !!(el.closest && el.closest(".hero .type"));
+    if (dir === "in" && !(opts && opts.whole) && !bigHome) return words(el, opts);
+    if (!RUN && !bigHome) return whole(el, dir, opts);
     var split = null, last = -1;
 
     // the menu's letters only rise, without the blur
-    var noBlur = !!(opts && opts.blur === false) || !!(el.closest && el.closest(".site-nav"));
+    var noBlur = !!(opts && opts.blur === false) || !!(el.closest && el.closest(".site-nav")) || bigHome;
 
     function doSplit() {
       var nodes = textNodes(el), range = document.createRange(), cells = [], n = 0;
@@ -152,7 +155,7 @@
     }
 
     function apply(v) {
-      var cs = split.cells, n = cs.length, spread = RUN && n > 1 ? Math.min(0.6, 0.04 * n) : 0;
+      var cs = split.cells, n = cs.length, spread = (RUN || bigHome) && n > 1 ? Math.min(0.6, 0.04 * n) : 0;
       for (var i = 0; i < n; i++) {
         var start = n > 1 ? spread * i / (n - 1) : 0;
         var q = clamp01((v - start) / (1 - spread));
