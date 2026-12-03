@@ -581,8 +581,13 @@
     var CX = G.tab ? (G.W - LEN) / 2 : Y0 ? (H - LEN) / 2 : 0, centred = G.tab || Y0;
     if (centred) at = LEN / 2;
     var best = 1e9, act = -1;
+    // (where the list wraps round: a step before the current one; centred,
+    // only once the one before has gone right off the screen — wrapping
+    // sooner sent it to the far end while a part of it still showed,
+    // leaving an empty gap beside the current one as the list moved)
+    var B = centred ? Math.max(PIT, CX + LEN) : PIT;
     cards.forEach(function (c, k) {
-      var pw = ((k * PIT - o + PIT) % span + span) % span - PIT; // where it rests in Work
+      var pw = ((k * PIT - o + B) % span + span) % span - B; // where it rests in Work
       var p = pw + shift + CX;
       /* A pile of paper (in Work): the picture going past does not leave; it
          stays on the pile, settling back a little (smaller, darker, fading)
@@ -740,13 +745,16 @@
     if (G !== DESK) {
       // phones (Figma 194:12023): bottom right, 23 over the foot (two lines of the small type)
       // each picture 50% of the screen's width (30% on an upright tablet)
-      var um = (innerWidth - 2 * g) / 358, wm = innerWidth * (innerWidth > 720 ? 0.3 : 0.5), hm = wm * 430 / 573, k = wm / 170.6;
+      var um = (innerWidth - 2 * g) / 358, wm = innerWidth * (innerWidth > 720 ? 0.3 : 0.5), hm, k, up = 23 * um;
+      // (an upright tablet, Figma 230:28795: 286 wide in the 704 column, 32 over the foot — as Contact's own CSS)
+      if (G.tab) { var ut = (innerWidth - 2 * g) / 704; wm = 286 * ut; up = 32 * ut; }
+      hm = wm * 430 / 573; k = wm / 170.6;
       var probe = document.createElement("div");
       probe.style.cssText = "position:absolute;visibility:hidden;font-size:var(--text-sm)";
       document.body.appendChild(probe);
       var fsz = parseFloat(getComputedStyle(probe).fontSize) || 18;
       probe.remove();
-      var topm = vh - g - fsz * 1.72 - 23 * um - hm;
+      var topm = vh - g - fsz * 1.72 - up - hm;
       return [0, 16.7, 33.4].map(function (x) { return { left: innerWidth - g - 204 * k + x * k, top: topm, width: wm, height: hm }; });
     }
     var u = (innerWidth - 2 * g) / 1432;

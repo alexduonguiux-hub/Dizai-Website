@@ -654,7 +654,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 /* words coming in out of a blur (roll.js words()): each its own box. A
    filter on a plain inline span tore on iPad Safari (broken coloured
    strips along the line while the text came in) */
-.rw { display: inline-block; }
+.rw { display: inline-block; text-decoration: inherit; } /* (an underline does not reach into a box of its own: carried on, so a link's line does not pop on once the words are in) */
 /* the big lines clip what overshoots their cap box; not while letters rise
    or words come in out of their blur (the blur reaches past the box) */
 .display.is-fading { overflow: visible; }
