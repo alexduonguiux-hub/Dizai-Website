@@ -472,6 +472,7 @@
              { x: 160, y: 900, r: 6, rx: 20 }, { x: 520, y: 700, r: -10, rx: -16 },
              { x: 320, y: 980, r: 8, rx: 18 }, { x: 600, y: 860, r: -6, rx: -20 },
              { x: 220, y: 1040, r: -8, rx: 16 }];
+  var DROP = gsap.parseEase("back.out(0.9)"); // (let down, with a small give at the end)
   var flyIn = 1, flyTween = null, FLY_S = 1.3; // (one pace for the way in, whichever page it comes from)
   function startFly(delay) {
     if (flyTween) flyTween.kill();
@@ -549,7 +550,7 @@
   function placeCards(f, steps) {
     var PIT = G.pitch * cs, LEN = G.len * cs; // mobile pictures may be scaled down
     var E = Math.min(f, flyIn), flying = E < 1 && !reduce, fs = G.W / 1432, Y0 = G.axis === "y";
-    placeGhosts(flying ? E : -1, PIT, LEN, fs, Y0);
+    placeGhosts(-1);
     var span = PIT * N, o = steps * PIT;
     // before Work the whole list waits just off screen (below / to the
     // right) and travels in with the first picture leading
@@ -568,19 +569,24 @@
       var d = pw / PIT, piled = E >= 1 && d < 0 && d > -1;
       if (!flying && sheets[k] && sheets[k].fly) sheets[k].fly = Math.max(0, sheets[k].fly - 0.04); // settling, not stopping dead
       if (flying) {
-        // only the pictures resting on screen in Work fly in; one after another
+        /* only the pictures resting on screen in Work come in: a strip of
+           pictures let down from the top. The first drops in from above the
+           screen; each next one slides down out from behind the one above
+           (desktop's column unrolling) or drops in beside it (phones' row),
+           swinging a little on its top edge as it settles */
         var rest = pw > -LEN * 0.5 && pw < max;
         var j = Math.max(0, Math.round(pw / PIT));
-        var ek = Math.max(0, Math.min(1, j ? (E - 0.3 - j * 0.12) / 0.55 : E / 0.5)), on = rest && ek > 0; // (the first leads, alone)
+        var ek = Math.max(0, Math.min(1, j ? (E - 0.32 - (j - 1) * 0.18) / 0.5 : E / 0.5)), on = rest && ek > 0;
         c.classList.toggle("is-on", on && ek >= 1);
-        c.style.opacity = on ? String(Math.min(1, ek * 4)) : "0";
-        c.style.zIndex = String(120 + j);
+        c.style.opacity = on ? (j && Y0 ? String(Math.min(1, ek * 6)) : "1") : "0";
+        c.style.zIndex = String(130 - j); // (the one above covers the next until it is let down)
         c.style.filter = "";
-        if (sheets[k]) sheets[k].fly = on ? 1 - MOVE(ek) * 0.85 : 0;
+        if (sheets[k]) sheets[k].fly = on ? (1 - ek) * 0.35 : 0;
         if (on) {
-          var w = windPath(k, ek), fl = FLY[k % FLY.length];
-          gsap.set(c, { x: (Y0 ? 0 : pw) * unit + w.x * fs * unit, y: ((Y0 ? pw : cardTop) + w.y * fs) * unit,
-                        scale: w.s, rotation: w.r, rotationX: w.rx, rotationY: w.ry, transformPerspective: 1200, transformOrigin: "50% 50%" });
+          var drop = DROP(ek), from = Y0 ? (j ? PIT : H) : cardTop + 262 * cs + 60; // units above its place
+          var swing = Math.sin(ek * Math.PI * 2.4) * (1 - ek) * (j % 2 ? -2.4 : 2.4);
+          gsap.set(c, { x: (Y0 ? 0 : pw) * unit, y: ((Y0 ? pw : cardTop) - from * (1 - drop)) * unit,
+                        scale: 1, rotation: swing, rotationX: 0, rotationY: 0, transformOrigin: "50% 0%" });
         }
         var gap0 = at < pw ? pw - at : at > pw + LEN ? at - pw - LEN : 0;
         if (gap0 < best) { best = gap0; act = k; }
