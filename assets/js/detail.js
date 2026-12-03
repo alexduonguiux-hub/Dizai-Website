@@ -175,8 +175,8 @@
     place();
     /* In turn: the title and the contact block as on every page; then the
        scope of work comes out of a blur as one block; once it is in, the
-       description and the launch line are typed out together; once they
-       are, Visit project (and the scroll hint) come out of a blur */
+       description is typed out, then the launch line; once that is,
+       Visit project (and the scroll hint) come out of a blur */
     function roll(el, opts) { var r = Roll.text(el, "in", opts); r.set(0); return r; }
     function pick(sel) { return facts.filter(function (el) { return el.matches(sel); }); }
     var heads = [title].concat(info).map(function (el) { return roll(el); });
@@ -190,9 +190,8 @@
     var t = 0.05 + heads.length * 0.14;
     scope.forEach(function (r) { play(r, t); });
     if (scope.length) t += BLOCK;
-    var typing = 0;
-    typed.forEach(function (r) { play(r, t); typing = Math.max(typing, r.dur || BLOCK); });
-    t += typing;
+    // (one after the other, as they read: the description, then the launch line)
+    typed.forEach(function (r) { play(r, t); t += r.dur || BLOCK; });
     if (!after.length) after = [{ set: function () {} }];
     after.forEach(function (r, i) { play(r, t + i * 0.14, i === after.length - 1 ? function () { entered = true; place(); } : null); });
     play(pic, 0.25);
