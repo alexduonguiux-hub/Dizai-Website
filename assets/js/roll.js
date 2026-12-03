@@ -18,6 +18,7 @@
 
   // the phone layout (style.css): phones, and tablets held upright
   var PHONE = "(max-width: 720px), (orientation: portrait) and (max-width: 1100px)";
+  var TAB = "(orientation: portrait) and (min-width: 721px) and (max-width: 1100px)"; // (uses the phone layout, but keeps the contact block everywhere)
   var RISE = 0.45;  // em: how far a letter travels…
   var RISE_MAX = 18; // …but never more than this many px: big type only
                      // shifts a little while it blurs into focus
@@ -45,15 +46,15 @@
   // opts.blur false: the letters only rise (and fade), no blur
   function text(el, dir, opts) {
     if (dir === "in" && isArrival(el)) return glideIn();
-    // (Home's big lines keep their letters rolling up through the window:
-    // one word each, the word blur made one heavy smudge of them)
-    var bigHome = dir === "in" && !!(el.closest && el.closest(".hero .type"));
-    if (dir === "in" && !(opts && opts.whole) && !bigHome) return words(el, opts);
-    if (!RUN && !bigHome) return whole(el, dir, opts);
+    // (Home's text comes in as it always did: each block rising as one out
+    // of the blur, not word by word)
+    var home = !!(el.closest && el.closest(".hero"));
+    if (dir === "in" && !(opts && opts.whole) && !home) return words(el, opts);
+    if (!RUN) return whole(el, dir, opts);
     var split = null, last = -1;
 
     // the menu's letters only rise, without the blur
-    var noBlur = !!(opts && opts.blur === false) || !!(el.closest && el.closest(".site-nav")) || bigHome;
+    var noBlur = !!(opts && opts.blur === false) || !!(el.closest && el.closest(".site-nav"));
 
     function doSplit() {
       var nodes = textNodes(el), range = document.createRange(), cells = [], n = 0;
@@ -155,7 +156,7 @@
     }
 
     function apply(v) {
-      var cs = split.cells, n = cs.length, spread = (RUN || bigHome) && n > 1 ? Math.min(0.6, 0.04 * n) : 0;
+      var cs = split.cells, n = cs.length, spread = RUN && n > 1 ? Math.min(0.6, 0.04 * n) : 0;
       for (var i = 0; i < n; i++) {
         var start = n > 1 ? spread * i / (n - 1) : 0;
         var q = clamp01((v - start) / (1 - spread));
@@ -425,13 +426,13 @@
      page. Going to another page of the site it does not roll away and
      back: its place is noted, and on the next page it glides from there
      to its own place (on the same spot it just stays). A phone shows it
-     only on Home / Work. */
+     only on Home / Work; a tablet shows it everywhere, as a desktop does. */
   var CONTACT = "address.contact";
   function keepsContact(href) {
     var u = new URL(href, location.href);
     if (u.origin !== location.origin) return false;
     var home = !/\/(about|contact|work\/[^/]+)\/?$/.test(u.pathname);
-    return home || !matchMedia(PHONE).matches;
+    return home || !matchMedia(PHONE).matches || matchMedia(TAB).matches;
   }
   var arrival, leadUntil = 0;
   var GLIDE = 0.6; // s: the block's move; the new page's own pieces come in once it is under way
@@ -812,6 +813,10 @@
     window.addEventListener("touchmove", function (e) {
       if (!t || t.off || done) return;
       var dx = e.touches[0].clientX - t.x, dy = t.y - e.touches[0].clientY; // dy > 0: pulling up, on to the next
+      // (a page that does not scroll, like Home: a finger put down a moment
+      // too early — the loader still handing over, the page just opened —
+      // is not a dead swipe: the way opens as soon as it can)
+      if (!sc) { var nw = performance.now(); if (!t.next) t.next = can(1) && resting(nw); if (!t.prev) t.prev = can(-1) && resting(nw); }
       if (!t.dir) {
         if (Math.abs(dy) < 10 || Math.abs(dx) > Math.abs(dy)) return;  // sideways: not ours
         t.dir = dy > 0 ? 1 : -1;

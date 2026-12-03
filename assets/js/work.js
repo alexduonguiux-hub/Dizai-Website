@@ -824,7 +824,7 @@
      Work → About above, Contact below. Over the projects the wheel runs
      the list instead. */
   Roll.gate({
-    canNext: function () { return !busy && !gone && !root.classList.contains("is-loading"); },
+    canNext: function () { return !busy && !gone && (!root.classList.contains("is-loading") || root.classList.contains("is-emerging")); }, // (open once Home shows through the loader's hand-off)
     canPrev: function () { return phase === 1 && !busy && !gone; },
     next: function () { goPage(phase === 0 ? ABOUT : CONTACT, true); },
     prev: function () { goPage(ABOUT, true); }, // About opens at its top
@@ -1167,21 +1167,15 @@
         });
       });
     } else {
-      // in the order the eye goes (as after the loader): the title from the
-      // top down, the seal beside its foot, then the left column of small
-      // type and the right one
-      var inText = function (list) {
-        return list.map(q).filter(function (el) { return el && el.getClientRects().length; })
-          .map(function (el) { var r = Roll.text(el, "in"); r.set(0); return r; });
-      };
-      var back = inText([".line-design", ".line-studio", ".line-est", ".line-year"]);
+      var back = [contact].concat(homeText)
+        .filter(function (el) { return el && el.getClientRects().length; })
+        .map(function (el) { var r = Roll.text(el, "in"); r.set(0); return r; });
       var sealBack = seal ? Roll.box(seal, "in", { depth: true }) : null; // (the seal rises out of the depth, not up from below)
       if (sealBack) { back.push(sealBack); sealBack.set(0); }
-      back = back.concat(inText([".hero .contact", ".social", ".services", ".scroll-hint"]));
       (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
         back.forEach(function (r, i) {
           var o = { v: 0 };
-          gsap.to(o, { v: 1, duration: reduce ? 0.01 : 0.8, delay: reduce ? 0 : 0.05 + i * 0.14 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
+          gsap.to(o, { v: 1, duration: reduce ? 0.01 : 0.8, delay: reduce ? 0 : 0.05 + i * 0.08 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
                        onUpdate: function () { r.set(o.v); } });
         });
       });
