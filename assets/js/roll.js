@@ -19,6 +19,21 @@
   // the phone layout (style.css): phones, and tablets held upright
   var PHONE = "(max-width: 720px), (orientation: portrait) and (max-width: 1100px)";
   var TAB = "(orientation: portrait) and (min-width: 721px) and (max-width: 1100px)"; // (uses the phone layout, but keeps the contact block everywhere)
+  /* A tablet (or a phone) turned between upright and on its side changes
+     layout altogether (the phone / tablet one upright, the desktop one on
+     its side): what the pages worked out for the one (the pictures' stack,
+     Work's ribbon, a project page's zoom) is wrong for the other, so the
+     page opens again in the new one, once the turn has settled */
+  (function () {
+    if (!window.matchMedia || !matchMedia("(pointer: coarse)").matches) return;
+    var mq = matchMedia(PHONE), was = mq.matches, t = 0;
+    function check() {
+      clearTimeout(t);
+      t = setTimeout(function () { if (mq.matches !== was) location.reload(); }, 300);
+    }
+    if (mq.addEventListener) mq.addEventListener("change", check); else if (mq.addListener) mq.addListener(check);
+    window.addEventListener("orientationchange", check);
+  })();
   var RISE = 0.45;  // em: how far a letter travels…
   var RISE_MAX = 18; // …but never more than this many px: big type only
                      // shifts a little while it blurs into focus
