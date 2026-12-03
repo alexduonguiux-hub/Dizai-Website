@@ -1663,7 +1663,7 @@ html:has(body.page-contact), body.page-contact { overscroll-behavior-y: none; }
      names (18 / 16) under them (work.js places them) */
   .work { --fs: calc(100cqi * 134 / 704); --u: calc(100cqi / 704); }
   .work-mark { height: calc(var(--u) * 80); }
-  .has-scrub .work-mark { top: var(--gutter); left: calc(50% - var(--u) * 31); }
+  .has-scrub .work-mark { top: 0; left: calc(50% - var(--u) * 31); } /* (in the content box: on the top margin, level with the menu) */
   .has-scrub .work-hint { bottom: var(--gutter); }
 
   /* About (230:23537): the title (134, 18 apart) 40 under the mark, the
@@ -1672,9 +1672,9 @@ html:has(body.page-contact), body.page-contact { overscroll-behavior-y: none; }
      side from 90; the services (134) two lines each */
   .ab { --u: calc(100cqi / 704); }
   .page-about .cp-info { display: block; }
-  .ab-mark { --ab-mark-top: var(--gutter); height: calc(var(--u) * 80); width: auto; left: calc(50% - var(--u) * 31); }
-  .ab-flow { padding-top: calc(var(--gutter) + var(--u) * 120); }
-  .ab-head { top: calc(var(--gutter) + var(--u) * 120); }
+  .ab-mark { --ab-mark-top: 0px; height: calc(var(--u) * 80); width: auto; left: calc(50% - var(--u) * 31); }
+  .ab-flow { padding-top: calc(var(--u) * 120); }
+  .ab-head { top: calc(var(--u) * 120); }
   .ab-title { font-size: calc(var(--u) * 134); gap: calc(var(--u) * 18); }
   .ab-em { margin-top: calc(var(--u) * 18); }
   .ab-photo-box { aspect-ratio: 744 / 419; margin-top: calc(var(--u) * 40); }
@@ -1698,7 +1698,7 @@ html:has(body.page-contact), body.page-contact { overscroll-behavior-y: none; }
      SHARE US / YOUR PROBLEMS 160 down, HELLO@ / DIZAI. / STUDIO (134) 8
      under it; the stack (286 wide each) bottom right over the foot */
   .cp { --u: calc(100cqi / 704); --fs: calc(var(--u) * 134); }
-  .cp-mark { top: var(--gutter); left: calc(50% - var(--u) * 31); height: calc(var(--u) * 80); }
+  .cp-mark { top: 0; left: calc(50% - var(--u) * 31); height: calc(var(--u) * 80); }
   .page-contact .cp-info { display: block; }
   .cp-center { top: calc(var(--u) * 160); }
   .cp-stack { --cw: calc(var(--u) * 286); bottom: calc(var(--text-sm) * 1.72 + var(--u) * 32); }
