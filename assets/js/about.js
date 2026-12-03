@@ -166,6 +166,7 @@
     var flow = document.querySelector(".ab-flow"), title = document.querySelector(".ab-title");
     var pin = document.querySelector(".ab-pin"), head = document.querySelector(".ab-head");
     var PIN = 0.6;
+    var lines = q(".ab-title .ab-line"), lineDx = [], lineK = 0;
     // the photo grows on a value that glides after a wheel's notches (a
     // little every frame), so it grows evenly; straight under a finger
     var smTop = sc.scrollTop, wheelin = false;
@@ -173,7 +174,12 @@
     window.addEventListener("touchstart", function () { wheelin = false; }, { passive: true });
     gsap.ticker.add(function (time, dt) {
       var t = sc.scrollTop;
-      if (smTop === t) return;
+      if (smTop === t) {
+        // (the title's lines are measured as they are: while the page
+        // comes in, their letters still rolling, measure them again)
+        if (lineK < 1 && lines.length) stage();
+        return;
+      }
       if (!wheelin || Math.abs(t - smTop) > sc.clientHeight * 2) smTop = t;
       else { smTop += (t - smTop) * (1 - Math.pow(1 - 0.22, Math.min(3, dt / 16.67))); if (Math.abs(t - smTop) < 0.5) smTop = t; }
       stage();
@@ -204,12 +210,28 @@
           // bottom edge — growing on its way up to its place under it)
           var pWant = Math.max(tTop + tH + 16 * u, vh - 36 * u - pH * s0);
           title.style.transform = "";
+          lines.forEach(function (ln, i) { lineDx[i] = 0; ln.style.transform = ""; });
+          lineK = 1;
           // (the box's own scale applies to this move too: divided out)
           var sNow = s0 + (1 - s0) * easeOut(k);
           growBox.style.transform = k >= 1 ? "" : "translateY(" + ((pWant - pTop) * (1 - e) / sNow).toFixed(1) + "px)";
         } else {
           if (title) title.style.transform = "";
           growBox.style.transform = "";
+          /* (Figma 213:13589) the title's lines start centred, as on the
+             first screen of old, and move out to their places (MAKE IDEAS
+             left, INTO IMPACTFUL right, EXPERIENCES from the photo's
+             column) as the photo grows */
+          if (flow) {
+            var fr = flow.getBoundingClientRect(), cx = fr.left + fr.width / 2, eT = easeOut(k);
+            lineK = k;
+            lines.forEach(function (ln, i) {
+              var r = ln.getBoundingClientRect(), at = r.left - (lineDx[i] || 0); // (where its layout has it)
+              var dx = k >= 1 ? 0 : (cx - r.width / 2 - at) * (1 - eT);
+              lineDx[i] = dx;
+              ln.style.transform = dx ? "translateX(" + dx.toFixed(1) + "px)" : ""; // (a transform: the rolls move it with translate)
+            });
+          }
         }
         if (k >= 1 && !grown) {
           grown = true;
