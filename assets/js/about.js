@@ -173,11 +173,11 @@
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(enter);
 
   /* ---------- About: the photo grows, the services come together ----------
-     (Figma "Improved" About-viewport 195:12154 → About 195:12050)
-     The first screen shows the photo small (215 × 143 under the title; on
-     phones 169 × 112 on the screen's foot, 195:12226); as
-     the page scrolls it grows to its full 696 × 464 (a scale on the box,
-     the layout keeps the full size), and only then do the two paragraphs
+     (Figma 221:14363) The first screen shows the photo smaller (696 of
+     the 1512 width under the title; on phones 169 of 390 on the screen's
+     foot, 195:12226); as the page scrolls it zooms up to the whole width
+     of the screen (a scale on the box, the layout keeps the full size),
+     and only then do the two paragraphs
      under it come in. Further down, the three services slide in from
      outside the screen, from both sides (USER INTERFACE from the left,
      USER EXPERIENCE from the right, DESIGN SYSTEM from the left), and meet
@@ -186,8 +186,10 @@
   var growBox = document.querySelector(".ab .ab-photo-box");
   var svcs = q(".ab-svc");
   if ((growBox || svcs.length) && !reduce) {
-    // small on the first screen: 215 of 696 wide (desktop), 169 of 358 (phones, Figma 195:12226)
-    var S0 = function () { return matchMedia(Roll.PHONE).matches ? 169 / 358 : 215 / 696; };
+    // smaller on the first screen: 696 of the screen's 1512 (the size it
+    // used to have; desktop), 169 of 390 (phones, Figma 195:12226); it
+    // zooms up to the whole width (Figma 221:14363)
+    var S0 = function () { return matchMedia(Roll.PHONE).matches ? 169 / 390 : 696 / 1512; };
     grown = !growBox;
     var easeOut = function (x) { return 1 - Math.pow(1 - x, 3); };
     /* Phones (Figma 210:12863): the first screen has the title in its
@@ -225,7 +227,14 @@
       // (phones: the room the pin takes; the head is sticky, style.css)
       if (pin) pin.style.setProperty("--pin", phone ? (vh * PIN).toFixed(0) + "px" : "0px");
       if (growBox) {
-        var k = Math.max(0, Math.min(1, top / (vh * (phone ? PIN : 0.45))));
+        // (desktop: full width by the time its top is near the screen's
+        // top — 12% down; phones: over the pin)
+        var k;
+        if (phone) k = Math.max(0, Math.min(1, top / (vh * PIN)));
+        else {
+          var boxAt = growBox.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; // (its top in the page: the scale is from the top, it does not move it)
+          k = Math.max(0, Math.min(1, top / Math.max(1, boxAt - vh * 0.12)));
+        }
         growBox.style.transformOrigin = "50% 0";
         var s0 = S0();
         growBox.style.scale = k >= 1 ? "" : (s0 + (1 - s0) * easeOut(k)).toFixed(4);
@@ -387,6 +396,31 @@
     sc.addEventListener("scroll", shotAim, { passive: true });
     window.addEventListener("resize", shotAim);
     shotAim();
+  }
+
+  /* ---------- the pictures slide up a little in their frames ----------
+     Each picture is taller than its frame (style.css: 8% more above and
+     below) and, as its frame goes up the screen with the page, slides up
+     inside it: from 8% low as the frame comes in at the foot to 8% high as
+     it leaves at the head, so it seems to go up a touch faster than the
+     page (a depth). Straight on the scroll, so it never lags behind it. */
+  var drifts = q(".ab .ab-photo-box, .ab .ab-shot").map(function (box) { return { box: box, img: box.querySelector("img"), at: null }; })
+    .filter(function (d) { return d.img; });
+  if (drifts.length && !reduce) {
+    var DRIFT = 0.08;
+    var drift = function () {
+      var vh = sc.clientHeight, top0 = sc.getBoundingClientRect().top;
+      drifts.forEach(function (d) {
+        var r = d.box.getBoundingClientRect(), h = d.box.offsetHeight;
+        var p = Math.max(0, Math.min(1, (vh - (r.top - top0)) / (vh + r.height)));
+        var y = Math.round((0.5 - p) * 2 * DRIFT * h * 10) / 10;
+        if (d.at === y) return;
+        d.at = y;
+        d.img.style.translate = "0 " + y + "px";
+      });
+    };
+    gsap.ticker.add(drift); // (every frame: the box also moves with its zoom and its way in)
+    drift();
   }
 
   // pieces still waiting below: measured again when the width changes
