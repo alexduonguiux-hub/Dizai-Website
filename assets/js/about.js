@@ -209,14 +209,15 @@
     } });
   }
   var pieces = texts.filter(function (el) { return !el.closest(".ab-svc") && !(say && !reduce && el.closest(".ab-text")) && !(titleWords.length && el.closest(".ab-title")); }) // (the services slide in instead, below; the statement and the words under it come in with the scroll; the title word by word)
-    .map(function (el) { return { el: el, r: Roll.text(el, "in", { blur: false }), on: false, after: !!el.closest(".ab-text") }; })
+    // (the small type is typed in, letter by letter; the big lines rise as before)
+    .map(function (el) { var small = (parseFloat(getComputedStyle(el).fontSize) || 16) <= 26; return { el: el, r: Roll.text(el, "in", small ? { type: true } : { blur: false }), on: false, after: !!el.closest(".ab-text") }; })
     .concat(photos.filter(function (el) { return !(el.classList.contains("ab-shot") && !reduce); }).map(function (el) { return { el: el, r: Roll.box(el, "in", { blur: false }), on: false, box: true }; }));
   pieces.forEach(function (p) { p.r.set(0); });
 
   var queued = 0, queueT = 0;
   function play(r, delay, own) { // (own: the delay is from now, not after the contact block's glide)
     var o = { v: 0 };
-    gsap.to(o, { v: 1, duration: reduce ? 0.01 : 0.9, delay: reduce ? 0 : delay + (!own && window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
+    gsap.to(o, { v: 1, duration: reduce ? 0.01 : r.dur || 0.9, delay: reduce ? 0 : delay + (!own && window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
                  onUpdate: function () { r.set(o.v); } });
   }
   /* Coming in, the title follows the mark: the mark goes to its place at

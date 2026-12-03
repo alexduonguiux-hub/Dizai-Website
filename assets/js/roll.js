@@ -49,6 +49,7 @@
     // (Home's text comes in as it always did: each block rising as one out
     // of the blur, not word by word)
     var home = !!(el.closest && el.closest(".hero"));
+    if (dir === "in" && opts && opts.type) return typer(el);
     if (dir === "in" && !(opts && opts.whole) && !home) return words(el, opts);
     if (!RUN) return whole(el, dir, opts);
     var split = null, last = -1;
@@ -196,6 +197,78 @@
      line breaks stay as they are: the spaces are kept as text) and put
      back as plain text once it is in. While it moves it carries
      .is-fading, like the others. */
+  /* Coming in, typed: the letters show one after another, as if typed,
+     with a caret going along (the project pages' and About's small type).
+     Each letter is its own inline span, hidden till its turn, so nothing
+     moves meanwhile (an underline stays on); plain text again once in.
+     api.dur: how long it takes, by its length (a steady hand, never
+     dragging on). While it types it carries .is-fading, like the others. */
+  var TYPE_S = 0.016, TYPE_MIN = 0.35, TYPE_MAX = 1.6;
+  function typer(el) {
+    var last = -1, cs = null, groups = null, all = null, caret = null, shownN = -1;
+    var N = 0;
+    textNodes(el).forEach(function (tn) { N += tn.nodeValue.replace(/\s+/g, " ").length; });
+    function doSplit() {
+      cs = []; groups = []; all = [];
+      textNodes(el).forEach(function (tn) {
+        var frag = document.createDocumentFragment(), g = { text: tn.nodeValue, spans: [] };
+        Array.from(tn.nodeValue).forEach(function (ch) {
+          var sp = document.createElement("span");
+          sp.className = "tc";
+          sp.textContent = ch;
+          sp.style.visibility = "hidden";
+          frag.appendChild(sp);
+          g.spans.push(sp);
+          all.push(sp);
+          if (/\S/.test(ch)) cs.push(all.length - 1);
+        });
+        tn.parentNode.replaceChild(frag, tn);
+        groups.push(g);
+      });
+      caret = document.createElement("span");
+      caret.className = "tw-caret";
+      caret.setAttribute("aria-hidden", "true");
+      el.classList.add("is-fading");
+      shownN = -1;
+    }
+    function doRevert() {
+      if (!groups) return;
+      if (caret && caret.parentNode) caret.parentNode.removeChild(caret);
+      groups.forEach(function (g) {
+        var first = g.spans[0];
+        if (!first || !first.parentNode) return;
+        first.parentNode.insertBefore(document.createTextNode(g.text), first);
+        g.spans.forEach(function (sp) { if (sp.parentNode) sp.parentNode.removeChild(sp); });
+      });
+      el.normalize();
+      el.classList.remove("is-fading");
+      cs = null; groups = null; all = null; caret = null;
+    }
+    var api = {
+      dur: Math.max(TYPE_MIN, Math.min(TYPE_MAX, N * TYPE_S)),
+      set: function (v) {
+        v = clamp01(v);
+        if (v === last) return;
+        last = v;
+        if (v >= 1) { doRevert(); el.style.visibility = ""; return; }
+        if (!groups) doSplit();
+        var n = Math.round(v * cs.length);
+        if (n === shownN) return;
+        shownN = n;
+        // (a space shows with the letter after it: the caret never sits in a gap)
+        var upto = n > 0 ? cs[n - 1] : -1;
+        for (var i = 0; i < all.length; i++) all[i].style.visibility = i <= upto ? "" : "hidden";
+        // (the caret only while this one is being typed: none on the lines still waiting their turn)
+        var at = upto >= 0 ? all[upto] : null;
+        if (at && at.parentNode) at.parentNode.insertBefore(caret, at.nextSibling);
+        else if (caret.parentNode) caret.parentNode.removeChild(caret);
+      },
+      revert: doRevert,
+      resplit: function () {}
+    };
+    return api;
+  }
+
   var WORD_SPAN = 3;
   function words(el, opts) {
     var noBlur = !!(opts && opts.blur === false) || !!(el.closest && el.closest(".site-nav"));

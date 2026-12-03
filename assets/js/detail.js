@@ -166,14 +166,16 @@
   /* ---------- coming in ---------- */
   function play(r, delay, then) {
     var o = { v: 0 };
-    gsap.to(o, { v: 1, duration: reduce ? 0.01 : 0.85, delay: reduce ? 0 : delay + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
+    gsap.to(o, { v: 1, duration: reduce ? 0.01 : r.dur || 0.85, delay: reduce ? 0 : delay + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
                  onUpdate: function () { r.set(o.v); }, onComplete: then });
   }
   function enter() {
     titleFoot();
     layout();
     place();
-    var ins = [title].concat(info, facts).map(function (el) { var r = Roll.text(el, "in"); r.set(0); return r; });
+    // (the facts are typed in, letter by letter; the title and the contact block as on every page)
+    var ins = [title].concat(info).map(function (el) { var r = Roll.text(el, "in"); r.set(0); return r; })
+      .concat(facts.map(function (el) { var r = Roll.text(el, "in", { type: true }); r.set(0); return r; }));
     var pic = Roll.box(first, "in"); pic.set(0);
     done();
     var n = ins.length;
