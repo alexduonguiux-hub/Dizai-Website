@@ -672,7 +672,10 @@
     if (dragging) { /* the finger holds it (touchmove) */ }
     else if (reduce) { listS = listT; listV = 0; }
     else {
-      var k = performance.now() - following < 160 ? 0.02 : 0.0016, c = 2 * Math.sqrt(k);
+      var fol = performance.now() - following < 160, k = fol ? 0.02 : 0.005, c = 2 * Math.sqrt(k);
+      // settling: never faster towards the project than lets it come to rest
+      // on it (no running past and coming back)
+      if (!fol) { var gapT = listT - listS, vmax = Math.sqrt(k) * Math.abs(gapT); if (listV * gapT > 0 && Math.abs(listV) > vmax) listV = Math.sign(listV) * vmax; }
       listV += (k * (listT - listS) - c * listV) * dt;
       listS += listV * dt;
       if (Math.abs(listT - listS) < 0.0004 && Math.abs(listV) < 0.0002) { listS = listT; listV = 0; }
@@ -886,15 +889,15 @@
   /* One gesture, one move: after going somewhere, the rest of that
      scroll (a trackpad's inertia goes on for a second or more) is let
      through to nothing, until the wheel has been still for a moment. */
-  var locked = false, lockTimer = 0, acc = 0, lastWheel = 0, snapTimer = 0, lastStep = 0;
+  var locked = false, lockTimer = 0, acc = 0, lastWheel = 0, snapTimer = 0;
   function lock() {
     locked = true;
     clearTimeout(lockTimer);
     lockTimer = setTimeout(function () { locked = false; }, 260);
   }
-  function snapSoon() {
+  function snapSoon(ms) {
     clearTimeout(snapTimer);
-    snapTimer = setTimeout(function () { listT = landing(listT, lastDir); }, 140);
+    snapTimer = setTimeout(function () { listT = landing(listT, lastDir); }, ms || 140);
   }
   /* the project to land on when the list is let go: onwards in the way
      it was moving once it is a fifth of the way there (never pulled back
@@ -917,14 +920,13 @@
       // the projects: the wheel runs the list (sideways on a trackpad too)
       var d = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
       acc = 0;
-      if (Math.abs(d) >= 50) {
-        // a mouse wheel's notch (or a hard push): one project per notch
-        if (now - lastStep > 140) { lastStep = now; step(d > 0 ? 1 : -1); }
-        return;
-      }
-      listT += d / pitchPx() * 1.4; // a trackpad: the list follows the fingers
+      // the list runs on with the wheel, smoothly (a mouse wheel's notch
+      // about half a project, a trackpad following the fingers), and only
+      // once the wheel is still does it settle on the project in the middle
+      var big = Math.abs(d) >= 50;
+      listT += big ? Math.sign(d) * Math.min(0.9, Math.abs(d) / pitchPx() * 1.6) : d / pitchPx() * 1.4;
       following = performance.now(); lastDir = d > 0 ? 1 : -1;
-      snapSoon();
+      snapSoon(big ? 220 : 140);
       return;
     }
     // elsewhere: the page's own scroll does nothing (DzRoll.gate decides
@@ -973,8 +975,13 @@
       dragging = false;
       var d = touch.d || 0, ms = Math.max(1, performance.now() - touch.at);
       var dir = touch.dir || (d > 0 ? 1 : d < 0 ? -1 : 0);
-      listV = Math.max(-0.08, Math.min(0.08, touch.v || 0));
-      var target = landing(listT, dir);
+      // let go, the list carries on with the finger's speed and slows to a
+      // stop on the project nearest the middle of where it would coast to
+      // (a hard flick runs on past several)
+      var v = Math.max(-0.3, Math.min(0.3, touch.v || 0));
+      if (performance.now() - touch.lt > 90) v = 0; // held still before letting go
+      listV = v;
+      var target = Math.abs(v) > 0.004 ? Math.round(listT + v * 30) : landing(listT, dir);
       // a quick flick goes on to the next one even if it moved only a little
       if (ms < 300 && Math.abs(d) > 24 && target === Math.round(touch.from)) target += d > 0 ? 1 : -1;
       listT = target;
