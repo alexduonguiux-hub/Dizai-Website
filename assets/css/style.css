@@ -647,6 +647,12 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   display: inline-block;
   text-align: center;
   white-space: nowrap;
+  /* room round the letter for its blur and its top and tail past the tight
+     line height (Safari cut them at the box), taken back by the margin so
+     nothing moves; the width roll.js sets stays the letter's own */
+  box-sizing: content-box;
+  padding: 0.3em 0.12em;
+  margin: -0.3em -0.12em;
 }
 /* letters in their own boxes may not wrap apart (the phone menu's narrow
    columns broke "WORK" into "WOR / K"); the real line breaks are <br>s */
@@ -664,7 +670,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
    and the letters' tops and tails past the tight line height, at the box) */ /* (an underline does not reach into a box of its own: carried on, so a link's line does not pop on once the words are in) */
 /* the big lines clip what overshoots their cap box; not while letters rise
    or words come in out of their blur (the blur reaches past the box) */
-.display.is-fading { overflow: visible; }
+.display:is(.is-fading, .is-rolling) { overflow: visible; }
 /* decorations that are not letters (the ✱ between LinkedIn and Facebook)
    fade while their text rolls */
 .is-rolling li + li::before { opacity: 0; transition: opacity 0.25s; }
