@@ -90,15 +90,18 @@ html.is-dark img:is(.is-tint, .work-mark--tint) { content: url("../img/dizai-mar
   visibility: hidden;
 }
 .hold-ring.is-shown { visibility: visible; }
+/* inverting over the content (theme.js: drawn twice, like the cursor) */
+.hold-ring.hold-inv, .hold-load.hold-inv { --ink: var(--twin-w); --old-tone: brightness(0) invert(1); mix-blend-mode: difference; }
+.hold-ring.hold-tint, .hold-load.hold-tint { --ink: var(--twin-t); --old-tone: brightness(0) invert(0.03); mix-blend-mode: plus-lighter; }
 .hold-ring svg { position: relative; }
 /* 1. the seal's own lettering (a copy, over the real one hidden at once)
       sinks in behind the mark: smaller, blurred, gone (0.45s) */
 .hold-old { display: none; position: absolute; inset: 0; width: 100%; height: 100%; }
 .hold-ring.has-old .hold-old { display: block; }
 /* (coming back out, after HOLD IT has gone in: easing out to its place) */
-.hold-old { transform-origin: 50% 50%; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s, opacity 0.35s ease-out 0.4s, filter 0.45s ease-out 0.4s; }
+.hold-old { transform-origin: 50% 50%; filter: var(--old-tone, brightness(1) invert(0)) blur(0px); transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s, opacity 0.35s ease-out 0.4s, filter 0.45s ease-out 0.4s; }
 /* (going in: easing in, gone into the hole) */
-.hold-ring.is-on .hold-old { transform: scale(0.55); opacity: 0; filter: blur(6px); transition: transform 0.45s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.45s ease-in, filter 0.45s ease-in; }
+.hold-ring.is-on .hold-old { transform: scale(0.55); opacity: 0; filter: var(--old-tone, brightness(1) invert(0)) blur(6px); transition: transform 0.45s cubic-bezier(0.5, 0, 0.75, 0), opacity 0.45s ease-in, filter 0.45s ease-in; }
 /* 2. then HOLD IT comes out from behind it (from its middle, under the
       hole), to the seal's lettering's place; going back, the other way
       round: HOLD IT in first, then the lettering out */
@@ -282,7 +285,8 @@ html.dz-swap body::after,
 html.dz-swap .cursor { display: none; }
 /* (the same as the theme turns over, holding the logo: theme.js) */
 html.is-turning body::after { animation: none; }
-html.is-turning .cursor { display: none; } /* (at once: anything still fading as the picture is taken spoils it too) */
+html.is-turning .cursor, html.is-turning .hold-ring, html.is-turning .hold-load,
+html.dz-swap .hold-ring, html.dz-swap .hold-load { display: none; } /* (at once: anything still fading as the picture is taken spoils it too) */
 @keyframes grain {
   0%   { transform: translate(0, 0); }
   11%  { transform: translate(-37px, 52px); }
