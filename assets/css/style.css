@@ -1689,7 +1689,7 @@ html:has(body.page-contact), body.page-contact { overscroll-behavior-y: none; }
   .ab-svcs { gap: calc(var(--u) * 13); }
   .ab-svc-name { font-size: calc(var(--u) * 134); gap: calc(var(--u) * 13); }
   .ab-svc--2 .ab-svc-name { width: auto; padding-left: calc(var(--u) * 61); }
-  .ab-svc--1 .ab-num { left: calc(var(--u) * 281); top: calc(var(--u) * -55); } /* (above its first line, Figma 230:23593) */
+  .ab-svc--1 .ab-num { left: calc(var(--u) * 281); } /* (level with USER, after it: Figma 230:23593) */
   .ab-svc--2 .ab-num { left: auto; right: calc(100% - var(--u) * 233); }
   .ab-svc--3 .ab-num { left: auto; right: calc(100% - var(--u) * 296); }
   .ab-foot { margin-top: calc(var(--u) * 120); }
