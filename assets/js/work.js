@@ -572,15 +572,21 @@
     var shift = start * (1 - MOVE(f));
     var max = G.axis === "y" ? H : G.W + 16 / unit; // past the content edge, into the gutter
     var at = G.axis === "y" ? 324 : G.W / 2;
+    // an upright tablet: the current picture in the middle of the row, a
+    // part of the one before and the one after showing either side (CX:
+    // how far in from the left it rests; the list lands on whole steps, so
+    // the current one always comes to rest there)
+    var CX = G.tab ? (G.W - LEN) / 2 : 0;
+    if (G.tab) at = LEN / 2;
     var best = 1e9, act = -1;
     cards.forEach(function (c, k) {
       var pw = ((k * PIT - o + PIT) % span + span) % span - PIT; // where it rests in Work
-      var p = pw + shift;
+      var p = pw + shift + CX;
       /* A pile of paper (in Work): the picture going past does not leave; it
          stays on the pile, settling back a little (smaller, darker, fading)
          while the next one slides up over it and covers it.
          d: steps from the resting spot (0 the current one, < 0 gone past). */
-      var d = pw / PIT, piled = E >= 1 && d < 0 && d > -1;
+      var d = pw / PIT, piled = E >= 1 && d < 0 && d > -1 && !G.tab; // (the tablet's row: the one before stays in view, beside it)
       if (!flying && sheets[k] && sheets[k].fly) sheets[k].fly = Math.max(0, sheets[k].fly - 0.04); // settling, not stopping dead
       if (flying) {
         /* a long strip of all the projects' pictures is let out and runs
@@ -593,9 +599,9 @@
         // (running in from the right, the pictures resting off the screen
         // on the right ride in the strip ahead of the current one, so they
         // go by on screen too, ending off it on the left)
-        var pf = !Y0 && pw > max ? pw - span : pw;
+        var pf = !Y0 && pw + CX > max ? pw - span : pw;
         var pp = Y0 ? pw - D * go : pf + D * go;              // where it is now along the list's axis
-        var on = pp > -LEN && pp < max + (Y0 ? 0 : LEN);
+        var on = pp + CX > -LEN && pp + CX < max + (Y0 ? 0 : LEN);
         c.classList.toggle("is-on", on && go <= 0);
         c.style.opacity = on ? "1" : "0";
         c.classList.toggle("is-gone", !on);
@@ -604,7 +610,7 @@
         if (sheets[k]) sheets[k].fly = on ? Math.min(1, go * 1.6) * 0.5 : 0; // (the paper flutters while it runs)
         if (on) {
           var lean = Math.sin(go * Math.PI) * go * (Y0 ? 2 : -2.4);  // a little lean with the speed, gone as it stops
-          gsap.set(c, { x: (Y0 ? 0 : pp) * unit, y: (Y0 ? pp : cardTop) * unit,
+          gsap.set(c, { x: (Y0 ? 0 : pp + CX) * unit, y: (Y0 ? pp : cardTop) * unit,
                         scale: 1, rotation: lean, rotationX: 0, rotationY: 0, transformOrigin: "50% 0%" });
         }
         var gap0 = at < pw ? pw - at : at > pw + LEN ? at - pw - LEN : 0;
