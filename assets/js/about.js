@@ -170,7 +170,43 @@
   /* ---------- rolling in ---------- */
   // (rising into view without a blur)
   var say = document.querySelector(".ab .ab-say");
-  var pieces = texts.filter(function (el) { return !el.closest(".ab-svc") && !(say && !reduce && el.closest(".ab-text")); }) // (the services slide in instead, below; the statement and the words under it come in with the scroll)
+  /* The title comes in word by word, each word out of a blur and into
+     focus one after another — the same way the small paragraph further
+     down does with the scroll (wordScroll, below), here on a clock as the
+     page opens (titleIn) */
+  var titleWords = [];
+  if (!reduce) q(".ab .ab-title .ab-line").forEach(function (ln) {
+    [].slice.call(ln.childNodes).forEach(function (nd) {
+      if (nd.nodeType === 1) { titleWords.push(nd); return; } // (IMPACTFUL: one word, in its own grey)
+      if (nd.nodeType !== 3 || !nd.textContent.trim()) return;
+      var frag = document.createDocumentFragment();
+      nd.textContent.split(/(\s+)/).forEach(function (w) {
+        if (!w) return;
+        if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+        var sp = document.createElement("span");
+        sp.className = "ab-word";
+        sp.textContent = w;
+        frag.appendChild(sp);
+        titleWords.push(sp);
+      });
+      ln.replaceChild(frag, nd);
+    });
+  });
+  titleWords.forEach(function (w) { w.style.opacity = "0"; });
+  var WORD_GAP = 0.09, WORD_S = 0.6, WORD_BLUR = 0.12; // (s apart, s each, em of blur at the start)
+  function titleIn(delay) {
+    if (!titleWords.length) return;
+    var o = { t: 0 }, total = delay + (titleWords.length - 1) * WORD_GAP + WORD_S;
+    gsap.to(o, { t: total, duration: total, ease: "none", onUpdate: function () {
+      titleWords.forEach(function (w, i) {
+        var k = Math.max(0, Math.min(1, (o.t - delay - i * WORD_GAP) / WORD_S));
+        k = 1 - Math.pow(1 - k, 2); // (easing out, as the scroll's lag does)
+        w.style.opacity = k >= 1 ? "" : k.toFixed(3);
+        w.style.filter = k >= 1 || k <= 0 ? "" : "blur(" + (WORD_BLUR * (1 - k)).toFixed(3) + "em)";
+      });
+    } });
+  }
+  var pieces = texts.filter(function (el) { return !el.closest(".ab-svc") && !(say && !reduce && el.closest(".ab-text")) && !(titleWords.length && el.closest(".ab-title")); }) // (the services slide in instead, below; the statement and the words under it come in with the scroll; the title word by word)
     .map(function (el) { return { el: el, r: Roll.text(el, "in", { blur: false }), on: false, after: !!el.closest(".ab-text") }; })
     .concat(photos.filter(function (el) { return !(el.classList.contains("ab-shot") && !reduce); }).map(function (el) { return { el: el, r: Roll.box(el, "in", { blur: false }), on: false, box: true }; }));
   pieces.forEach(function (p) { p.r.set(0); });
@@ -195,12 +231,12 @@
     var now = performance.now(), li = titleLines.indexOf(p.el);
     if (!reduce && arriving && now < arriving) {
       if (li >= 0) return play(p.r, T0 + li * LINE_GAP, true);
-      return play(p.r, T0 + titleLines.length * LINE_GAP + 0.08 * queued++, true);
+      return play(p.r, T0 + Math.max(titleLines.length * LINE_GAP, titleWords.length * WORD_GAP + 0.15) + 0.14 * queued++, true);
     }
     // pieces coming into view together go one after another
     if (now - queueT > 250) queued = 0;
     queueT = now;
-    play(p.r, 0.08 * queued++);
+    play(p.r, 0.14 * queued++); // (one after another: the eye is led from one to the next)
   }
 
   // from Work / Contact the mark was already here: it stays and turns over
@@ -210,8 +246,9 @@
       .concat(keepMark ? [] : marks.map(function (el) { var r = Roll.box(el, "in"); r.set(0); return r; }));
     done();
     arriving = performance.now() + 600; // (what comes into view now is the first screen)
+    titleIn(T0);
     if (keepMark) Roll.flip(marks);
-    top.forEach(function (r, i) { play(r, 0.1 + i * 0.07); });
+    top.forEach(function (r, i) { play(r, 0.1 + i * 0.14); });
     if ("IntersectionObserver" in window) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (e) {

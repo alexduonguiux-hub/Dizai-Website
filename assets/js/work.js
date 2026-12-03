@@ -1128,7 +1128,7 @@
       (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
         inWork.forEach(function (r, i) {
           var o = { v: 0 };
-          gsap.to(o, { v: 1, duration: reduce ? 0.01 : 0.8, delay: reduce ? 0 : 0.05 + i * 0.08 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
+          gsap.to(o, { v: 1, duration: reduce ? 0.01 : 0.8, delay: reduce ? 0 : 0.05 + i * 0.14 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
                        onUpdate: function () { r.set(o.v); } });
         });
       });
@@ -1141,7 +1141,7 @@
       (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () {
         back.forEach(function (r, i) {
           var o = { v: 0 };
-          gsap.to(o, { v: 1, duration: reduce ? 0.01 : 0.8, delay: reduce ? 0 : 0.05 + i * 0.08 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
+          gsap.to(o, { v: 1, duration: reduce ? 0.01 : 0.8, delay: reduce ? 0 : 0.05 + i * 0.14 + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
                        onUpdate: function () { r.set(o.v); } });
         });
       });

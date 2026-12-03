@@ -90,7 +90,7 @@
   var FLIP_MS = 800;                             // landed: it turns over once
   var RING_MS = 600;                             // then the seal's lettering comes out of the blur
   var RING_BLUR = 10;                            // px, at the start of that
-  var IN_AT = 650, IN_MS = 700, IN_STAGGER = 80; // Home rolling in: once the mark is nearly there (seen on its own first)
+  var IN_AT = 650, IN_MS = 700, IN_STAGGER = 140; // Home rolling in: once the mark is nearly there (seen on its own first)
 
   function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
   function easeInOut(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
