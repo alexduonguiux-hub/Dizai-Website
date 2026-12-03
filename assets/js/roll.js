@@ -204,9 +204,10 @@
       ws = [];
       textNodes(el).forEach(function (tn) {
         var frag = document.createDocumentFragment();
-        tn.nodeValue.split(/(\s+)/).forEach(function (w) {
+        // (on ordinary spaces only: a no-break space keeps its two words in one box, so they never part)
+        tn.nodeValue.split(/([ \t\n\r\f]+)/).forEach(function (w) {
           if (!w) return;
-          if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+          if (/^[ \t\n\r\f]+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
           var sp = document.createElement("span");
           sp.className = "rw";
           sp.textContent = w;
