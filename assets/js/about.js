@@ -106,6 +106,10 @@
     fadeFull = [Math.max(0, foot - 40), foot + 90];
     fadeAt();
   }
+  function pinRoom() { // (phones: the scroll the pin takes, style.css --pin; none on desktop)
+    var pin = document.querySelector(".ab-pin");
+    return pin ? parseFloat(getComputedStyle(pin).getPropertyValue("--pin")) || 0 : 0;
+  }
   if (fadeFrame && !reduce) {
     var lastY = fadeFrame.scrollTop, travel = 0, away = false, visTween = null;
     var setAway = function (on) {
@@ -121,7 +125,10 @@
       var y = fadeFrame.scrollTop, d = y - lastY;
       lastY = y;
       if (!matchMedia(Roll.PHONE).matches) { setAway(false); return; }
-      if (y < 120) { travel = 0; setAway(false); return; }       // near the top: always shown
+      // (shown while the page holds still at the top — the pin, while the
+      // photo grows — and only goes once the content starts moving up)
+      var still = pinRoom() + 40;
+      if (y < still) { travel = 0; setAway(false); return; }
       travel = (travel > 0) === (d > 0) ? travel + d : d;           // (one way at a time)
       if (travel > 24) setAway(true);                               // a little way down: away
       else if (travel < -24) setAway(false);                        // a little way back up: back
@@ -169,16 +176,28 @@
   pieces.forEach(function (p) { p.r.set(0); });
 
   var queued = 0, queueT = 0;
-  function play(r, delay) {
+  function play(r, delay, own) { // (own: the delay is from now, not after the contact block's glide)
     var o = { v: 0 };
-    gsap.to(o, { v: 1, duration: reduce ? 0.01 : 0.9, delay: reduce ? 0 : delay + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
+    gsap.to(o, { v: 1, duration: reduce ? 0.01 : 0.9, delay: reduce ? 0 : delay + (!own && window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
                  onUpdate: function () { r.set(o.v); } });
   }
+  /* Coming in, the title follows the mark: the mark goes to its place at
+     the head (out of Home's seal, or rolling in), and as it gets there the
+     title's lines come in one after another from the top down (T0, then
+     LINE_GAP apart), leading the eye down the page; what else shows on
+     the first screen comes after them */
+  var T0 = 0, LINE_GAP = 0.15, arriving = 0;
+  var titleLines = q(".ab-title .ab-line");
+  try { T0 = sessionStorage.getItem("dz-mark") ? 0.42 : 0.3; } catch (e) { T0 = 0.3; } // (out of the seal: its glide takes 0.6 s)
   function reveal(p) {
     if (p.on) return;
     p.on = true;
+    var now = performance.now(), li = titleLines.indexOf(p.el);
+    if (!reduce && arriving && now < arriving) {
+      if (li >= 0) return play(p.r, T0 + li * LINE_GAP, true);
+      return play(p.r, T0 + titleLines.length * LINE_GAP + 0.08 * queued++, true);
+    }
     // pieces coming into view together go one after another
-    var now = performance.now();
     if (now - queueT > 250) queued = 0;
     queueT = now;
     play(p.r, 0.08 * queued++);
@@ -190,6 +209,7 @@
     var top = frame.map(function (el) { var r = Roll.text(el, "in"); r.set(0); return r; })
       .concat(keepMark ? [] : marks.map(function (el) { var r = Roll.box(el, "in"); r.set(0); return r; }));
     done();
+    arriving = performance.now() + 600; // (what comes into view now is the first screen)
     if (keepMark) Roll.flip(marks);
     top.forEach(function (r, i) { play(r, 0.1 + i * 0.07); });
     if ("IntersectionObserver" in window) {
