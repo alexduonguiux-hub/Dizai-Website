@@ -651,8 +651,9 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 /* letters in their own boxes may not wrap apart (the phone menu's narrow
    columns broke "WORK" into "WOR / K"); the real line breaks are <br>s */
 .is-rolling { white-space: nowrap; }
-/* the big lines clip what overshoots their cap box; not while letters rise */
-.display.is-rolling { overflow: visible; }
+/* the big lines clip what overshoots their cap box; not while letters rise
+   or words come in out of their blur (the blur reaches past the box) */
+.display.is-rolling, .display.is-fading { overflow: visible; }
 /* decorations that are not letters (the ✱ between LinkedIn and Facebook)
    fade while their text rolls */
 .is-rolling li + li::before { opacity: 0; transition: opacity 0.25s; }

@@ -91,6 +91,7 @@
   var RING_MS = 600;                             // then the seal's lettering comes out of the blur
   var RING_BLUR = 10;                            // px, at the start of that
   var IN_AT = 650, IN_MS = 700, IN_STAGGER = 140; // Home rolling in: once the mark is nearly there (seen on its own first)
+  var SMALL_STAGGER = 120;                       // the small type, after the title and the seal
 
   function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
   function easeInOut(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
@@ -102,11 +103,18 @@
     if (!shown(coin)) coin = null;
 
     var out = name ? [Roll.text(name, "out")] : [];
-    var ins = [".line-design", ".line-studio",
-               ".line-est", ".line-year", ".services", ".contact", ".scroll-hint", ".social"]
-      .map(function (q) { return document.querySelector(q); })
-      .filter(shown)
-      .map(function (el) { var r = Roll.text(el, "in"); r.set(0); return r; }); // blank windows
+    /* In the order the eye goes: the title from the top down (DESIGN,
+       STUDIO, EST 2024), ending beside the seal, whose lettering closes
+       round the mark just then; then the small type, the left column
+       (contact, social) and then the right one (services, the scroll hint) */
+    var TITLE = [".line-design", ".line-studio", ".line-est", ".line-year"];
+    var SMALL = [".contact", ".social", ".services", ".scroll-hint"];
+    function rolls(list) {
+      return list.map(function (q) { return document.querySelector(q); })
+        .filter(shown)
+        .map(function (el) { var r = Roll.text(el, "in"); r.set(0); return r; }); // blank windows
+    }
+    var ins = rolls(TITLE), smalls = rolls(SMALL);
 
     // the seal waits until the mark has landed in it
     if (coin) coin.style.opacity = "0";
@@ -130,6 +138,10 @@
     var items = [];
     out.forEach(function (r) { items.push({ r: r, start: 0, dur: OUT_MS }); });
     ins.forEach(function (r, i) { items.push({ r: r, start: IN_AT + i * IN_STAGGER, dur: IN_MS }); });
+    // (the small type once the seal's lettering is coming: no seal, after the title)
+    var smallAt = coin ? flipped : IN_AT + ins.length * IN_STAGGER;
+    smalls.forEach(function (r, i) { items.push({ r: r, start: smallAt + i * SMALL_STAGGER, dur: IN_MS }); });
+    ins = ins.concat(smalls); // (all set to their end when done)
     var total = Math.max(flipped + (coin ? RING_MS : 0), Math.max.apply(null, items.map(function (it) { return it.start + it.dur; })));
 
     var t0 = performance.now();
