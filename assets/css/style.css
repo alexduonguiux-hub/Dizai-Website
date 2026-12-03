@@ -1713,4 +1713,6 @@ html:has(body.page-contact), body.page-contact { overscroll-behavior-y: none; }
   .dt-facts { top: calc(var(--dt-title-bottom, 300px) + 20px); bottom: auto; justify-content: flex-start; gap: 20px; }
   .dt-facts > .dt-ph { left: calc(50% - var(--u) * 170); width: calc(var(--u) * 340); height: calc(var(--u) * 212); }
   .dt-facts > .dt-hint { left: 0; width: 100%; bottom: calc(var(--gutter) + var(--u) * 212 + 20px); }
+  /* the caption as wide as the picture above it (Figma 230:23600: 523, centred) */
+  .has-scrub .work-caption { --cw: calc(var(--u) * 523); left: calc(50% - var(--cw) / 2); width: var(--cw); }
 }

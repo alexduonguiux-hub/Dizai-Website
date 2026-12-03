@@ -576,8 +576,10 @@
     // part of the one before and the one after showing either side (CX:
     // how far in from the left it rests; the list lands on whole steps, so
     // the current one always comes to rest there)
-    var CX = G.tab ? (G.W - LEN) / 2 : 0;
-    if (G.tab) at = LEN / 2;
+    // the desktop's column the same way, the current one in the middle of
+    // the height, a part of the one above and the one below showing
+    var CX = G.tab ? (G.W - LEN) / 2 : Y0 ? (H - LEN) / 2 : 0, centred = G.tab || Y0;
+    if (centred) at = LEN / 2;
     var best = 1e9, act = -1;
     cards.forEach(function (c, k) {
       var pw = ((k * PIT - o + PIT) % span + span) % span - PIT; // where it rests in Work
@@ -586,7 +588,7 @@
          stays on the pile, settling back a little (smaller, darker, fading)
          while the next one slides up over it and covers it.
          d: steps from the resting spot (0 the current one, < 0 gone past). */
-      var d = pw / PIT, piled = E >= 1 && d < 0 && d > -1 && !G.tab; // (the tablet's row: the one before stays in view, beside it)
+      var d = pw / PIT, piled = E >= 1 && d < 0 && d > -1 && !centred; // (centred: the one before stays in view, beside / above it)
       if (!flying && sheets[k] && sheets[k].fly) sheets[k].fly = Math.max(0, sheets[k].fly - 0.04); // settling, not stopping dead
       if (flying) {
         /* a long strip of all the projects' pictures is let out and runs
@@ -610,7 +612,7 @@
         if (sheets[k]) sheets[k].fly = on ? Math.min(1, go * 1.6) * 0.5 : 0; // (the paper flutters while it runs)
         if (on) {
           var lean = Math.sin(go * Math.PI) * go * (Y0 ? 2 : -2.4);  // a little lean with the speed, gone as it stops
-          gsap.set(c, { x: (Y0 ? 0 : pp + CX) * unit, y: (Y0 ? pp : cardTop) * unit,
+          gsap.set(c, { x: (Y0 ? 0 : pp + CX) * unit, y: (Y0 ? pp + CX : cardTop) * unit,
                         scale: 1, rotation: lean, rotationX: 0, rotationY: 0, transformOrigin: "50% 0%" });
         }
         var gap0 = at < pw ? pw - at : at > pw + LEN ? at - pw - LEN : 0;
