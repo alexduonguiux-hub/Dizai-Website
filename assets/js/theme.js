@@ -48,6 +48,27 @@
   load.setAttribute("aria-hidden", "true");
   document.body.appendChild(load);
 
+  /* Over the content they invert, like the cursor and About's top frame:
+     each is drawn twice, white in "difference" and a copy on top adding
+     the ink's own colour in "plus-lighter" (over paper they read ink, over
+     ink or a picture paper). The copy follows the original: its classes,
+     its place, its insides (style.css: .hold-inv / .hold-tint). */
+  function twin(src) {
+    src.classList.add("hold-inv");
+    var tw = src.cloneNode(true);
+    var cls = function () { return src.className.replace(/\bhold-inv\b/, "hold-tint"); };
+    tw.className = cls();
+    src.parentNode.insertBefore(tw, src.nextSibling);
+    new MutationObserver(function (ms) {
+      var inside = false;
+      ms.forEach(function (m) { if (m.target !== src || m.type === "childList") inside = true; });
+      if (inside && tw.innerHTML !== src.innerHTML) tw.innerHTML = src.innerHTML;
+      tw.className = cls();
+      if (tw.style.cssText !== src.style.cssText) tw.style.cssText = src.style.cssText;
+    }).observe(src, { attributes: true, childList: true, subtree: true });
+  }
+  twin(ring); twin(load);
+
   var cur = null, raf = 0, hideT = 0, holdT = 0, start = null;
 
   /* The words come out from behind the logo: they grow out from its
