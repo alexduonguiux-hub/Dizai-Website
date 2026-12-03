@@ -900,8 +900,8 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 .cp-stack img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .cp-stack { display: block; cursor: pointer; }
 .cp-stack span { transition: translate 0.35s cubic-bezier(0.3, 0.7, 0.2, 1); }
-.cp-stack:hover span:nth-child(1), .cp-stack:focus-visible span:nth-child(1) { translate: 8px -4px; } /* a hint it opens: the pile fans out a little */
-.cp-stack:hover span:nth-child(2), .cp-stack:focus-visible span:nth-child(2) { translate: 4px -2px; }
+.cp-stack:hover span:nth-child(1), .cp-stack:focus-visible span:nth-child(1) { translate: calc(var(--u) * 30) calc(var(--u) * -10); } /* a hint it opens: the pile fans out, the pictures clearly apart */
+.cp-stack:hover span:nth-child(2), .cp-stack:focus-visible span:nth-child(2) { translate: calc(var(--u) * 15) calc(var(--u) * -5); }
 .cp-big {
   font-size: var(--fs);
   font-weight: 400;
@@ -1120,12 +1120,12 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 .ab-br-m { display: none; } /* a line break only on phones */
 /* IMPACTFUL in grey, upright (Figma 76:29099: Regular, #929292, one space after INTO) */
 .ab-em { font-style: normal; color: var(--grey); }
-.ab-photo-box { display: block; position: relative; margin-top: calc(var(--u) * 39); } /* the gap is outside the box: the sheet covers the box */
+.ab-photo-box { display: block; position: relative; margin-top: calc(var(--u) * 79); overflow: hidden; } /* (Figma 221:14363: 80 under the title) */ /* the gap is outside the box: the sheet covers the box */
 /* the photo grows with the scroll (about.js: the box's scale, and on
    phones its move): the picture on its own GPU layer, as it was while it
    swayed like paper, so it is only scaled and moved, never drawn again,
    every frame (phones stuttered without it) */
-.ab-photo { transform-origin: 50% 0; will-change: transform; }
+.ab-photo { will-change: transform; }
 .ab-photo {
   display: block;
   width: calc(var(--u) * 696); /* Figma 214:13771: 696 × 464, warmed (#cdc2b0 multiplied in the file) */
@@ -1154,7 +1154,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
    the paragraph (Dinh Tuong 16, line height 1.2) in 450 from 529 (489 in) */
 .ab-text {
   align-self: stretch;
-  margin-top: calc(var(--u) * 40);
+  margin-top: calc(var(--u) * 80); /* (Figma 221:14363: 80 under the photo) */
   text-align: left;
 }
 .ab-say {
@@ -1176,7 +1176,13 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   margin: calc(var(--u) * 80) 0 0 calc(var(--u) * 368);
 }
 .ab-shot { flex: none; position: relative; overflow: hidden; } /* (the picture settles inside it: about.js) */
-.ab-shot img { transform-origin: 50% 100%; will-change: scale; }
+.ab-shot img { will-change: scale; }
+/* hovered, a picture zooms in a little within its frame (a transform: the
+   scroll's own moves are on scale, about.js) */
+.ab-photo, .ab-shot img { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@media (hover: hover) {
+  .ab-photo-box:hover .ab-photo, .ab-shot:hover img { transform: scale(1.06); }
+}
 .ab-shot img {
   display: block;
   width: calc(var(--u) * 308);
@@ -1299,6 +1305,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
      EXPERIENCE centred in 336, DESIGN / SYSTEM to the right; each number
      beside the first word; the foot: LINKEDIN over FACEBOOK, © 2024 right */
   .ab-photo-box { margin-top: calc(var(--u) * 40); }
+  .ab-text { margin-top: calc(var(--u) * 40); }
   .ab-photo { width: calc(var(--u) * 358); height: calc(var(--u) * 238); } /* Figma 214:13774 */
   /* (Figma 221:14363: the statement 30, its last part from 47 in, in 311;
      the paragraph across the page) */
