@@ -93,7 +93,9 @@
   }
   function fadeAt() {
     if (!fadeRest) return;
-    var k = Math.min(1, fadeFrame.scrollTop / 150);
+    // (the band stays as it is while scrolling: it used to grow down to
+    // fadeFull over the first stretch, which read as the blur widening)
+    var k = 0;
     fadeFrame.style.setProperty("--ab-fade-a", (fadeRest[0] + (fadeFull[0] - fadeRest[0]) * k).toFixed(0) + "px");
     fadeFrame.style.setProperty("--ab-fade-b", (fadeRest[1] + (fadeFull[1] - fadeRest[1]) * k).toFixed(0) + "px");
   }
