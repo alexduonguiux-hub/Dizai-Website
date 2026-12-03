@@ -461,16 +461,18 @@
 
   function pitchPx() { return G.pitch * cs * unit; }
 
-  /* Coming into Work the pictures fly in like loose sheets of paper, from
-     every side, turning in the air, and settle into the list one after
-     another (E: how far that has come, 0 … 1; the move from Home drives
-     it, or flyIn when the page opens on Work). Where each one comes from,
-     in units of the 1432 width: */
-  var FLY = [{ x: -900, y: -520, r: -28, rx: 38 }, { x: 980, y: 320, r: 24, rx: -32 },
-             { x: -320, y: 940, r: -16, rx: 42 }, { x: 720, y: -760, r: 32, rx: -26 },
-             { x: -1040, y: 220, r: 19, rx: 30 }, { x: 420, y: 1020, r: -25, rx: -36 },
-             { x: 1060, y: -240, r: -21, rx: 26 }];
-  var flyIn = 1, flyTween = null, FLY_S = 1.6; // (one pace for the way in, whichever page it comes from)
+  /* Coming into Work the pictures fly in like loose sheets of paper and
+     settle into the list one after another: the first one on its own
+     first (the eye lands on it), then the others, all blown in from the
+     same side (the list's side, below right) so the eye is not pulled to
+     every corner of the screen (E: how far that has come, 0 … 1; the move
+     from Home drives it, or flyIn when the page opens on Work). Where each
+     one comes from, in units of the 1432 width: */
+  var FLY = [{ x: 260, y: 760, r: 9, rx: 22 }, { x: 420, y: 820, r: -7, rx: -18 },
+             { x: 160, y: 900, r: 6, rx: 20 }, { x: 520, y: 700, r: -10, rx: -16 },
+             { x: 320, y: 980, r: 8, rx: 18 }, { x: 600, y: 860, r: -6, rx: -20 },
+             { x: 220, y: 1040, r: -8, rx: 16 }];
+  var flyIn = 1, flyTween = null, FLY_S = 1.3; // (one pace for the way in, whichever page it comes from)
   function startFly(delay) {
     if (flyTween) flyTween.kill();
     flyIn = 0;
@@ -485,12 +487,12 @@
     var sway = Math.sin(k * Math.PI);           // the curve: most off the line midway
     var flt = Math.sin(k * Math.PI * 2.2 + i) * u; // the flutter (slow swoops), dying down as it lands
     return {
-      x: fl.x * u + fl.y * 0.35 * sway,          // pushed sideways off the straight line
-      y: fl.y * u - fl.x * 0.25 * sway,
-      s: 0.32 + 0.68 * e,                        // small … full size
-      r: fl.r * u + flt * 10,
-      rx: fl.rx * u + flt * 26,
-      ry: Math.sin(k * Math.PI * 1.6 + i * 1.7) * 26 * u
+      x: fl.x * u + fl.y * 0.2 * sway,           // pushed sideways off the straight line
+      y: fl.y * u - fl.x * 0.15 * sway,
+      s: 0.45 + 0.55 * e,                        // smallish … full size
+      r: fl.r * u + flt * 6,
+      rx: fl.rx * u + flt * 14,
+      ry: Math.sin(k * Math.PI * 1.6 + i * 1.7) * 14 * u
     };
   }
   /* More sheets than pictures on screen: a flurry of the projects' pictures,
@@ -525,8 +527,10 @@
     var GHOSTS = ghosts.filter(function (g) { return g.dataset.use; }).length;
     ghosts.forEach(function (g, i) {
       if (!g.dataset.use) { g.style.visibility = "hidden"; return; }
-      // each its own moment: they come in over the first 85% of the move
-      var st = (i / GHOSTS) * 0.4, k = Math.max(0, Math.min(1, (e - st) / 0.55));
+      // each its own moment, once the first picture has landed (a few
+      // only: a flurry from every side pulled the eye off the picture)
+      if (i >= 3) { g.style.visibility = "hidden"; return; }
+      var st = 0.35 + (i / Math.min(3, GHOSTS)) * 0.25, k = Math.max(0, Math.min(1, (e - st) / 0.45));
       var land = Math.max(0, (k - 0.82) / 0.18);       // melting into the pile at the end
       var on = k > 0 && land < 1;
       g.style.visibility = on ? "visible" : "hidden";
@@ -536,7 +540,7 @@
       var w = windPath(i + 3, k), spot = (i % 2) * PIT;  // onto the first or the second picture
       // (they set off nearer than the pictures: the flurry is on screen)
       gsap.set(g, { x: (Y0 ? 0 : spot) * unit + w.x * 0.8 * fs * unit, y: ((Y0 ? spot : cardTop) + w.y * 0.8 * fs) * unit,
-                    scale: w.s * 0.9, rotation: w.r * 1.3, rotationX: w.rx, rotationY: w.ry, transformPerspective: 1200, transformOrigin: "50% 50%" });
+                    scale: w.s * 0.9, rotation: w.r, rotationX: w.rx, rotationY: w.ry, transformPerspective: 1200, transformOrigin: "50% 50%" });
       // the paper itself bends as it goes (a page of newspaper in the wind)
       var bend = Math.sin(e * 22 + i * 2.1) * (1 - k);
       g.firstChild.style.transform = "perspective(500px) rotateX(" + (bend * 38).toFixed(2) + "deg) skewY(" + (bend * 7).toFixed(2) + "deg)";
@@ -567,7 +571,7 @@
         // only the pictures resting on screen in Work fly in; one after another
         var rest = pw > -LEN * 0.5 && pw < max;
         var j = Math.max(0, Math.round(pw / PIT));
-        var ek = Math.max(0, Math.min(1, (E - 0.3 - j * 0.1) / 0.6)), on = rest && ek > 0;
+        var ek = Math.max(0, Math.min(1, j ? (E - 0.3 - j * 0.12) / 0.55 : E / 0.5)), on = rest && ek > 0; // (the first leads, alone)
         c.classList.toggle("is-on", on && ek >= 1);
         c.style.opacity = on ? String(Math.min(1, ek * 4)) : "0";
         c.style.zIndex = String(120 + j);

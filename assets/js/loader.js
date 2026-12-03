@@ -86,11 +86,11 @@
   var SEAL_W = 195.432, SEAL_H = 231, IN_X = 38.06, IN_Y = 38.06, IN_H = 154.79;
 
   var OUT_MS = 520;                              // the name rolling away
-  var MARK_AT = 120, MARK_MS = 1000;             // the mark gliding to the seal
+  var MARK_AT = 120, MARK_MS = 800;              // the mark gliding to the seal
   var FLIP_MS = 800;                             // landed: it turns over once
-  var RING_MS = 800;                             // then the seal's lettering comes out of the blur
+  var RING_MS = 600;                             // then the seal's lettering comes out of the blur
   var RING_BLUR = 10;                            // px, at the start of that
-  var IN_AT = 420, IN_MS = 700, IN_STAGGER = 80; // Home rolling in
+  var IN_AT = 650, IN_MS = 700, IN_STAGGER = 80; // Home rolling in: once the mark is nearly there (seen on its own first)
 
   function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
   function easeInOut(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }

@@ -324,7 +324,7 @@
       var r = els[0].getBoundingClientRect();
       if (r.height) {
         gsap.fromTo(els, { x: from.x - r.left, y: from.y - r.top, scale: from.h / r.height, transformOrigin: "0 0" },
-                         { x: 0, y: 0, scale: 1, duration: 0.8, ease: "power3.inOut",
+                         { x: 0, y: 0, scale: 1, duration: 0.6, ease: "power3.inOut",
                            onComplete: function () { gsap.set(els, { clearProps: "transform,transformOrigin" }); turn(); } });
         return;
       }
@@ -367,7 +367,7 @@
     return home || !matchMedia(PHONE).matches;
   }
   var arrival, leadUntil = 0;
-  var GLIDE = 0.75; // s: the block's move; the new page's own pieces come in after it
+  var GLIDE = 0.6; // s: the block's move; the new page's own pieces come in once it is under way
   function loadArrival() {
     if (arrival === undefined) {
       arrival = null;
@@ -391,7 +391,7 @@
       var el = [].slice.call(document.querySelectorAll(CONTACT)).filter(function (e) { return e.getClientRects().length; })[0];
       var r = el && el.getBoundingClientRect();
       if (!r || (Math.abs(a.x - r.left) < 1 && Math.abs(a.y - r.top) < 1)) { leadUntil = -1; return 0; }
-      leadUntil = performance.now() + (GLIDE - 0.1) * 1000;
+      leadUntil = performance.now() + GLIDE * 0.45 * 1000; // (not the whole glide: an empty screen meanwhile read as a stall)
     }
     return leadUntil < 0 ? 0 : Math.max(0, (leadUntil - performance.now()) / 1000);
   }
@@ -461,7 +461,7 @@
                      (boxes || []).filter(function (el) { return shown(el) && el.style.visibility !== "hidden"; })); // (not one a push has taken away already)
     var o = { v: 0 }, gone = false;
     function go() { if (!gone) { gone = true; location.href = href; } }
-    gsap.to(o, { v: 1, duration: dur == null ? 0.5 : dur, ease: "none", onComplete: go,
+    gsap.to(o, { v: 1, duration: dur == null ? 0.38 : dur, ease: "none", onComplete: go,
                  onUpdate: function () { rs.forEach(function (r, i) { r.set(o.v * 1.25 - i * 0.03); }); } });
     setTimeout(go, 1200); // never get stuck here
   }
@@ -645,7 +645,7 @@
        DOWN_S to go back out), and the page changes only once it is there
        (going: the push is locked at full, nothing can call it back). */
     var target = 0, tdir = 1, going = false, raf = 0, lastT = 0;
-    var UP_S = 0.75, DOWN_S = 0.4;
+    var UP_S = 0.55, DOWN_S = 0.4;
     function loop(now) {
       raf = 0;
       var dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 1 / 60;
@@ -661,7 +661,7 @@
         // away into a blur), as the page changes
         if (cue) {
           var out = text(cue, "out"), ov = { v: 0 };
-          if (window.gsap) window.gsap.to(ov, { v: 1, duration: 0.45, ease: "none", onUpdate: function () { out.set(ov.v); } });
+          if (window.gsap) window.gsap.to(ov, { v: 1, duration: 0.35, ease: "none", onUpdate: function () { out.set(ov.v); } });
           else out.set(1);
         }
         (tdir > 0 ? o.next : o.prev)();

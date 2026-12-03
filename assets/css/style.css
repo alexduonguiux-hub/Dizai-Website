@@ -433,6 +433,19 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   top: calc(100cqi * 231 / 1432 - 0.7em);
   color: var(--grey);
 }
+/* …with a small beat once Home is in: a short dip down and back, twice,
+   then a rest (a hint that scrolling on is the way to go). transform:
+   Roll's way in and out moves it with translate, which this leaves be */
+@keyframes hint-nudge {
+  0%, 44%, 100% { transform: none; color: var(--grey); }
+  8%  { transform: translateY(0.28em); color: var(--ink); }
+  16% { transform: none; }
+  24% { transform: translateY(0.28em); color: var(--ink); }
+  34% { transform: none; color: var(--grey); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.is-loading):not(.is-emerging) .scroll-hint { animation: hint-nudge 3.2s cubic-bezier(0.45, 0, 0.35, 1) 1.2s infinite; }
+}
 
 /* ---------- Scrolling on to the next page (DzRoll.gate) ----------
    A deliberate push past the end shows as it builds (--pull 0 … 1): the
@@ -1100,6 +1113,22 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   padding: var(--gutter);
 }
 .ab-scroll::-webkit-scrollbar { display: none; }
+/* the content fades out as it goes up under the menu, the mark and the
+   contact block (about.js measures the band: --ab-fade-a … -b) */
+.ab .ab-scroll {
+  /* (eased: many stops, so no edge shows where the fade starts or ends) */
+  --ab-fade: linear-gradient(to bottom,
+    rgb(0 0 0 / 0) var(--ab-fade-a, 0px),
+    rgb(0 0 0 / 0.04) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.15),
+    rgb(0 0 0 / 0.16) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.3),
+    rgb(0 0 0 / 0.36) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.45),
+    rgb(0 0 0 / 0.6) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.6),
+    rgb(0 0 0 / 0.82) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.78),
+    rgb(0 0 0 / 0.95) calc(var(--ab-fade-a, 0px) + (var(--ab-fade-b, 0px) - var(--ab-fade-a, 0px)) * 0.9),
+    #000 var(--ab-fade-b, 0px));
+  -webkit-mask-image: var(--ab-fade);
+          mask-image: var(--ab-fade);
+}
 .page-about .is-invert, .page-detail .is-invert { color: var(--twin-w); mix-blend-mode: difference; }
 .page-about .is-tint, .page-detail .is-tint { color: var(--twin-t); mix-blend-mode: plus-lighter; pointer-events: none; }
 .ab-flow {

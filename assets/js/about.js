@@ -59,6 +59,41 @@
     });
   }
 
+  /* ---------- the content fades out under the top frame ----------
+     Scrolled up, the words ran into the menu, the mark and the contact
+     block (text over text, hard to read). The scrolling frame fades to
+     nothing over a short band ending just under the lowest of them
+     (style.css: .ab-scroll mask, --ab-fade-a / --ab-fade-b). */
+  var fadeFrame = document.querySelector(".ab .ab-scroll"), fadeRest = null, fadeFull = null;
+  function fadeBand() {
+    if (!fadeFrame) return;
+    var foot = 0;
+    q(".page-about .site-nav, .ab-info, .ab-mark").forEach(function (el) {
+      if (el.classList.contains("is-tint") || !shown(el)) return;
+      var r = el.getBoundingClientRect();
+      if (r.height && r.top < innerHeight / 3) foot = Math.max(foot, r.bottom);
+    });
+    if (!foot) return;
+    // scrolled: a long, soft band round the frame's foot; as the page
+    // opens (not scrolled yet) it ends above the title, which shows whole;
+    // the first stretch of scrolling takes it from the one to the other
+    fadeFull = [Math.max(0, foot - 40), foot + 90];
+    var title = document.querySelector(".ab-title"), tr = title && title.getBoundingClientRect();
+    var end = tr && tr.height ? Math.min(fadeFull[1], tr.top + fadeFrame.scrollTop - 6) : fadeFull[1];
+    fadeRest = [Math.max(0, Math.min(fadeFull[0], end - 120)), end];
+    fadeAt();
+  }
+  function fadeAt() {
+    if (!fadeRest) return;
+    var k = Math.min(1, fadeFrame.scrollTop / 150);
+    fadeFrame.style.setProperty("--ab-fade-a", (fadeRest[0] + (fadeFull[0] - fadeRest[0]) * k).toFixed(0) + "px");
+    fadeFrame.style.setProperty("--ab-fade-b", (fadeRest[1] + (fadeFull[1] - fadeRest[1]) * k).toFixed(0) + "px");
+  }
+  fadeBand();
+  if (fadeFrame) fadeFrame.addEventListener("scroll", fadeAt, { passive: true });
+  window.addEventListener("resize", fadeBand);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fadeBand);
+
   /* the photo is a plain picture (no paper flutter on About either) */
 
   // the pieces, in page order: text rolls, pictures rise
