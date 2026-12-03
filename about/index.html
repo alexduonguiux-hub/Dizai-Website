@@ -14,7 +14,7 @@
   <!-- iOS: no automatic links (and their underline) on the email / phone -->
   <meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
   <link rel="preload" href="../assets/fonts/AnNamGolden-VF.woff2?v=0.935n" as="font" type="font/woff2" crossorigin>
-  <link rel="prefetch" href="../?v=202612030838">
+  <link rel="prefetch" href="../?v=202612031038">
   <link rel="prefetch" href="../contact/">
   <script>/* WebKit: Safari, any iPhone / iPad browser (the grain, style.css) */ if (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Android/.test(navigator.userAgent)) document.documentElement.classList.add("is-webkit");</script>
   <script>/* dark, if chosen (theme.js) */ try { if (localStorage.getItem("dz-theme") === "dark") document.documentElement.classList.add("is-dark"); } catch (e) {}</script>
@@ -37,10 +37,10 @@
       (d.readyState === "loading" ? new Promise(function (f) { d.addEventListener("DOMContentLoaded", f); }) : Promise.resolve()).then(frame)
         .then(function () { return d.fonts ? d.fonts.ready : 0; }).then(frame).then(function () { if (ready()) { clearTimeout(t); done(); } });
     }).catch(function () {}); });</script>
-  <link rel="stylesheet" href="../assets/css/style.css?v=202612030838">
+  <link rel="stylesheet" href="../assets/css/style.css?v=202612031038">
   <!-- an old copy of this page (held in the browser's cache) loads the
        current one: version.json is always fetched fresh -->
-  <script>(function () { var b = "?v=202612030838".slice(3), h0 = location.href;
+  <script>(function () { var b = "?v=202612031038".slice(3), h0 = location.href;
     /* the ?v= stamp only gets past the cache: the address bar shows the clean link */
     try { var cu = new URL(h0); if (cu.searchParams.has("v")) { cu.searchParams.delete("v"); history.replaceState(history.state, "", cu.pathname + cu.search + cu.hash); } } catch (e) {}
     /* pages always fresh from the site (sw.js) */
@@ -52,7 +52,7 @@
   <script>(function (r) { r.classList.add("is-entering"); try { history.scrollRestoration = "manual"; if (sessionStorage.getItem("dz-flip") === "1") r.classList.add("dz-keep-mark"); } catch (e) {}
     setTimeout(function () { r.classList.remove("is-entering"); }, 3000); })(document.documentElement)</script>
 </head>
-<body class="page-about" data-up="../?v=202612030838" data-down="../?v=202612030838#work">
+<body class="page-about" data-up="../?v=202612031038" data-down="../?v=202612031038#work">
   <!-- About (Figma "Improved" 213:13589, 1512 × 2643; mobile 213:13686).
        The menu, the mark and the contact block stay at the top; the rest
        scrolls in its own frame (.ab-scroll) under them, and where it passes
@@ -62,16 +62,16 @@
   <header class="site-nav">
     <nav aria-label="Main">
       <ul class="nav-list trim">
-        <li><a href="../?v=202612030838">Home</a></li>
+        <li><a href="../?v=202612031038">Home</a></li>
         <li><a href="./" aria-current="page">About</a></li>
-        <li><a href="../?v=202612030838#work">Work</a></li>
+        <li><a href="../?v=202612031038#work">Work</a></li>
         <li><a href="../contact/">Contact</a></li>
       </ul>
     </nav>
   </header>
 
   <main class="ab">
-    <img class="cp-mark ab-mark" src="../assets/img/dizai-mark.svg?v=202612030838" width="80" height="104" alt="">
+    <img class="cp-mark ab-mark" src="../assets/img/dizai-mark.svg?v=202612031038" width="80" height="104" alt="">
 
     <address class="contact cp-info ab-info trim">
       <a href="mailto:hello@dizai.studio">hello@dizai.studio</a><br>
@@ -88,7 +88,7 @@
       <span class="ab-line">Experiences</span>
     </h1>
 
-    <div class="ab-photo-box"><img class="ab-photo" src="../assets/img/about-zen.webp?v=202612030838" width="1392" height="928" alt="Đìzai Studio presenting the Zen Design System to a room"></div>
+    <div class="ab-photo-box"><img class="ab-photo" src="../assets/img/about-zen.webp?v=202612031038" width="1392" height="928" alt="Đìzai Studio presenting the Zen Design System to a room"></div>
     </div></div>
 
     <!-- Figma 213:13589 (mobile 213:13686): one statement in caps (Medium
@@ -99,7 +99,18 @@
         <p class="ab-roll">Rooted in the inspiration of Vietnam’s premier designers, we unite our passionate team with the industry’s best to create a space for true collaboration</p>
         <p class="ab-roll ab-say-on">—crafting material and design solutions that leave a lasting, positive impact.</p>
       </div>
+      <!-- Figma 221:14363: 80 under the statement, from the photo's left
+           edge, a portrait (308 × 410) and 99 to its right the paragraph
+           (289) on its top, WHAT WE SERVE ↓ on its foot; mobile: the
+           picture across the page (358 × 476), the paragraph, the link,
+           40 apart -->
+      <div class="ab-more">
+      <div class="ab-shot"><img src="../assets/img/about-nuff.webp?v=202612031038" width="1074" height="1432" loading="lazy" alt="The NUFF website by Đìzai Studio on a laptop: Nature’s perfect squeeze"></div>
+      <div class="ab-more-text">
       <p class="ab-roll ab-p">Elevate your brand and empower your team with a central design library. This hub streamlines design, ensures brand consistency, and equips your team with the tools to create user-centered interfaces. We also provide experience design solutions to improve and solve your product problems.</p>
+      <a class="ab-roll ab-serve" href="#serve">What we serve ↓</a>
+      </div>
+      </div>
     </div>
 
     <!-- the last screen (Figma 172:10843 from 1677; mobile 194:11898): the
@@ -109,11 +120,11 @@
          the three services in the title's size, each with its number 20 off its end
          (01 after USER INTERFACE; 02 and 03 before the right-hand lines),
          CONTACT US → on the last line's foot -->
-    <section class="ab-cook" aria-label="What we cook">
+    <section class="ab-cook" id="serve" aria-label="What we serve">
       <ol class="ab-svcs">
         <li class="ab-svc ab-svc--1"><span class="ab-svc-name ab-roll"><span class="ab-w">User</span> <span class="ab-w">Interface</span></span><span class="ab-num ab-roll" aria-hidden="true">01</span></li>
         <li class="ab-svc ab-svc--2"><span class="ab-num ab-roll" aria-hidden="true">02</span><span class="ab-svc-name ab-roll"><span class="ab-w">User</span> <span class="ab-w">Experience</span></span></li>
-        <li class="ab-svc ab-svc--3"><span class="ab-num ab-roll" aria-hidden="true">03</span><span class="ab-svc-name ab-roll"><span class="ab-w">Design</span> <span class="ab-w">System</span></span><a class="ab-cta ab-roll" href="../contact/?v=202612030838">Contact us →</a></li>
+        <li class="ab-svc ab-svc--3"><span class="ab-num ab-roll" aria-hidden="true">03</span><span class="ab-svc-name ab-roll"><span class="ab-w">Design</span> <span class="ab-w">System</span></span><a class="ab-cta ab-roll" href="../contact/?v=202612031038">Contact us →</a></li>
       </ol>
     </section>
 
@@ -129,11 +140,11 @@
 
   <div class="cursor cursor-invert" aria-hidden="true"></div>
   <div class="cursor cursor-tint" aria-hidden="true"></div>
-  <script src="../assets/js/roll.js?v=202612030838"></script>
+  <script src="../assets/js/roll.js?v=202612031038"></script>
   <script src="../assets/vendor/gsap/gsap.min.js?v=3.15.0"></script>
   <script src="../assets/vendor/gsap/CustomEase.min.js?v=3.15.0"></script>
-  <script src="../assets/js/about.js?v=202612030838"></script>
-  <script src="../assets/js/cursor.js?v=202612030838"></script>
-  <script src="../assets/js/theme.js?v=202612030838"></script>
+  <script src="../assets/js/about.js?v=202612031038"></script>
+  <script src="../assets/js/cursor.js?v=202612031038"></script>
+  <script src="../assets/js/theme.js?v=202612031038"></script>
 </body>
 </html>
