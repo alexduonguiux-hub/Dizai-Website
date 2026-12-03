@@ -78,7 +78,8 @@ html.is-dark img:is(.is-tint, .work-mark--tint) { content: url("../img/dizai-mar
 
 /* HOLD IT: the ring of words round the logo, and the line that runs round
    it while it is held (theme.js) */
-.dz-holdable { pointer-events: auto; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+.dz-holdable { pointer-events: auto; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none;
+  touch-action: none; } /* (a finger held on it is the browser's to keep: a phone otherwise now and then took it for a scroll or a zoom and cancelled the hold) */
 .hold-ring {
   position: fixed;
   top: 0;
@@ -1124,10 +1125,9 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 .ab-photo { transform-origin: 50% 0; will-change: transform; }
 .ab-photo {
   display: block;
-  width: calc(var(--u) * 448); /* Figma 213:13599: 448 × 598, the picture's top in it */
-  height: calc(var(--u) * 598);
+  width: calc(var(--u) * 696); /* Figma 214:13771: 696 × 464, warmed (#cdc2b0 multiplied in the file) */
+  height: calc(var(--u) * 464);
   object-fit: cover;
-  object-position: 50% 0;
 }
 /* Small type (Figma "Improved" 172:10843): Dinh Tuong, SemiBold 18 in caps
    for labels and links, 16 at line height 1.2 for paragraphs. Trimmed to
@@ -1147,8 +1147,8 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 .ab-num, .ab-cta, .ab-foot > * { display: block; margin: -0.2em 0; }
 /* Figma 213:13589: under the photo (40), the statement in caps across the
    page (AnNam Golden Medium 52, line height 1), its last part carried on
-   from the photo's left edge (531 on the page: 491 in) in 941; 40 under it
-   the paragraph (Dinh Tuong 16, line height 1.2) in the photo's 450 */
+   from the photo's left edge (408 on the page: 368 in) in 1064; 40 under it
+   the paragraph (Dinh Tuong 16, line height 1.2) in 450 from 529 (489 in) */
 .ab-text {
   align-self: stretch;
   margin-top: calc(var(--u) * 40);
@@ -1163,10 +1163,10 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   text-wrap: pretty;
 }
 .ab-say p { margin: 0; }
-.ab-say .ab-say-on { margin-left: calc(var(--u) * 491); width: calc(var(--u) * 941); }
+.ab-say .ab-say-on { margin-left: calc(var(--u) * 368); width: calc(var(--u) * 1064); }
 .ab-p {
   width: calc(var(--u) * 450);
-  margin: calc(var(--u) * 40 - 0.25em) 0 -0.25em calc(var(--u) * 491);
+  margin: calc(var(--u) * 40 - 0.25em) 0 -0.25em calc(var(--u) * 489);
   font-family: "Dinh Tuong", "AnNam Golden", Georgia, serif;
   font-variation-settings: normal;
   font-style: normal;
@@ -1184,7 +1184,7 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
   display: flex;
   flex-direction: column;
   min-height: calc(100svh - 2 * var(--gutter)); /* with the frame's padding above and below: one screen */
-  margin-top: calc(var(--u) * 265);
+  margin-top: calc(var(--u) * 228); /* (Figma 213:13589: the services 398 under the paragraph) */
   padding-top: calc(var(--u) * 169);
 }
 
@@ -1266,13 +1266,13 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
      EXPERIENCE centred in 336, DESIGN / SYSTEM to the right; each number
      beside the first word; the foot: LINKEDIN over FACEBOOK, © 2024 right */
   .ab-photo-box { margin-top: calc(var(--u) * 40); }
-  .ab-photo { width: calc(var(--u) * 358); height: calc(var(--u) * 478); } /* Figma 213:13711 */
+  .ab-photo { width: calc(var(--u) * 358); height: calc(var(--u) * 238); } /* Figma 214:13774 */
   /* (Figma 213:13686: the statement 30, its last part from 93 in, in 265;
      the paragraph across the page) */
   .ab-say { font-size: calc(var(--u) * 30); }
   .ab-say .ab-say-on { margin-left: calc(var(--u) * 93); width: calc(var(--u) * 265); }
   .ab-p { width: auto; margin-left: 0; }
-  .ab-end { margin-top: calc(var(--u) * 40); padding-top: calc(var(--u) * 225); } /* (40 above: nothing of the paragraph peeks in over the last screen) */ /* the services 241 down the last screen, under the mark */
+  .ab-end { margin-top: calc(var(--u) * 24); padding-top: calc(var(--u) * 225); } /* (24 above: close to Figma 213:13686, yet nothing of the paragraph peeks in over the last screen) */ /* the services 241 down the last screen, under the mark */
   .ab-svcs { gap: calc(var(--u) * 7); }
   .ab-svc { display: block; }
   .ab-svc-name { display: flex; flex-direction: column; gap: calc(var(--u) * 7); font-size: calc(var(--u) * 70); }

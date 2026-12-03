@@ -178,7 +178,7 @@
   });
   window.addEventListener("pointermove", function (e) {
     if (!start || e.pointerId !== start.id) return;
-    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 12) { release(); if (e.pointerType !== "mouse") hide(); }
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > (e.pointerType === "mouse" ? 12 : 16)) { /* (a finger is less still) */ release(); if (e.pointerType !== "mouse") hide(); }
   });
 
   function hookAll() { [].forEach.call(document.querySelectorAll(LOGOS), hook); }
