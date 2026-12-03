@@ -657,7 +657,11 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 /* typed in (roll.js typer()): no kerning or ligatures, so the letters
    sit the same in their own spans as in the plain text after */
 .is-typed { font-kerning: none; font-variant-ligatures: none; }
-.rw { display: inline-block; text-decoration: inherit; } /* (an underline does not reach into a box of its own: carried on, so a link's line does not pop on once the words are in) */
+.rw, .ab-title .ab-word { display: inline-block; text-decoration: inherit; padding: 0.3em 0.12em; margin: -0.3em -0.12em; }
+/* (each word blurred in a box of its own — an inline span's blur tore on
+   iPad Safari — and the box drawn a little larger than the word, the
+   padding taken back by the margin so nothing moves: Safari cut the blur,
+   and the letters' tops and tails past the tight line height, at the box) */ /* (an underline does not reach into a box of its own: carried on, so a link's line does not pop on once the words are in) */
 /* the big lines clip what overshoots their cap box; not while letters rise
    or words come in out of their blur (the blur reaches past the box) */
 .display.is-fading { overflow: visible; }

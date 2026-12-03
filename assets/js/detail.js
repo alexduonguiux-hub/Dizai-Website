@@ -129,6 +129,10 @@
     showOthers(k >= 0.999 || reduce);
     // the facts roll away one after another as it grows (they sit under
     // the pictures, so whatever is left is covered as the pictures run up)
+    /* scrolled before the facts have all come in: they are put in place
+       at once (the typing and the blur end), so the scroll rolls them away
+       as always instead of the typing going on over the pictures */
+    if (!entered && t > 2 && ins.length) ins.slice().forEach(function (tw) { tw.progress(1); });
     if (entered) outs.forEach(function (r, i) { r.set(clamp(p * 1.7 - i * 0.15)); });
     factsBox.classList.toggle("is-gone", p > 0.35); // the link takes no clicks once it has rolled away
     // the title sinks back as the pictures run up over it
@@ -164,9 +168,10 @@
   });
 
   /* ---------- coming in ---------- */
+  var ins = []; // the coming-in tweens (finished at once if the page is scrolled before they are)
   function play(r, delay, then) {
     var o = { v: 0 };
-    gsap.to(o, { v: 1, duration: reduce ? 0.01 : r.dur || 0.85, delay: reduce ? 0 : delay + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
+    return ins[ins.length] = gsap.to(o, { v: 1, duration: reduce ? 0.01 : r.dur || 0.85, delay: reduce ? 0 : delay + (window.DzRoll && DzRoll.wait ? DzRoll.wait() : 0), ease: "none",
                  onUpdate: function () { r.set(o.v); }, onComplete: then });
   }
   function enter() {
