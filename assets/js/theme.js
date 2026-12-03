@@ -143,13 +143,20 @@
     hide(true);
     if (reduce || !document.startViewTransition) { setTheme(dark); return; }
     var far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    /* (the grain and the cursor hold still first, for two frames: with
+       them moving, the browser's picture of the page as it was now and
+       then came out blank, and the circle spread over an empty sheet) */
     root.classList.add("is-turning");
-    var vt = document.startViewTransition(function () { setTheme(dark); });
-    vt.ready.then(function () {
-      root.animate({ clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + far.toFixed(0) + "px at " + x + "px " + y + "px)"] },
-                   { duration: SPREAD_MS, easing: "cubic-bezier(0.65, 0, 0.25, 1)", pseudoElement: "::view-transition-new(root)" });
-    }).catch(function () {});
-    vt.finished.then(function () { root.classList.remove("is-turning"); }, function () { root.classList.remove("is-turning"); });
+    var off = function () { root.classList.remove("is-turning"); };
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      var vt;
+      try { vt = document.startViewTransition(function () { setTheme(dark); }); } catch (e) { setTheme(dark); off(); return; }
+      vt.ready.then(function () {
+        root.animate({ clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + far.toFixed(0) + "px at " + x + "px " + y + "px)"] },
+                     { duration: SPREAD_MS, easing: "cubic-bezier(0.65, 0, 0.25, 1)", pseudoElement: "::view-transition-new(root)" });
+      }).catch(function () {});
+      vt.finished.then(off, off);
+    }); });
   }
 
   function hook(el) {
@@ -178,7 +185,7 @@
   });
   window.addEventListener("pointermove", function (e) {
     if (!start || e.pointerId !== start.id) return;
-    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 12) { release(); if (e.pointerType !== "mouse") hide(); }
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > (e.pointerType === "mouse" ? 12 : 16)) { /* (a finger is less still) */ release(); if (e.pointerType !== "mouse") hide(); }
   });
 
   function hookAll() { [].forEach.call(document.querySelectorAll(LOGOS), hook); }
