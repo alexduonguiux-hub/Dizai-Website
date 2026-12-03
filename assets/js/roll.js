@@ -198,15 +198,19 @@
      back as plain text once it is in. While it moves it carries
      .is-fading, like the others. */
   /* Coming in, typed: the letters show one after another, as if typed,
-     with a caret going along (the project pages' and About's small type).
+     no caret (the project pages' and About's small type).
      Each letter is its own inline span, hidden till its turn, so nothing
-     moves meanwhile (an underline stays on); plain text again once in.
+     moves meanwhile (an underline stays on).
      api.dur: how long it takes, by its length (a steady hand, never
-     dragging on). While it types it carries .is-fading, like the others. */
+     dragging on). While it types it carries .is-fading, like the others;
+     once in, the letters stay as they are (shown). */
   var TYPE_S = 0.016, TYPE_MIN = 0.35, TYPE_MAX = 1.6;
   function typer(el) {
-    var last = -1, cs = null, groups = null, all = null, caret = null, shownN = -1;
+    var last = -1, cs = null, groups = null, all = null, shownN = -1;
     var N = 0;
+    // (spaced the same letter by letter and as plain text: Safari drops the
+    // kerning between separate spans, and the line moved as they went back)
+    el.classList.add("is-typed");
     textNodes(el).forEach(function (tn) { N += tn.nodeValue.replace(/\s+/g, " ").length; });
     function doSplit() {
       cs = []; groups = []; all = [];
@@ -225,15 +229,11 @@
         tn.parentNode.replaceChild(frag, tn);
         groups.push(g);
       });
-      caret = document.createElement("span");
-      caret.className = "tw-caret";
-      caret.setAttribute("aria-hidden", "true");
       el.classList.add("is-fading");
       shownN = -1;
     }
     function doRevert() {
       if (!groups) return;
-      if (caret && caret.parentNode) caret.parentNode.removeChild(caret);
       groups.forEach(function (g) {
         var first = g.spans[0];
         if (!first || !first.parentNode) return;
@@ -242,7 +242,7 @@
       });
       el.normalize();
       el.classList.remove("is-fading");
-      cs = null; groups = null; all = null; caret = null;
+      cs = null; groups = null; all = null;
     }
     var api = {
       dur: Math.max(TYPE_MIN, Math.min(TYPE_MAX, N * TYPE_S)),
@@ -250,18 +250,17 @@
         v = clamp01(v);
         if (v === last) return;
         last = v;
-        if (v >= 1) { doRevert(); el.style.visibility = ""; return; }
+        // (done: the letters stay in their spans, all shown — put back as
+        // plain text the whole paragraph was drawn again a hair apart, a jolt)
+        if (v >= 1) { if (all) all.forEach(function (sp) { sp.style.visibility = ""; }); el.classList.remove("is-fading"); el.style.visibility = ""; shownN = -1; return; }
         if (!groups) doSplit();
+        el.classList.add("is-fading");
         var n = Math.round(v * cs.length);
         if (n === shownN) return;
         shownN = n;
-        // (a space shows with the letter after it: the caret never sits in a gap)
+        // (a space shows with the letter after it)
         var upto = n > 0 ? cs[n - 1] : -1;
         for (var i = 0; i < all.length; i++) all[i].style.visibility = i <= upto ? "" : "hidden";
-        // (the caret only while this one is being typed: none on the lines still waiting their turn)
-        var at = upto >= 0 ? all[upto] : null;
-        if (at && at.parentNode) at.parentNode.insertBefore(caret, at.nextSibling);
-        else if (caret.parentNode) caret.parentNode.removeChild(caret);
       },
       revert: doRevert,
       resplit: function () {}
