@@ -94,6 +94,13 @@
   var MOB = { W: 358, axis: "x", pitch: 358, len: 350, pitchV: 0.35,
               titleY: function () { return (H - 49) * 402 / 743; }, titleY2: function () { return 140; },
               contactY: 0 };
+  // a tablet held upright (Figma 230:23600, 744 × 1133; units of the 704
+  // content width): the phone's row of 350 × 262 pictures, WORK (134, 94
+  // tall) 120 down, the contact block staying top left
+  var TAB_Q = "(orientation: portrait) and (min-width: 721px) and (max-width: 1100px)";
+  var TABG = { W: 704, axis: "x", pitch: 358, len: 350, pitchV: 0.35, tab: true,
+               titleY: function () { return (H - 94) / 2; }, titleY2: function () { return 120; },
+               contactY: -1 };
   var G = DESK, unit = 1, H = 733, cardTop = 249, cs = 1; // cs: picture scale (mobile)
   var list = work.querySelector(".work-list");
 
@@ -125,7 +132,12 @@
     var r = work.getBoundingClientRect(); // transforms are GSAP's
     unit = r.width / G.W;
     H = r.height / unit;
-    if (G.axis === "x") {
+    if (G.tab) {
+      // Figma: the pictures from 416 and the names from 863 of 1093
+      cardTop = H * 416 / 1093; cs = 1;
+      list.style.setProperty("--cs", "1");
+      work.style.setProperty("--cap-top", (H * 863 / 1093 * unit).toFixed(1) + "px");
+    } else if (G.axis === "x") {
       // Figma Work-02 22:66 (content units, 16 in from the screen): WORK 140–189, pictures from 249 (60 under it), the names (~151) 40
       // under them. Short screens for their width (a small tablet held
       // upright): lift the pictures, then make them smaller.
@@ -472,8 +484,8 @@
              { x: 160, y: 900, r: 6, rx: 20 }, { x: 520, y: 700, r: -10, rx: -16 },
              { x: 320, y: 980, r: 8, rx: 18 }, { x: 600, y: 860, r: -6, rx: -20 },
              { x: 220, y: 1040, r: -8, rx: 16 }];
-  var DROP = gsap.parseEase("back.out(0.9)"); // (let down, with a small give at the end)
-  var flyIn = 1, flyTween = null, FLY_S = 1.3; // (one pace for the way in, whichever page it comes from)
+  var REEL = gsap.parseEase("power4.out"), REEL_X = gsap.parseEase("power2.out"); // (fast at first, a long slow stop; the row, narrower, less fast: its pictures are seen going by)
+  var flyIn = 1, flyTween = null, FLY_S = 1.7; // (one pace for the way in, whichever page it comes from)
   function startFly(delay) {
     if (flyTween) flyTween.kill();
     flyIn = 0;
@@ -569,24 +581,29 @@
       var d = pw / PIT, piled = E >= 1 && d < 0 && d > -1;
       if (!flying && sheets[k] && sheets[k].fly) sheets[k].fly = Math.max(0, sheets[k].fly - 0.04); // settling, not stopping dead
       if (flying) {
-        /* only the pictures resting on screen in Work come in: a strip of
-           pictures let down from the top. The first drops in from above the
-           screen; each next one slides down out from behind the one above
-           (desktop's column unrolling) or drops in beside it (phones' row),
-           swinging a little on its top edge as it settles */
-        var rest = pw > -LEN * 0.5 && pw < max;
-        var j = Math.max(0, Math.round(pw / PIT));
-        var ek = Math.max(0, Math.min(1, j ? (E - 0.32 - (j - 1) * 0.18) / 0.5 : E / 0.5)), on = rest && ek > 0;
-        c.classList.toggle("is-on", on && ek >= 1);
-        c.style.opacity = on ? (j && Y0 ? String(Math.min(1, ek * 6)) : "1") : "0";
-        c.style.zIndex = String(130 - j); // (the one above covers the next until it is let down)
+        /* a long strip of all the projects' pictures is let out and runs
+           past, slowing down, until it stops with the current project in
+           its place: desktop's column drops from the top, the row on
+           phones and upright tablets runs in from the right (REEL: how far
+           the strip has still to go, in units, 1 → 0; the strip is the
+           list as it rests in Work, so each picture keeps its order) */
+        var go = 1 - (Y0 ? REEL : REEL_X)(E), D = span + LEN + 40;
+        // (running in from the right, the pictures resting off the screen
+        // on the right ride in the strip ahead of the current one, so they
+        // go by on screen too, ending off it on the left)
+        var pf = !Y0 && pw > max ? pw - span : pw;
+        var pp = Y0 ? pw - D * go : pf + D * go;              // where it is now along the list's axis
+        var on = pp > -LEN && pp < max + (Y0 ? 0 : LEN);
+        c.classList.toggle("is-on", on && go <= 0);
+        c.style.opacity = on ? "1" : "0";
+        c.classList.toggle("is-gone", !on);
+        c.style.zIndex = String(120);
         c.style.filter = "";
-        if (sheets[k]) sheets[k].fly = on ? (1 - ek) * 0.35 : 0;
+        if (sheets[k]) sheets[k].fly = on ? Math.min(1, go * 1.6) * 0.5 : 0; // (the paper flutters while it runs)
         if (on) {
-          var drop = DROP(ek), from = Y0 ? (j ? PIT : H) : cardTop + 262 * cs + 60; // units above its place
-          var swing = Math.sin(ek * Math.PI * 2.4) * (1 - ek) * (j % 2 ? -2.4 : 2.4);
-          gsap.set(c, { x: (Y0 ? 0 : pw) * unit, y: ((Y0 ? pw : cardTop) - from * (1 - drop)) * unit,
-                        scale: 1, rotation: swing, rotationX: 0, rotationY: 0, transformOrigin: "50% 0%" });
+          var lean = Math.sin(go * Math.PI) * go * (Y0 ? 2 : -2.4);  // a little lean with the speed, gone as it stops
+          gsap.set(c, { x: (Y0 ? 0 : pp) * unit, y: (Y0 ? pp : cardTop) * unit,
+                        scale: 1, rotation: lean, rotationX: 0, rotationY: 0, transformOrigin: "50% 0%" });
         }
         var gap0 = at < pw ? pw - at : at > pw + LEN ? at - pw - LEN : 0;
         if (gap0 < best) { best = gap0; act = k; }
@@ -609,6 +626,7 @@
         // the {About} name has come all the way in)
         var fa = fadeK * fadeK;
         c.style.opacity = String(op * (1 - gatherK) * (1 - fa));
+        c.classList.toggle("is-gone", !(op * (1 - gatherK) * (1 - fa) > 0.001));
         c.style.zIndex = String(100 + Math.round(d * 10)); // the next one always on top
         c.style.filter = (dim > 0.005 ? "brightness(" + (1 - dim).toFixed(3) + ") " : "") + (fa > 0.001 ? "blur(" + (fa * 14).toFixed(2) + "px)" : "");
         var lift = fa * 60;
@@ -618,7 +636,7 @@
         if (gj >= 0) gatherCard(c, gj);
         else if (G.axis === "y") gsap.set(c, { x: 0, y: pos * unit - lift, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "50% 0%" });
         else gsap.set(c, { x: pos * unit, y: cardTop * unit - lift, scale: sc, rotation: 0, rotationX: 0, transformOrigin: "0% 50%" });
-      } else c.style.opacity = "0";
+      } else { c.style.opacity = "0"; c.classList.add("is-gone"); }
       // the current project is the picture level with its name: desktop,
       // the one spanning the current name's line (y 324: the list's foot is
       // the first picture's, Figma 309 + half a line);
@@ -764,7 +782,7 @@
     var p0 = { x: parseFloat(c.dataset.rx) || 0, y: parseFloat(c.dataset.ry) || 0 };
     gsap.set(c, { x: p0.x + (t.left - lx - p0.x) * e, y: p0.y + (t.top - ly - p0.y) * e,
                   scale: 1 + (t.width / w0 - 1) * e, rotation: 0, rotationX: 0, transformOrigin: "0% 0%" });
-    c.style.opacity = "1";
+    c.style.opacity = "1"; c.classList.remove("is-gone");
     c.style.filter = "";
     c.style.zIndex = String(300 - j);
   }
@@ -960,8 +978,8 @@
   /* ---------- GSAP: the Home → Work timeline ---------- */
 
   var mm = gsap.matchMedia();
-  mm.add({ mob: Roll.PHONE, desk: "(min-width: 721px) and (orientation: landscape), (min-width: 1101px)" }, function (ctx) {
-    G = ctx.conditions.desk ? DESK : MOB;
+  mm.add({ mob: Roll.PHONE, desk: "(min-width: 721px) and (orientation: landscape), (min-width: 1101px)", tab: TAB_Q }, function (ctx) {
+    G = ctx.conditions.desk ? DESK : ctx.conditions.tab ? TABG : MOB;
     slots = []; // the names list is rebuilt for this layout
     on = true;
     root.classList.add("has-scrub");

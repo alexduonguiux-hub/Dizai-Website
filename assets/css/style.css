@@ -733,6 +733,10 @@ html[data-nav-from="3"] .site-nav:not(.is-invert):not(.is-tint) .nav-list li:nth
 .work-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* the extra sheets blown in with the pictures as Work opens (work.js) */
 .work-ghost { pointer-events: none; visibility: hidden; }
+/* a picture not on screen is hidden outright, not only see-through: iPad
+   Safari let the 3D bands of the sheet inside show through opacity 0
+   (pink strips of the Zen picture by the scroll hint) */
+.work-card.is-gone { visibility: hidden; }
 .work-ghost span { display: block; aspect-ratio: 573 / 430; background-size: cover; background-position: center; transform-origin: 50% 0; will-change: transform; }
 /* the fluttering sheet (work.js) draws the image in nested bands; the <img>
    stays underneath for its size and alt text */
@@ -1604,3 +1608,104 @@ html:has(body.page-about), body.page-about { overscroll-behavior-y: none; }
 /* Contact: pulling down from the top goes back to Work (contact.js), not
    the phone's pull-to-refresh */
 html:has(body.page-contact), body.page-contact { overscroll-behavior-y: none; }
+
+/* ---------- Tablet held upright (Figma iPad mini 230:32498, 744 × 1133) ----------
+   The phone layout's structure (one column, the projects in a row), with
+   the desktop's furniture: the contact block top left, the menu top right
+   in a column, the mark top centre (62 × 80); the small type 18, the big
+   type 134 (Home's 230). Units of the 704 content width (20 margins). */
+@media (orientation: portrait) and (min-width: 721px) and (max-width: 1100px) {
+  :root {
+    --gutter: calc(100vw * 20 / 744);
+    --text-sm: clamp(18px, calc(100vw * 18 / 744), 22px);
+  }
+
+  /* the menu as on the desktop: a column at the top right, the arrow after
+     the current page */
+  .site-nav { left: auto; }
+  .nav-list { display: block; }
+  .nav-list a::before { content: none; }
+  .nav-list a::after { content: ""; }
+
+  /* Home (229:23295): the four rows (230, 20 apart) in the middle of the
+     screen: DESIGN on the left, STUDIO on the right, EST on the right with
+     the services on its left, the seal and 2024; the contact block top
+     left, the social links bottom left, {SCROLL DOWN} bottom right */
+  .hero { display: grid; align-content: center; padding-block: calc(var(--gutter) + 80px); }
+  .hero > .type, .hero > .services { grid-area: 1 / 1; }
+  .type { --fs: calc(100cqi * 230 / 704); --gap: calc(100cqi * 20 / 704); row-gap: var(--gap); }
+  .line-design { align-self: flex-start; }
+  .line-studio { align-self: flex-end; }
+  .type-row { display: grid; grid-template-columns: auto 1fr; gap: var(--gap) 0; align-items: center; }
+  .line-est { grid-row: 1; grid-column: 2; justify-self: end; }
+  .seal { grid-row: 2; grid-column: 1; height: calc(var(--fs) * 0.7); }
+  .line-year { grid-row: 2; grid-column: 2; justify-self: end; flex-basis: auto; text-align: right; }
+  .services {
+    align-self: start;
+    justify-self: start;
+    margin-top: calc(100cqi * (230 * 0.7 + 20) / 704 * 2 - 0.16em); /* (level with EST's caps) */
+    text-align: left;
+    z-index: 1;
+  }
+  .services li:nth-child(n + 4) { display: none; } /* (three, as in Figma: the row has room for three) */
+  .contact { top: var(--gutter); left: var(--gutter); right: auto; text-align: left; }
+  .social { top: auto; bottom: var(--gutter); left: var(--gutter); right: auto; display: block; text-align: left; }
+  .social li { display: block; }
+  .social li + li::before { content: none; }
+  .scroll-hint { top: auto; left: auto; right: var(--gutter); bottom: var(--gutter); text-align: right; }
+
+  /* Work (230:23600): WORK (134) 120 down, the projects 350 × 262, the
+     names (18 / 16) under them (work.js places them) */
+  .work { --fs: calc(100cqi * 134 / 704); --u: calc(100cqi / 704); }
+  .work-mark { height: calc(var(--u) * 80); }
+  .has-scrub .work-mark { top: var(--gutter); left: calc(50% - var(--u) * 31); }
+  .has-scrub .work-hint { bottom: var(--gutter); }
+
+  /* About (230:23537): the title (134, 18 apart) 40 under the mark, the
+     photo edge to edge (744 × 419) 40 under it, the statement (33) 40
+     under that; the picture (252 × 336) and the paragraph (252) side by
+     side from 90; the services (134) two lines each */
+  .ab { --u: calc(100cqi / 704); }
+  .page-about .cp-info { display: block; }
+  .ab-mark { --ab-mark-top: var(--gutter); height: calc(var(--u) * 80); width: auto; left: calc(50% - var(--u) * 31); }
+  .ab-flow { padding-top: calc(var(--gutter) + var(--u) * 120); }
+  .ab-head { top: calc(var(--gutter) + var(--u) * 120); }
+  .ab-title { font-size: calc(var(--u) * 134); gap: calc(var(--u) * 18); }
+  .ab-em { margin-top: calc(var(--u) * 18); }
+  .ab-photo-box { aspect-ratio: 744 / 419; margin-top: calc(var(--u) * 40); }
+  .ab-text { margin-top: calc(var(--u) * 40); }
+  .ab-say { font-size: calc(var(--u) * 33); }
+  .ab-say .ab-say-on { margin-left: calc(var(--u) * 91); width: calc(var(--u) * 613); }
+  .ab-more { flex-direction: row; align-items: stretch; gap: calc(var(--u) * 20); margin: calc(var(--u) * 40) 0 0 calc(var(--u) * 90); }
+  .ab-more-text { flex-direction: column; justify-content: space-between; gap: 0; }
+  .ab-shot { width: calc(var(--u) * 252); height: calc(var(--u) * 336); }
+  .ab-p { width: calc(var(--u) * 252); }
+  .ab-end { margin-top: 0; padding-top: calc(var(--u) * 357); }
+  .ab-svcs { gap: calc(var(--u) * 13); }
+  .ab-svc-name { font-size: calc(var(--u) * 134); gap: calc(var(--u) * 13); }
+  .ab-svc--2 .ab-svc-name { width: auto; padding-left: calc(var(--u) * 61); }
+  .ab-svc--1 .ab-num { left: calc(var(--u) * 281); }
+  .ab-svc--2 .ab-num { left: auto; right: calc(100% - var(--u) * 233); }
+  .ab-svc--3 .ab-num { left: auto; right: calc(100% - var(--u) * 296); }
+  .ab-foot { margin-top: calc(var(--u) * 175); }
+
+  /* Contact (230:28795): the mark top centre, the contact block top left;
+     SHARE US / YOUR PROBLEMS 160 down, HELLO@ / DIZAI. / STUDIO (134) 8
+     under it; the stack (286 wide each) bottom right over the foot */
+  .cp { --u: calc(100cqi / 704); --fs: calc(var(--u) * 134); }
+  .cp-mark { top: var(--gutter); left: calc(50% - var(--u) * 31); height: calc(var(--u) * 80); }
+  .page-contact .cp-info { display: block; }
+  .cp-center { top: calc(var(--u) * 160); }
+  .cp-stack { --cw: calc(var(--u) * 286); bottom: calc(var(--text-sm) * 1.72 + var(--u) * 32); }
+
+  /* project pages (230:31771): the title (134) 120 down, centred; the
+     facts (18 / 16) 20 under it; the small picture (340 × 212) centred on
+     the foot, {SCROLL DOWN} 20 over it */
+  .dt { --u: calc(100cqi / 704); }
+  .page-detail .cp-info { display: block; }
+  .dt-title { top: calc(var(--gutter) + var(--u) * 120); width: calc(var(--u) * 704); font-size: calc(var(--u) * 134); }
+  .dt-desc { width: calc(var(--u) * 524); max-width: none; }
+  .dt-facts { top: calc(var(--dt-title-bottom, 300px) + 20px); bottom: auto; justify-content: flex-start; gap: 20px; }
+  .dt-facts > .dt-ph { left: calc(50% - var(--u) * 170); width: calc(var(--u) * 340); height: calc(var(--u) * 212); }
+  .dt-facts > .dt-hint { left: 0; width: 100%; bottom: calc(var(--gutter) + var(--u) * 212 + 20px); }
+}
