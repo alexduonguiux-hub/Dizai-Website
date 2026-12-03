@@ -94,6 +94,13 @@
   var MOB = { W: 358, axis: "x", pitch: 358, len: 350, pitchV: 0.35,
               titleY: function () { return (H - 49) * 402 / 743; }, titleY2: function () { return 140; },
               contactY: 0 };
+  // a tablet held upright (Figma 230:23600, 744 × 1133; units of the 704
+  // content width): the phone's row of 350 × 262 pictures, WORK (134, 94
+  // tall) 120 down, the contact block staying top left
+  var TAB_Q = "(orientation: portrait) and (min-width: 721px) and (max-width: 1100px)";
+  var TABG = { W: 704, axis: "x", pitch: 358, len: 350, pitchV: 0.35, tab: true,
+               titleY: function () { return (H - 94) / 2; }, titleY2: function () { return 120; },
+               contactY: -1 };
   var G = DESK, unit = 1, H = 733, cardTop = 249, cs = 1; // cs: picture scale (mobile)
   var list = work.querySelector(".work-list");
 
@@ -125,7 +132,12 @@
     var r = work.getBoundingClientRect(); // transforms are GSAP's
     unit = r.width / G.W;
     H = r.height / unit;
-    if (G.axis === "x") {
+    if (G.tab) {
+      // Figma: the pictures from 416 and the names from 863 of 1093
+      cardTop = H * 416 / 1093; cs = 1;
+      list.style.setProperty("--cs", "1");
+      work.style.setProperty("--cap-top", (H * 863 / 1093 * unit).toFixed(1) + "px");
+    } else if (G.axis === "x") {
       // Figma Work-02 22:66 (content units, 16 in from the screen): WORK 140–189, pictures from 249 (60 under it), the names (~151) 40
       // under them. Short screens for their width (a small tablet held
       // upright): lift the pictures, then make them smaller.
@@ -966,8 +978,8 @@
   /* ---------- GSAP: the Home → Work timeline ---------- */
 
   var mm = gsap.matchMedia();
-  mm.add({ mob: Roll.PHONE, desk: "(min-width: 721px) and (orientation: landscape), (min-width: 1101px)" }, function (ctx) {
-    G = ctx.conditions.desk ? DESK : MOB;
+  mm.add({ mob: Roll.PHONE, desk: "(min-width: 721px) and (orientation: landscape), (min-width: 1101px)", tab: TAB_Q }, function (ctx) {
+    G = ctx.conditions.desk ? DESK : ctx.conditions.tab ? TABG : MOB;
     slots = []; // the names list is rebuilt for this layout
     on = true;
     root.classList.add("has-scrub");
