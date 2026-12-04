@@ -1713,7 +1713,7 @@ html:has(body.page-contact), body.page-contact { overscroll-behavior-y: none; }
   .cp { --u: calc(100cqi / 704); --fs: calc(var(--u) * 134); }
   .cp-mark { top: 0; left: calc(50% - var(--u) * 31); height: calc(var(--u) * 80); }
   .page-contact .cp-info { display: block; }
-  .cp-center { top: calc(var(--u) * 160); }
+  .cp-center { top: calc(var(--u) * 160); gap: calc(var(--u) * 11); } /* (Figma 230:28795: SHARE US … 11 over HELLO@, ink to ink) */
   .cp-stack { --cw: calc(var(--u) * 286); bottom: calc(var(--text-sm) * 1.72 + var(--u) * 32); }
 
   /* project pages (230:31771): the title (134) 120 down, centred; the
