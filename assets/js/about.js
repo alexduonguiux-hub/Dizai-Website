@@ -131,6 +131,8 @@
       // photo grows — and only goes once the content starts moving up)
       var still = pinRoom() + 40;
       if (y < still) { travel = 0; setAway(false); return; }
+      // (and back at the end of the page, with the foot)
+      if (y + fadeFrame.clientHeight >= fadeFrame.scrollHeight - 80) { travel = 0; setAway(false); return; }
       travel = (travel > 0) === (d > 0) ? travel + d : d;           // (one way at a time)
       if (travel > 24) setAway(true);                               // a little way down: away
       else if (travel < -24) setAway(false);                        // a little way back up: back
