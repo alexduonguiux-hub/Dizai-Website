@@ -629,7 +629,9 @@
   window.addEventListener("pageshow", function (e) {
     if (!e.persisted) return;
     document.documentElement.style.visibility = "hidden";
-    location.reload();
+    // (opened afresh, not reloaded: a reload keeps where the page's own
+    // scroll frames were left)
+    location.replace(location.href);
   });
 
   /* A finger on the screen, or the page still gliding on after it (its

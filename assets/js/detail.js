@@ -47,6 +47,15 @@
   }
 
   var sc = one(".dt-scroll"), title = one(".dt-title"), ph = one(".dt-ph");
+  // always opened at the top, whatever the browser kept of the last visit
+  // (Back, a reload, a page from its cache puts the frame's scroll back:
+  // the first picture opened grown, the facts gone)
+  var userMoved = false;
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (ev) { window.addEventListener(ev, function () { userMoved = true; }, { passive: true, capture: true }); });
+  if (sc) {
+    sc.scrollTop = 0;
+    (function hold(n) { if (n <= 0) return; if (sc.scrollTop && !userMoved) sc.scrollTop = 0; requestAnimationFrame(function () { hold(n - 1); }); })(30);
+  }
   var info = q(".dt-info").filter(function (el) { return el.getClientRects().length; });
   // ({SCROLL DOWN} first: it is the first to go once the page scrolls)
   var facts = q(".dt-hint, .dt-services, .dt-desc, .dt-meta, .dt-visit");

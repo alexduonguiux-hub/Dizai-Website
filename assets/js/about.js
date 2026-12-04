@@ -157,6 +157,8 @@
   if (sc.focus) { sc.setAttribute("tabindex", "-1"); try { sc.focus({ preventScroll: true }); } catch (e) {} } // arrow keys scroll it
   // past the ends: About goes up to Home and down to Work; a project page
   // (body data-up / data-down) up to Work and down to the next project
+  var userMoved = false;
+  ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (ev) { window.addEventListener(ev, function () { userMoved = true; }, { passive: true, capture: true }); });
   var HOME = new URL(document.body.dataset.up || "../", location.href).href,
       WORK = new URL(document.body.dataset.down || "../#work", location.href).href;
 
@@ -165,11 +167,18 @@
     try { sessionStorage.setItem("dz-v", JSON.stringify({ p: 1, l: +document.body.dataset.project })); } catch (e) {}
   }
 
-  // opened from Work going back up: start at the end
-  if (location.hash === "#end") {
-    history.replaceState(null, "", location.pathname);
-    sc.scrollTop = sc.scrollHeight;
-  }
+  // opened from Work going back up: start at the end; otherwise always at
+  // the top — whatever the browser kept of the last visit (Back, a reload,
+  // a page brought back from its cache puts the frame's scroll back where
+  // it was left: the photo opened grown and every piece already in)
+  var fromEnd = location.hash === "#end";
+  if (fromEnd) history.replaceState(null, "", location.pathname);
+  sc.scrollTop = fromEnd ? sc.scrollHeight : 0;
+  (function hold(n) { // (and again for a moment: a browser may put it back a little later)
+    if (n <= 0) return;
+    if (!fromEnd && sc.scrollTop && !userMoved) sc.scrollTop = 0;
+    requestAnimationFrame(function () { hold(n - 1); });
+  })(30);
 
   /* ---------- rolling in ---------- */
   // (rising into view without a blur)
