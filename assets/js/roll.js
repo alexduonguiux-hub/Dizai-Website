@@ -1020,5 +1020,41 @@
     })();
   }
 
-  window.DzRoll = { PHONE: PHONE, text: text, box: box, leave: leave, flip: flip, spin: spin, sealMarkRect: sealMarkRect, takeFlip: takeFlip, wait: wait, swiping: swiping, gate: gate, holdTop: holdTop };
+  /* DzRoll.smoothWheel(scroller): a mouse wheel's notches glide. A
+     notch jumps the page a whole step at once (a hundred pixels, or more);
+     here each one sets where the page is going, and the page eases there
+     over a few frames, the next notch carrying on from where the last was
+     going. A trackpad (a steady stream of small steps, already smooth),
+     the keys, the scrollbar, a finger: the browser's own scroll, as ever. */
+  function smoothWheel(sc) {
+    if (!sc || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var goal = null, set = -1, last = 0, raf = 0, K = 0.16;
+    function max() { return sc.scrollHeight - sc.clientHeight; }
+    function stop() { goal = null; cancelAnimationFrame(raf); raf = 0; }
+    function step(now) {
+      raf = 0;
+      if (goal == null) return;
+      if (set >= 0 && Math.abs(sc.scrollTop - set) > 2) return stop(); // (moved some other way meanwhile)
+      var dt = Math.min(50, now - (last || now)); last = now;
+      var cur = sc.scrollTop, d = goal - cur, k = 1 - Math.pow(1 - K, Math.max(1, dt) / 16.67);
+      var next = Math.abs(d) < 0.6 ? goal : cur + d * k;
+      sc.scrollTop = next; set = sc.scrollTop;
+      if (Math.abs(goal - set) < 0.6 || (set !== next && Math.abs(set - next) > 1)) return stop(); // (there, or at an end)
+      raf = requestAnimationFrame(step);
+    }
+    window.addEventListener("wheel", function (e) {
+      if (e.defaultPrevented || e.ctrlKey) return;
+      var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? sc.clientHeight : 1);
+      var notch = e.deltaMode === 1 || (Math.abs(dy) >= 50 && Math.abs(e.deltaX) < 1);
+      if (!notch) { stop(); return; }
+      if (!sc.contains(e.target) && e.target !== document.body && e.target !== document.documentElement) return;
+      e.preventDefault();
+      var from = goal == null ? sc.scrollTop : goal;
+      goal = Math.max(0, Math.min(max(), from + dy));
+      set = -1; last = 0;
+      if (!raf) raf = requestAnimationFrame(step);
+    }, { passive: false, capture: true });
+  }
+
+  window.DzRoll = { PHONE: PHONE, text: text, box: box, leave: leave, flip: flip, spin: spin, sealMarkRect: sealMarkRect, takeFlip: takeFlip, wait: wait, swiping: swiping, gate: gate, holdTop: holdTop, smoothWheel: smoothWheel };
 })();

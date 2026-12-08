@@ -51,6 +51,7 @@
   // (Back, a reload, a page from its cache puts the frame's scroll back:
   // the first picture opened grown, the facts gone)
   window.DzRoll.holdTop(sc, false);
+  window.DzRoll.smoothWheel(sc);
   var info = q(".dt-info").filter(function (el) { return el.getClientRects().length; });
   // ({SCROLL DOWN} first: it is the first to go once the page scrolls)
   var facts = q(".dt-hint, .dt-services, .dt-desc, .dt-meta, .dt-visit");
@@ -112,7 +113,7 @@
   }
   var easeOut = function (x) { return 1 - Math.pow(1 - x, 3); };
   var smTop = sc.scrollTop, wheelin = false;
-  sc.addEventListener("wheel", function () { wheelin = true; }, { passive: true });
+  sc.addEventListener("wheel", function (e) { if (!e.defaultPrevented) wheelin = true; }, { passive: true }); // (a mouse wheel's notches glide already: smoothWheel)
   ["touchstart", "pointerdown"].forEach(function (ev) {
     window.addEventListener(ev, function (e) { if (ev === "pointerdown" && e.pointerType === "mouse") return; wheelin = false; }, { passive: true });
   });

@@ -172,6 +172,7 @@
   var fromEnd = location.hash === "#end";
   if (fromEnd) history.replaceState(null, "", location.pathname);
   Roll.holdTop(sc, fromEnd);
+  Roll.smoothWheel(sc);
 
   /* ---------- rolling in ---------- */
   // (rising into view without a blur)
@@ -310,7 +311,7 @@
     // the photo grows on a value that glides after a wheel's notches (a
     // little every frame), so it grows evenly; straight under a finger
     var smTop = sc.scrollTop, wheelin = false;
-    sc.addEventListener("wheel", function () { wheelin = true; }, { passive: true });
+    sc.addEventListener("wheel", function (e) { if (!e.defaultPrevented) wheelin = true; }, { passive: true }); // (a mouse wheel's notches glide already: smoothWheel)
     window.addEventListener("touchstart", function () { wheelin = false; }, { passive: true });
     gsap.ticker.add(function (time, dt) {
       var t = sc.scrollTop;
