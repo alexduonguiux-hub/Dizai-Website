@@ -882,6 +882,10 @@
       var dir = dy > 0 ? 1 : dy < 0 ? -1 : 0;
       if (!dir) return;
       if (fresh) g = can(dir) && resting(now) ? { dir: dir, acc: 0 } : null;
+      // (a mouse wheel turned on and on: once the page has come to rest
+      // at its end, the notches after that are a push of their own — a
+      // wheel has no momentum to carry over, only the hand going on)
+      else if (!g && notch && can(dir) && resting(now)) g = { dir: dir, acc: 0 };
       if (!g || dir !== g.dir) {
         release();
         // not going anywhere: the rubber band at the limit
@@ -974,5 +978,47 @@
     })();
   })();
 
-  window.DzRoll = { PHONE: PHONE, text: text, box: box, leave: leave, flip: flip, spin: spin, sealMarkRect: sealMarkRect, takeFlip: takeFlip, wait: wait, swiping: swiping, gate: gate };
+  /* DzRoll.holdTop(scroller, toEnd): a page opens at its top (or its end,
+     coming back up from the page below) — whatever else would put its
+     scroll somewhere: the browser keeping the last visit's place (a
+     reload, Back), or a wheel / trackpad / finger / key going on while the
+     page is still coming in (a reload in the middle of a scroll, the
+     trackpad's momentum, a hand that does not stop). Until the page has
+     come in (html.is-entering / is-loading gone) nothing scrolls it; then
+     it stays put until the visitor scrolls it themselves. */
+  var SCROLL_KEYS = /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/;
+  function holdTop(sc, toEnd) {
+    if (!sc) return;
+    var root = document.documentElement, moved = false, freeAt = 0, lastIn = 0, carried = true, GAP = 300, SETTLE = 400;
+    function busy() { return root.classList.contains("is-entering") || root.classList.contains("is-loading"); }
+    function ready(now) { if (busy()) { freeAt = 0; return false; } if (!freeAt) freeAt = now; return now - freeAt >= SETTLE; }
+    // (a scroll already going as the page opens — begun before it, a
+    // wheel turned on and on, a trackpad's momentum — is held off until
+    // it pauses; only one begun once the page is in moves it)
+    function input(e) {
+      if (e.type === "keydown" && (e.metaKey || e.ctrlKey || e.altKey || !SCROLL_KEYS.test(e.key))) return;
+      var now = performance.now(), fresh = e.type !== "wheel" || now - lastIn > GAP;
+      lastIn = now;
+      if (carried && fresh && ready(now)) carried = false;
+      if (carried) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); return; }
+      moved = true;
+    }
+    ["wheel", "keydown"].forEach(function (ev) { window.addEventListener(ev, input, { passive: false, capture: true }); });
+    window.addEventListener("touchstart", input, { passive: true, capture: true });
+    window.addEventListener("touchmove", function (e) { if (carried) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); } }, { passive: false, capture: true });
+    window.addEventListener("pointerdown", function () { if (ready(performance.now())) { carried = false; moved = true; } }, { passive: true, capture: true });
+    function put() {
+      if (toEnd) { var e = sc.scrollHeight - sc.clientHeight; if (sc.scrollTop < e - 2) sc.scrollTop = e; }
+      else if (sc.scrollTop) sc.scrollTop = 0;
+    }
+    put();
+    (function hold() {
+      var now = performance.now();
+      if (moved || (ready(now) && now - freeAt > 1500 && !carried)) return;
+      put();
+      requestAnimationFrame(hold);
+    })();
+  }
+
+  window.DzRoll = { PHONE: PHONE, text: text, box: box, leave: leave, flip: flip, spin: spin, sealMarkRect: sealMarkRect, takeFlip: takeFlip, wait: wait, swiping: swiping, gate: gate, holdTop: holdTop };
 })();
