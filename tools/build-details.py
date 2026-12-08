@@ -70,7 +70,7 @@ def build(stamp):
   <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png?v=7">
   <meta name="theme-color" content="#1c1c1c">
   <meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
-  <link rel="preload" href="../../assets/fonts/AnNamGolden-VF.woff2?v=0.935n" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/AnNamGolden-VF.woff2?v=0.935o" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../../assets/img/detail/{key}-01.jpg?v={stamp}" as="image">
   <link rel="prefetch" href="../{nxt["slug"]}/?v={stamp}">
   <script>/* WebKit: Safari, any iPhone / iPad browser (the grain, style.css) */ if (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Android/.test(navigator.userAgent)) document.documentElement.classList.add("is-webkit");</script>
