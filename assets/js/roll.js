@@ -668,7 +668,7 @@
         the edge and grows to the middle, the content making way; html
         gets --pull 0 … 1. Let go short of it: all back as it was.
      Keys: Page Down / Space / ↓ at the end (resting), Page Up / ↑ at the top. */
-  var REST = 450, QUIET = 250, PULL_WHEEL = 200, PULL_TOUCH = 0.18;
+  var REST = 450, QUIET = 250, NOTCH_QUIET = 700, PULL_WHEEL = 200, PULL_TOUCH = 0.18;
   function gate(o) {
     var sc = o.scroller || null, t0 = performance.now();
     var lastMove = -1e9, lastWheel = -1e9, g = null, pull = 0, endT = 0, done = false;
@@ -871,10 +871,14 @@
     }
     window.addEventListener("wheel", function (e) {
       if (done || e.ctrlKey) return;
-      var now = performance.now(), fresh = now - lastWheel > QUIET;
+      var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+      // (a mouse wheel turns in notches, a few tenths of a second apart:
+      // notches in a row are one push, so the wait that ends a push is
+      // longer for them than for a trackpad's steady stream)
+      var notch = e.deltaMode === 1 || Math.abs(dy) >= 50, quiet = notch ? NOTCH_QUIET : QUIET;
+      var now = performance.now(), fresh = now - lastWheel > quiet;
       lastWheel = now;
       if (o.ignore && o.ignore(e)) { release(); return; }
-      var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
       var dir = dy > 0 ? 1 : dy < 0 ? -1 : 0;
       if (!dir) return;
       if (fresh) g = can(dir) && resting(now) ? { dir: dir, acc: 0 } : null;
@@ -892,7 +896,7 @@
       g.acc += Math.abs(dy);
       if (g.acc >= PULL_WHEEL) { fire(dir); return; }
       aim(g.acc / PULL_WHEEL, dir);
-      clearTimeout(endT); endT = setTimeout(release, QUIET);
+      clearTimeout(endT); endT = setTimeout(release, quiet);
     }, { passive: true });
     var t = null;
     window.addEventListener("touchstart", function (e) {
