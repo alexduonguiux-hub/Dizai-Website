@@ -923,7 +923,7 @@
       // the list runs on with the wheel, smoothly (a mouse wheel's notch
       // about half a project, a trackpad following the fingers), and only
       // once the wheel is still does it settle on the project in the middle
-      var big = Math.abs(d) >= 50;
+      var big = e.deltaMode === 1 || Math.abs(d) >= 50;
       listT += big ? Math.sign(d) * Math.min(0.9, Math.abs(d) / pitchPx() * 1.6) : d / pitchPx() * 1.4;
       following = performance.now(); lastDir = d > 0 ? 1 : -1;
       snapSoon(big ? 220 : 140);

@@ -668,7 +668,7 @@
         the edge and grows to the middle, the content making way; html
         gets --pull 0 … 1. Let go short of it: all back as it was.
      Keys: Page Down / Space / ↓ at the end (resting), Page Up / ↑ at the top. */
-  var REST = 450, QUIET = 250, PULL_WHEEL = 200, PULL_TOUCH = 0.18;
+  var REST = 450, QUIET = 250, NOTCH_QUIET = 700, PULL_WHEEL = 200, PULL_TOUCH = 0.18;
   function gate(o) {
     var sc = o.scroller || null, t0 = performance.now();
     var lastMove = -1e9, lastWheel = -1e9, g = null, pull = 0, endT = 0, done = false;
@@ -871,13 +871,21 @@
     }
     window.addEventListener("wheel", function (e) {
       if (done || e.ctrlKey) return;
-      var now = performance.now(), fresh = now - lastWheel > QUIET;
+      var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+      // (a mouse wheel turns in notches, a few tenths of a second apart:
+      // notches in a row are one push, so the wait that ends a push is
+      // longer for them than for a trackpad's steady stream)
+      var notch = e.deltaMode === 1 || Math.abs(dy) >= 50, quiet = notch ? NOTCH_QUIET : QUIET;
+      var now = performance.now(), fresh = now - lastWheel > quiet;
       lastWheel = now;
       if (o.ignore && o.ignore(e)) { release(); return; }
-      var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
       var dir = dy > 0 ? 1 : dy < 0 ? -1 : 0;
       if (!dir) return;
       if (fresh) g = can(dir) && resting(now) ? { dir: dir, acc: 0 } : null;
+      // (a mouse wheel turned on and on: once the page has come to rest
+      // at its end, the notches after that are a push of their own — a
+      // wheel has no momentum to carry over, only the hand going on)
+      else if (!g && notch && can(dir) && resting(now)) g = { dir: dir, acc: 0 };
       if (!g || dir !== g.dir) {
         release();
         // not going anywhere: the rubber band at the limit
@@ -892,7 +900,7 @@
       g.acc += Math.abs(dy);
       if (g.acc >= PULL_WHEEL) { fire(dir); return; }
       aim(g.acc / PULL_WHEEL, dir);
-      clearTimeout(endT); endT = setTimeout(release, QUIET);
+      clearTimeout(endT); endT = setTimeout(release, quiet);
     }, { passive: true });
     var t = null;
     window.addEventListener("touchstart", function (e) {
@@ -970,5 +978,83 @@
     })();
   })();
 
-  window.DzRoll = { PHONE: PHONE, text: text, box: box, leave: leave, flip: flip, spin: spin, sealMarkRect: sealMarkRect, takeFlip: takeFlip, wait: wait, swiping: swiping, gate: gate };
+  /* DzRoll.holdTop(scroller, toEnd): a page opens at its top (or its end,
+     coming back up from the page below) — whatever else would put its
+     scroll somewhere: the browser keeping the last visit's place (a
+     reload, Back), or a wheel / trackpad / finger / key going on while the
+     page is still coming in (a reload in the middle of a scroll, the
+     trackpad's momentum, a hand that does not stop). Until the page has
+     come in (html.is-entering / is-loading gone) nothing scrolls it; then
+     it stays put until the visitor scrolls it themselves. */
+  var SCROLL_KEYS = /^(ArrowUp|ArrowDown|PageUp|PageDown|Home|End| )$/;
+  function holdTop(sc, toEnd) {
+    if (!sc) return;
+    var root = document.documentElement, moved = false, freeAt = 0, lastIn = 0, carried = true, GAP = 300, SETTLE = 400;
+    function busy() { return root.classList.contains("is-entering") || root.classList.contains("is-loading"); }
+    function ready(now) { if (busy()) { freeAt = 0; return false; } if (!freeAt) freeAt = now; return now - freeAt >= SETTLE; }
+    // (a scroll already going as the page opens — begun before it, a
+    // wheel turned on and on, a trackpad's momentum — is held off until
+    // it pauses; only one begun once the page is in moves it)
+    function input(e) {
+      if (e.type === "keydown" && (e.metaKey || e.ctrlKey || e.altKey || !SCROLL_KEYS.test(e.key))) return;
+      var now = performance.now(), fresh = e.type !== "wheel" || now - lastIn > GAP;
+      lastIn = now;
+      if (carried && fresh && ready(now)) carried = false;
+      if (carried) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); return; }
+      moved = true;
+    }
+    ["wheel", "keydown"].forEach(function (ev) { window.addEventListener(ev, input, { passive: false, capture: true }); });
+    window.addEventListener("touchstart", input, { passive: true, capture: true });
+    window.addEventListener("touchmove", function (e) { if (carried) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); } }, { passive: false, capture: true });
+    window.addEventListener("pointerdown", function () { if (ready(performance.now())) { carried = false; moved = true; } }, { passive: true, capture: true });
+    function put() {
+      if (toEnd) { var e = sc.scrollHeight - sc.clientHeight; if (sc.scrollTop < e - 2) sc.scrollTop = e; }
+      else if (sc.scrollTop) sc.scrollTop = 0;
+    }
+    put();
+    (function hold() {
+      var now = performance.now();
+      if (moved || (ready(now) && now - freeAt > 1500 && !carried)) return;
+      put();
+      requestAnimationFrame(hold);
+    })();
+  }
+
+  /* DzRoll.smoothWheel(scroller): a mouse wheel's notches glide. A
+     notch jumps the page a whole step at once (a hundred pixels, or more);
+     here each one sets where the page is going, and the page eases there
+     over a few frames, the next notch carrying on from where the last was
+     going. A trackpad (a steady stream of small steps, already smooth),
+     the keys, the scrollbar, a finger: the browser's own scroll, as ever. */
+  function smoothWheel(sc) {
+    if (!sc || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var goal = null, set = -1, last = 0, raf = 0, K = 0.16;
+    function max() { return sc.scrollHeight - sc.clientHeight; }
+    function stop() { goal = null; cancelAnimationFrame(raf); raf = 0; }
+    function step(now) {
+      raf = 0;
+      if (goal == null) return;
+      if (set >= 0 && Math.abs(sc.scrollTop - set) > 2) return stop(); // (moved some other way meanwhile)
+      var dt = Math.min(50, now - (last || now)); last = now;
+      var cur = sc.scrollTop, d = goal - cur, k = 1 - Math.pow(1 - K, Math.max(1, dt) / 16.67);
+      var next = Math.abs(d) < 0.6 ? goal : cur + d * k;
+      sc.scrollTop = next; set = sc.scrollTop;
+      if (Math.abs(goal - set) < 0.6 || (set !== next && Math.abs(set - next) > 1)) return stop(); // (there, or at an end)
+      raf = requestAnimationFrame(step);
+    }
+    window.addEventListener("wheel", function (e) {
+      if (e.defaultPrevented || e.ctrlKey) return;
+      var dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? sc.clientHeight : 1);
+      var notch = e.deltaMode === 1 || (Math.abs(dy) >= 50 && Math.abs(e.deltaX) < 1);
+      if (!notch) { stop(); return; }
+      if (!sc.contains(e.target) && e.target !== document.body && e.target !== document.documentElement) return;
+      e.preventDefault();
+      var from = goal == null ? sc.scrollTop : goal;
+      goal = Math.max(0, Math.min(max(), from + dy));
+      set = -1; last = 0;
+      if (!raf) raf = requestAnimationFrame(step);
+    }, { passive: false, capture: true });
+  }
+
+  window.DzRoll = { PHONE: PHONE, text: text, box: box, leave: leave, flip: flip, spin: spin, sealMarkRect: sealMarkRect, takeFlip: takeFlip, wait: wait, swiping: swiping, gate: gate, holdTop: holdTop, smoothWheel: smoothWheel };
 })();

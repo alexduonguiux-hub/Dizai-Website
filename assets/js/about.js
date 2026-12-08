@@ -157,8 +157,6 @@
   if (sc.focus) { sc.setAttribute("tabindex", "-1"); try { sc.focus({ preventScroll: true }); } catch (e) {} } // arrow keys scroll it
   // past the ends: About goes up to Home and down to Work; a project page
   // (body data-up / data-down) up to Work and down to the next project
-  var userMoved = false;
-  ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (ev) { window.addEventListener(ev, function () { userMoved = true; }, { passive: true, capture: true }); });
   var HOME = new URL(document.body.dataset.up || "../", location.href).href,
       WORK = new URL(document.body.dataset.down || "../#work", location.href).href;
 
@@ -173,12 +171,8 @@
   // it was left: the photo opened grown and every piece already in)
   var fromEnd = location.hash === "#end";
   if (fromEnd) history.replaceState(null, "", location.pathname);
-  sc.scrollTop = fromEnd ? sc.scrollHeight : 0;
-  (function hold(n) { // (and again for a moment: a browser may put it back a little later)
-    if (n <= 0) return;
-    if (!fromEnd && sc.scrollTop && !userMoved) sc.scrollTop = 0;
-    requestAnimationFrame(function () { hold(n - 1); });
-  })(30);
+  Roll.holdTop(sc, fromEnd);
+  Roll.smoothWheel(sc);
 
   /* ---------- rolling in ---------- */
   // (rising into view without a blur)
@@ -317,7 +311,7 @@
     // the photo grows on a value that glides after a wheel's notches (a
     // little every frame), so it grows evenly; straight under a finger
     var smTop = sc.scrollTop, wheelin = false;
-    sc.addEventListener("wheel", function () { wheelin = true; }, { passive: true });
+    sc.addEventListener("wheel", function (e) { if (!e.defaultPrevented) wheelin = true; }, { passive: true }); // (a mouse wheel's notches glide already: smoothWheel)
     window.addEventListener("touchstart", function () { wheelin = false; }, { passive: true });
     gsap.ticker.add(function (time, dt) {
       var t = sc.scrollTop;
@@ -610,7 +604,11 @@
   /* ---------- past the ends: Work below, Home above ----------
      (DzRoll.gate: only from the end the page already rests at, and only a
      deliberate push; a long scroll that reaches the end stops there) */
-  function atEnd() { return sc.clientHeight + sc.scrollTop >= sc.scrollHeight - 2; }
+  // (the end only once there is a page to scroll and it has been scrolled:
+  // while the page is still being laid out — pictures not in yet, the
+  // frame no taller than the screen — it is not "at the end", or every
+  // piece would show at once, the photo grown, as if scrolled through)
+  function atEnd() { return sc.scrollTop > 0 && sc.scrollHeight - sc.clientHeight > 40 && sc.clientHeight + sc.scrollTop >= sc.scrollHeight - 2; }
   Roll.gate({
     scroller: sc,
     prev: function () { leave(HOME); }, prevLabel: "Home",
